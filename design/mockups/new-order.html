@@ -3,15 +3,9 @@
 <link rel="stylesheet" href="tokens.css">
 <!--
   BUILD NOTES (open new-order.html?notes for the overlay)
-  States: # = default   #exact = paid exact in KHR   #details = order details expanded   #percent = percentage discount
+  States: #  = default (paid in USD, change due)   #exact = paid exact in KHR (no change)   #details = order details expanded (custom cake)
   Restyle of <section id="screen-new-order"> / <form id="order-form">. Keep every id and name.
-  - Design proposal: repeated taps on the same catalog item appear as one line with combined quantity.
-  - Quantity can be adjusted per cart row; unit prices are not editable.
-  - Deferred production behavior: merge repeated cart items; recalculate subtotal, tax, total, change and balance after quantity changes; calculate/validate percentage discounts.
-  - Discount supports fixed amount or percentage in this design; production currently accepts a fixed amount only.
-  - Delivery fee remains a fixed amount; moving its control to checkout is visual only.
-  - Later UI implementation: when "+ Add" is clicked beside Delivery or Discount, show the input directly next to that row label.
-  - Discount mode selection will support fixed Amount or Percentage; percentage calculation and validation remain deferred.
+  - Each card tap adds a NEW cart line with the quantity in #line-quantity (existing behaviour, lines are not merged).
   - Order details (order_type, order_channel, pickup_at, location, delivery_fee, notes, #cake-details) open in an
     overlay over the cart column ("Order details ▾" opens, "Done" closes). The one-line summary is presentation only.
     The fields stay inside #order-form so submit and validation are unchanged.
@@ -35,7 +29,8 @@
   .qty-badge { position: absolute; top: 10px; right: 10px; background: var(--brand); color: #fff; font-size: 12px; font-weight: 700; border-radius: var(--r-pill); min-width: 24px; height: 24px; display: grid; place-items: center; padding: 0 7px; }
   .item-card.in-cart { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
 
-  /* The cart column scrolls as one area; checkout stays at its bottom. */
+  /* Cart column: pinned; lines scroll; checkout always visible */
+  /* Whole cart column scrolls; checkout sticks to its bottom so totals + Save never leave the screen */
   .cart { border-left: 1px solid var(--line); background: var(--surface-2); display: flex; flex-direction: column; position: sticky; top: 0; height: calc(100vh - 109px); overflow-y: auto; }
   .cart-sec { padding: var(--s4) var(--s5); border-bottom: 1px solid var(--line); background: var(--surface); }
   .cart-sec h2 { font-size: var(--fs-sm); font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
@@ -53,32 +48,16 @@
   .details-foot { margin-top: auto; padding: var(--s4) var(--s5); border-top: 1px solid var(--line); }
   .subpanel { padding: var(--s3); border-radius: var(--r-md); background: var(--brand-soft); display: grid; gap: var(--s3); }
   .subpanel h3 { font-size: 13px; color: var(--brand); }
-  .items-sec { flex: none; overflow: visible; }
-  .items-heading { display:flex; align-items:center; justify-content:space-between; gap:var(--s3); }
-  .copy-order { width:34px; height:34px; display:grid; place-items:center; border:1px solid var(--line); border-radius:var(--r-sm); background:#fff; color:var(--ink-2); }
-  .copy-order:hover { background:var(--surface-2); color:var(--ink); }
-  .copy-order svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  .copy-status { color:var(--success); font-size:12px; font-weight:700; }
-  .line { display: grid; grid-template-columns: minmax(0,1fr) auto 70px 32px; gap: var(--s2); align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .items-sec { flex: none; }
+  .line { display: grid; grid-template-columns: 1fr auto 70px 32px; gap: var(--s3); align-items: center; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: var(--fs-sm); }
   .line:last-of-type { border-bottom: 0; }
   .line small { display: block; color: var(--ink-3); font-size: 12px; }
-  .quantity-control { display: inline-flex; align-items: center; height: 30px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: #fff; }
-  .quantity-control button { width: 28px; height: 28px; border: 0; background: transparent; color: var(--ink-2); font-weight: 700; }
-  .quantity-control .q { min-width: 22px; text-align: center; font-weight: 700; color: var(--ink); font-size: 13px; }
-  .line .amt { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .line .q { font-weight: 700; color: var(--ink-2); }
+  .line .amt { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
   .remove-item-button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink-3); font-size: 16px; display: grid; place-items: center; }
   .link { color: var(--brand); font-size: 13px; font-weight: 600; }
 
-  .checkout { padding: var(--s4) var(--s5); background: var(--surface); margin-top: auto; border-top: 1px solid var(--line); flex: none; box-shadow: 0 -8px 20px rgba(31,29,26,.06); }
-  .checkout-summary { display: block; }
-  .checkout-payment { display: grid; gap: var(--s3); margin-top: var(--s3); }
-  .payment-inputs { display: grid; gap: var(--s3); }
-  .payment-field { display: grid; gap: 4px; }
-  .checkout-summary .row { min-width: 0; gap: 8px; font-size: 13px; }
-  .checkout-summary .grand { display: grid; gap: 2px; margin: var(--s2) 0 var(--s3); padding: var(--s2) 0; }
-  .checkout-summary .money-total span { font-size: 13px; }
-  .checkout-summary .money-total strong, .checkout-summary #order-total-usd-row strong { font-size: 24px; }
-  .checkout-summary .rate-note { min-width: 0; }
+  .checkout { padding: var(--s4) var(--s5); background: var(--surface); margin-top: auto; border-top: 1px solid var(--line); flex: none; position: sticky; bottom: 0; box-shadow: 0 -8px 20px rgba(31,29,26,.06); }
   .row { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); padding: 1px 0; font-variant-numeric: tabular-nums; }
   .grand { margin: var(--s2) 0 var(--s3); padding: var(--s2) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: grid; }
   .money-total { display: flex; justify-content: space-between; align-items: baseline; }
@@ -90,10 +69,8 @@
   .received .cur { display: flex; padding: 5px; gap: 4px; background: var(--surface-2); border-left: 1px solid var(--line); }
   .received .cur span { display: grid; place-items: center; min-width: 52px; border-radius: 7px; font-size: 13px; font-weight: 700; color: var(--ink-3); }
   .received .cur span.on { background: var(--ink); color: #fff; }
-  .payment-field .seg { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; }
-  .payment-field .seg span { padding: 7px 12px; font-size: 13px; }
-  .payment-results { display: grid; gap: var(--s2); }
-  .change { margin-top: 0; padding: var(--s3) var(--s4); border-radius: var(--r-md); background: var(--success-soft); border: 1px solid var(--success-line); color: var(--success); display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--s4); }
+  .pay-row { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); margin-top: var(--s3); }
+  .change { margin-top: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-md); background: var(--success-soft); border: 1px solid var(--success-line); color: var(--success); display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--s4); }
   .change .label { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
   .change .vals { display: grid; justify-items: end; }
   .change .vals strong { font-size: 28px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
@@ -103,18 +80,6 @@
   .balance { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-top: var(--s2); color: var(--ink-2); }
   .balance.due { color: var(--danger); }
   .rate-note { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
-  .checkout .row .link { cursor: pointer; border: 0; background: none; padding: 0; }
-  .checkout-field { margin: 2px 0; }
-  .checkout-field[hidden] { display: none; }
-  #delivery-fee-field { display: grid; grid-template-columns: minmax(0,1fr) 120px; align-items: center; gap: 8px; }
-  #delivery-fee-field .input { min-height: 36px; }
-  .discount-entry { gap: 3px; }
-  .discount-entry-controls { display: flex; align-items: center; gap: 8px; }
-  .discount-entry-controls input { flex: 1; min-width: 0; min-height: 36px; }
-  .discount-entry-controls .discount-mode { flex: none; }
-  .discount-mode { display: inline-flex; padding: 2px; background: var(--surface-2); border-radius: var(--r-sm); }
-  .discount-mode button { min-height: 28px; padding: 0 9px; border: 0; border-radius: 5px; background: transparent; color: var(--ink-2); font-size: 12px; font-weight: 600; }
-  .discount-mode button.on { background: #fff; color: var(--ink); box-shadow: var(--shadow-1); }
 
   @media (max-width: 1100px) {
     .layout { grid-template-columns: minmax(0,1fr) 380px; }
@@ -135,11 +100,11 @@
 </style></head>
 <body>
 <header class="topbar">
-  <a class="logo" href="dashboard.html" aria-label="Nemo Bakes dashboard"><img class="logo-img" src="../../apps_script/web/icons/logo.svg" alt=""></a>
+  <div class="logo"><span class="logo-mark">B</span><span class="logo-text">Bakery POS</span></div>
   <nav class="nav" data-map=".navigation">
-    <a href="dashboard.html">Dashboard</a><a href="orders.html">Orders</a><a href="catalog.html">Catalog</a><a href="stock.html">Stock</a><details class="nav-overflow"><summary aria-label="More navigation" title="More"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="nav-menu"><a href="suppliers.html">Suppliers</a><a href="reports.html">Reports</a><a href="settings.html">Settings</a></div></details>
+    <a href="#">Dashboard</a><a href="#" class="active">New order</a><a href="#">Orders</a><a href="#">Catalog</a><a href="#">Suppliers</a><a href="#">Stock</a><a href="#">Reports</a><a href="#">Settings</a>
   </nav>
-  <div class="topbar-right"><button class="sync off" disabled data-map="#connection-status (offline)">Offline <span class="sync-time">· 2 queued</span></button><details class="user-menu" data-map="#user-label"><summary class="user" aria-label="Account options for Sreypov"><span class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span class="user-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="user-panel"><div class="user-panel-name">Signed in as Sreypov</div><button type="button">Switch user</button><button type="button" class="logout">Log out</button></div></details></div>
+  <div class="topbar-right"><button class="sync off" disabled data-map="#connection-status (offline)">Offline <span class="sync-time">· 2 queued</span></button><span class="user" data-map="#user-label"><span class="avatar">SR</span><span class="user-name">Sreypov</span></span></div>
 </header>
 <div class="banner warning" data-map="#offline-banner"><span class="banner-icon">!</span><span><strong>Offline:</strong> new actions are queued on this device and will sync when connection returns. <span data-map="#pending-count">2 action(s) waiting on this device.</span></span></div>
 
@@ -183,6 +148,7 @@
         </div>
         <div class="two">
           <label class="field">Pickup / delivery time<span class="input" data-map="pickup_at">29/11 · 10:00</span></label>
+          <label class="field">Delivery fee<span class="input" data-map="delivery_fee">0.00</span></label>
         </div>
         <label class="field">Location / delivery address<span class="input" data-map="location" style="color:var(--ink-3)">Optional</span></label>
         <div class="subpanel" data-map="#cake-details (custom cake only)">
@@ -196,49 +162,39 @@
       </div>
     </div>
     <div class="cart-sec items-sec">
-      <div class="items-heading"><h2>Items <span class="muted" style="font-size:12px;font-weight:500" data-map="#cart-item-count">3 line(s) · 4 item(s)</span></h2><span style="display:flex;align-items:center;gap:8px"><span class="copy-status" id="copy-status" aria-live="polite"></span><button class="copy-order" id="copy-order-summary" type="button" title="Copy order summary" aria-label="Copy order summary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></span></div>
-      <div id="cart-lines" data-map="#cart-lines">
-        <div class="line" data-unit-price="1.80"><span>Butter croissant<small>Single · $1.80 each</small></span><span class="quantity-control"><button type="button" data-quantity-step="-1" aria-label="Decrease Butter croissant quantity">−</button><span class="q">2</span><button type="button" data-quantity-step="1" aria-label="Increase Butter croissant quantity">+</button></span><span class="amt" data-line-total>$3.60</span><button type="button" class="remove-item-button" aria-label="Remove Butter croissant">×</button></div>
-        <div class="line" data-unit-price="18.00"><span>Chocolate cake<small>6" · $18.00 each</small></span><span class="quantity-control"><button type="button" data-quantity-step="-1" aria-label="Decrease Chocolate cake quantity">−</button><span class="q">1</span><button type="button" data-quantity-step="1" aria-label="Increase Chocolate cake quantity">+</button></span><span class="amt" data-line-total>$18.00</span><button type="button" class="remove-item-button" aria-label="Remove Chocolate cake">×</button></div>
-        <div class="line" data-unit-price="0.50"><span>Candles<small>Add-on · $0.50 each</small></span><span class="quantity-control"><button type="button" data-quantity-step="-1" aria-label="Decrease Candles quantity">−</button><span class="q">1</span><button type="button" data-quantity-step="1" aria-label="Increase Candles quantity">+</button></span><span class="amt" data-line-total>$0.50</span><button type="button" class="remove-item-button" aria-label="Remove Candles">×</button></div>
+      <h2>Items <span class="muted" style="font-size:12px;font-weight:500" data-map="#cart-item-count">3 line(s) · 4 item(s)</span></h2>
+      <div data-map="#cart-lines">
+        <div class="line"><span>Butter croissant<small>Single · $1.80 each</small></span><span class="q">× 2</span><span class="amt">$3.60</span><button type="button" class="remove-item-button">×</button></div>
+        <div class="line"><span>Chocolate cake<small>6" · $18.00 each</small></span><span class="q">× 1</span><span class="amt">$18.00</span><button type="button" class="remove-item-button">×</button></div>
+        <div class="line"><span>Candles<small>Add-on · $0.50 each</small></span><span class="q">× 1</span><span class="amt">$0.50</span><button type="button" class="remove-item-button">×</button></div>
       </div>
     </div>
 
     <div class="checkout">
-      <div class="checkout-summary">
-        <div class="row"><span>Subtotal</span><span data-map="#order-subtotal-preview">$22.10</span></div>
-        <div class="row"><span>Tax</span><span data-map="#order-tax-preview">$2.21</span></div>
-        <div class="row" id="delivery-fee-row"><span>Delivery <button class="link" id="delivery-fee-toggle" type="button">+ Add</button></span><span>$0.00</span></div>
-        <div class="row"><span>Discount <button class="link" id="discount-toggle" type="button" data-map="discount">+ Add</button></span><span>$2.21</span></div>
-        <label class="field checkout-field" id="delivery-fee-field" hidden>Delivery fee<input class="input" type="number" min="0" step="0.01" value="5.00" data-map="delivery_fee"></label>
-        <div class="checkout-field" id="discount-field" hidden><label class="field discount-entry"><span>Discount</span><span class="discount-entry-controls"><span class="discount-mode"><button type="button" data-discount-mode="amount" class="on">Amt</button><button type="button" data-discount-mode="percent">%</button></span><input class="input" id="discount-input" type="number" min="0" step="0.01" value="2.21" data-map="discount"></span><span class="help" id="discount-help">Fixed amount</span></label></div>
-        <div class="grand">
-          <div class="money-total" id="order-total-khr-row" data-map="#order-total-khr-row"><span>Total KHR</span><strong>៛99,700</strong></div>
-          <div class="money-total" id="order-total-usd-row" data-map="#order-total-usd-row"><span>Total USD</span><strong>$24.31</strong></div>
-        </div>
-        <p class="rate-note" data-map="#order-rate-note">1 USD = ៛4,100 · rounded to ៛100</p>
+      <div class="row"><span>Items subtotal</span><span data-map="#order-subtotal-preview">$22.10</span></div>
+      <div class="row"><span>Delivery fee</span><span>$0.00</span></div>
+      <div class="row"><span>Discount <span class="link" data-map="discount">+ Add</span></span><span>$0.00</span></div>
+      <div class="row"><span>Tax</span><span data-map="#order-tax-preview">$2.21</span></div>
+      <div class="grand">
+        <div class="money-total" id="order-total-khr-row" data-map="#order-total-khr-row"><span>Total (KHR)</span><strong>៛99,700</strong></div>
+        <div class="money-total" id="order-total-usd-row" data-map="#order-total-usd-row"><span>Total (USD)</span><strong>$24.31</strong></div>
       </div>
-      <div class="checkout-payment">
-        <div class="payment-inputs">
-          <div class="payment-field"><span class="field">Amount received</span>
-            <div class="received">
-              <span class="amount" id="amount-display" data-map="amount_received">$30.00</span>
-              <span class="cur" data-map="received_currency"><span id="cur-usd" class="on">USD</span><span id="cur-khr">KHR</span></span>
-            </div>
-          </div>
-          <div class="payment-field"><span class="field">Payment method</span>
-            <span class="seg" data-map="payment_method"><span class="on">Cash</span><span>Card terminal</span><span>Other</span></span>
-          </div>
-        </div>
-        <div class="payment-results">
-          <div class="change" id="change-box" data-map="#order-change-usd-row + #order-change-khr-row">
-            <span class="label">Change</span>
-            <span class="vals"><strong>$5.69</strong><small>or ៛23,300</small></span>
-          </div>
-          <div class="balance" id="balance" data-map="#order-balance-preview"><span>Balance due</span><span>$0.00</span></div>
-        </div>
+      <span class="field">Amount received</span>
+      <div class="received">
+        <span class="amount" id="amount-display" data-map="amount_received">$30.00</span>
+        <span class="cur" data-map="received_currency"><span id="cur-usd" class="on">USD</span><span id="cur-khr">KHR</span></span>
       </div>
-      <button class="btn btn-primary btn-block" style="grid-column:1/-1" type="submit">Save order &amp; show receipt</button>
+      <div class="pay-row">
+        <span class="field">Payment method</span>
+        <span class="seg" data-map="payment_method"><span class="on">Cash</span><span>Card terminal</span><span>Other</span></span>
+      </div>
+      <div class="change" id="change-box" data-map="#order-change-usd-row + #order-change-khr-row">
+        <span class="label">Change<br>to give</span>
+        <span class="vals"><strong>$5.69</strong><small>or ៛23,300</small></span>
+      </div>
+      <div class="balance" id="balance" data-map="#order-balance-preview"><span>Balance due</span><span>$0.00</span></div>
+      <p class="rate-note" data-map="#order-rate-note">Exchange rate: 1 USD = ៛4,100 · KHR rounded to ៛100.</p>
+      <button class="btn btn-primary btn-lg btn-block" style="margin-top:var(--s3)" type="submit">Save order &amp; show receipt</button>
     </div>
   </aside>
 </form>
@@ -256,66 +212,6 @@ if (location.hash === "#details") {
   document.getElementById("details-panel").hidden = false;
   document.getElementById("details-sum").innerHTML = '<span><b>Custom cake</b> · pickup 29/11 10:00</span><span class="link">Hide ▴</span>';
 }
-if (location.hash === "#percent") {
-  document.getElementById("discount-field").hidden = false;
-  document.querySelector('[data-discount-mode="amount"]').classList.remove("on");
-  document.querySelector('[data-discount-mode="percent"]').classList.add("on");
-  document.getElementById("discount-input").value = "10";
-  document.getElementById("discount-input").step = "1";
-  document.getElementById("discount-help").textContent = "10% of items subtotal · $2.21 discount";
-}
-document.getElementById("delivery-fee-toggle").addEventListener("click", function() {
-  document.getElementById("delivery-fee-field").hidden = !document.getElementById("delivery-fee-field").hidden;
-});
-document.getElementById("discount-toggle").addEventListener("click", function() {
-  document.getElementById("discount-field").hidden = !document.getElementById("discount-field").hidden;
-});
-document.querySelectorAll("[data-discount-mode]").forEach(function(button) {
-  button.addEventListener("click", function() {
-    document.querySelectorAll("[data-discount-mode]").forEach(function(mode) { mode.classList.toggle("on", mode === button); });
-    var percent = button.dataset.discountMode === "percent";
-    document.getElementById("discount-input").step = percent ? "1" : "0.01";
-    document.getElementById("discount-help").textContent = percent ? "Percentage of items subtotal" : "Fixed amount";
-  });
-});
-document.querySelectorAll("[data-quantity-step]").forEach(function(button) {
-  button.addEventListener("click", function() {
-    var row = button.closest(".line");
-    var quantity = Number(row.querySelector(".q").textContent);
-    quantity = Math.max(1, quantity + Number(button.dataset.quantityStep));
-    row.querySelector(".q").textContent = String(quantity);
-    row.querySelector("[data-line-total]").textContent = "$" + (Number(row.dataset.unitPrice) * quantity).toFixed(2);
-  });
-});
-document.getElementById("copy-order-summary").addEventListener("click", async function() {
-  var lines = Array.from(document.querySelectorAll("#cart-lines .line")).map(function(row) {
-    var name = row.querySelector(":scope > span:first-child").childNodes[0].textContent.trim();
-    var quantity = row.querySelector(".q").textContent.trim();
-    var total = row.querySelector("[data-line-total]").textContent.trim();
-    return name + " x " + quantity + " x " + total;
-  });
-  var deliveryRow = document.querySelector("#delivery-fee-row > span:last-child").textContent.trim();
-  if (Number(deliveryRow.replace(/[^0-9.]/g, "")) > 0) lines.push("Delivery fee x " + deliveryRow);
-  lines.push("Total USD x " + document.querySelector("#order-total-usd-row strong").textContent.trim());
-  var text = lines.join("\n");
-  try {
-    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
-    else {
-      var helper = document.createElement("textarea");
-      helper.value = text;
-      helper.style.position = "fixed";
-      helper.style.opacity = "0";
-      document.body.appendChild(helper);
-      helper.select();
-      document.execCommand("copy");
-      helper.remove();
-    }
-    document.getElementById("copy-status").textContent = "Copied";
-    setTimeout(function(){document.getElementById("copy-status").textContent = "";}, 1600);
-  } catch (error) {
-    document.getElementById("copy-status").textContent = "Copy unavailable";
-  }
-});
 </script>
 <script src="notes.js"></script>
 </body></html>

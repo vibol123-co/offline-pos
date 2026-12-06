@@ -11,7 +11,6 @@
   - Tabs "On hand" / "Price history" only show/hide existing panels (presentation).
   - Stock table columns are the real ones: Item, Category, On hand, Low threshold, Status (Low/OK), History (View).
   - #stock-refresh is removed: the top-bar sync pill refreshes all data.
-  - Deferred implementation: search stock items and price-history records by ID.
 -->
 <style>
   .tabs { display: flex; gap: var(--s5); border-bottom: 1px solid var(--line); margin-bottom: var(--s5); }
@@ -32,40 +31,28 @@
   .drawer .body { padding: var(--s5); display: grid; gap: var(--s4); align-content: start; }
   .drawer footer { margin-top: auto; padding: var(--s5); border-top: 1px solid var(--line); display: flex; gap: var(--s3); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
-  body:not(.show-drawer):not(.show-adjust-drawer):not(.show-quote-drawer) .scrim,
-  body:not(.show-drawer):not(.show-adjust-drawer):not(.show-quote-drawer) .drawer { display: none; }
-  body:not(.show-drawer) .drawer[data-map="#receive-stock-form"] { display:none; }
-  body:not(.show-adjust-drawer) #adjust-drawer { display:none; }
-  body:not(.show-quote-drawer) #quote-drawer { display:none; }
+  body:not(.show-drawer) .scrim, body:not(.show-drawer) .drawer { display: none; }
   .is-hidden { display: none !important; }
   @media (max-width: 640px) { .table .hide-sm { display: none; } .table td, .table th { padding-left: var(--s3); padding-right: var(--s3); } }
 </style></head>
 <body>
 <header class="topbar">
-  <a class="logo" href="dashboard.html" aria-label="Nemo Bakes dashboard"><img class="logo-img" src="../../apps_script/web/icons/logo.svg" alt=""></a>
+  <div class="logo"><span class="logo-mark">B</span><span class="logo-text">Bakery POS</span></div>
   <nav class="nav" data-map=".navigation">
-    <a href="dashboard.html">Dashboard</a><a href="orders.html">Orders</a><a href="catalog.html">Catalog</a><a href="stock.html" class="active">Stock</a><details class="nav-overflow"><summary aria-label="More navigation" title="More"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="nav-menu"><a href="suppliers.html">Suppliers</a><a href="reports.html">Reports</a><a href="settings.html">Settings</a></div></details>
+    <a href="#">Dashboard</a><a href="#">New order</a><a href="#">Orders</a><a href="#">Catalog</a><a href="#">Suppliers</a><a href="#" class="active">Stock</a><a href="#">Reports</a><a href="#">Settings</a>
   </nav>
-  <div class="topbar-right"><button class="sync busy" disabled data-map="#refresh-button (busy)">Refreshing…<svg class="sync-ico" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg></button><details class="user-menu"><summary class="user" aria-label="Account options for Sreypov"><span class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span class="user-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="user-panel"><div class="user-panel-name">Signed in as Sreypov</div><button type="button">Switch user</button><button type="button" class="logout">Log out</button></div></details></div>
+  <div class="topbar-right"><button class="sync busy" disabled data-map="#refresh-button (busy)">Refreshing…<svg class="sync-ico" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg></button><span class="user"><span class="avatar">SR</span><span class="user-name">Sreypov</span></span></div>
 </header>
 
 <main class="page">
   <div class="page-head"><div><h1>Stock</h1><p>On hand, deliveries, waste and supplier prices</p></div>
-    <div class="head-acts"><div class="view-switch" aria-label="Stock view"><button type="button" id="stock-card-view" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Cards</button><button type="button" id="stock-list-view"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3" cy="6" r=".8"/><circle cx="3" cy="12" r=".8"/><circle cx="3" cy="18" r=".8"/></svg>List</button></div><button class="btn btn-secondary" data-map="opens #stock-adjustment-form">Adjust / waste</button><button class="btn btn-primary" data-map="opens #receive-stock-form">+ Receive delivery</button></div></div>
+    <div class="head-acts"><button class="btn btn-secondary" data-map="opens #stock-adjustment-form">Adjust / waste</button><button class="btn btn-primary" data-map="opens #receive-stock-form">+ Receive delivery</button></div></div>
 
   <div class="tabs"><span class="on" id="tab-onhand">On hand</span><span id="tab-history">Price history</span></div>
 
   <section id="panel-onhand">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--s4)"><span class="muted" style="font-size:13px">5 of 48 items are low</span><button class="btn btn-ghost" data-map="opens #inventory-form">+ New stock item</button></div>
-    <section id="stock-card-panel" class="view-card-grid" aria-label="Stock card view">
-      <article class="view-card"><h3>Butter (unsalted)</h3><p>Ingredient · 400 g on hand</p><div class="view-card-foot"><strong>400 g</strong><span class="chip danger">Low</span></div></article>
-      <article class="view-card"><h3>Cake box 6"</h3><p>Packaging · 6 each on hand</p><div class="view-card-foot"><strong>6 each</strong><span class="chip danger">Low</span></div></article>
-      <article class="view-card"><h3>Whipping cream</h3><p>Ingredient · 1,500 ml on hand</p><div class="view-card-foot"><strong>1,500 ml</strong><span class="chip danger">Low</span></div></article>
-      <article class="view-card"><h3>Bread flour</h3><p>Ingredient · 24,000 g on hand</p><div class="view-card-foot"><strong>24,000 g</strong><span class="chip ready">OK</span></div></article>
-      <article class="view-card"><h3>Sugar</h3><p>Ingredient · 12,500 g on hand</p><div class="view-card-foot"><strong>12,500 g</strong><span class="chip ready">OK</span></div></article>
-      <article class="view-card"><h3>Chocolate cake 6"</h3><p>Finished product · 3 each on hand</p><div class="view-card-foot"><strong>3 each</strong><span class="chip ready">OK</span></div></article>
-    </section>
-    <section id="stock-list-panel" class="card is-hidden" data-map="#stock-table">
+    <section class="card" data-map="#stock-table">
       <table class="table">
         <thead><tr><th>Item</th><th class="hide-sm">Category</th><th class="num">On hand</th><th class="num hide-sm">Low threshold</th><th>Status</th><th class="num">History</th></tr></thead>
         <tbody>
@@ -117,40 +104,8 @@
   </div>
   <footer><button class="btn btn-secondary" style="flex:1">Cancel</button><button class="btn btn-primary" style="flex:2">Receive stock</button></footer>
 </aside>
-<aside class="drawer" id="adjust-drawer">
-  <header><div><p class="muted" style="font-size:13px">Stock</p><h2>Adjust stock / record waste</h2></div><button class="btn btn-ghost btn-sm">✕</button></header>
-  <div class="body">
-    <label class="field">Stock item<span class="input">Butter (unsalted) ▾</span></label>
-    <div class="two"><label class="field">Movement<span class="seg"><span class="on">Adjustment</span><span>Waste</span></span></label><label class="field">Direction<span class="seg"><span class="on">Remove</span><span>Add</span></span></label></div>
-    <label class="field">Quantity<span class="input focus">500 g</span></label>
-    <label class="field">Reason<span class="input">Expired batch</span></label>
-  </div>
-  <footer><button class="btn btn-secondary" style="flex:1">Cancel</button><button class="btn btn-primary" style="flex:2">Save adjustment</button></footer>
-</aside>
-<aside class="drawer" id="quote-drawer">
-  <header><div><p class="muted" style="font-size:13px">Stock · Price history</p><h2>Record supplier price quote</h2></div><button class="btn btn-ghost btn-sm">✕</button></header>
-  <div class="body">
-    <label class="field">Supplier<span class="input">Lucky Dairy ▾</span></label>
-    <label class="field">Stock item<span class="input">Butter (unsalted) ▾</span></label>
-    <div class="two"><label class="field">Package quantity<span class="input">1000 g</span></label><label class="field">Package price<span class="input focus">$9.80</span></label></div>
-    <div class="two"><label class="field">Currency<span class="seg"><span class="on">USD</span><span>KHR</span></span></label><label class="field">Quote date<span class="input">28/11/2026</span></label></div>
-  </div>
-  <footer><button class="btn btn-secondary" style="flex:1">Cancel</button><button class="btn btn-primary" style="flex:2">Save price quote</button></footer>
-</aside>
 <script>
 if (location.hash === "#receive") document.body.classList.add("show-drawer");
-if (location.hash === "#adjust") document.body.classList.add("show-adjust-drawer");
-if (location.hash === "#quote") document.body.classList.add("show-quote-drawer");
-document.getElementById("stock-card-view").addEventListener("click", function(){setStockView("cards");});
-document.getElementById("stock-list-view").addEventListener("click", function(){setStockView("list");});
-function setStockView(view) {
-  var list = view === "list";
-  document.getElementById("stock-card-panel").classList.toggle("is-hidden", list);
-  document.getElementById("stock-list-panel").classList.toggle("is-hidden", !list);
-  document.getElementById("stock-card-view").classList.toggle("on", !list);
-  document.getElementById("stock-list-view").classList.toggle("on", list);
-}
-if (location.hash === "#list") setStockView("list");
 if (location.hash === "#history") {
   document.getElementById("panel-onhand").classList.add("is-hidden");
   document.getElementById("panel-history").classList.remove("is-hidden");
