@@ -12,6 +12,7 @@ Responsive bakery POS for a small team. The approved target architecture is GitH
 ├── .github/workflows/             GitHub Pages deployment workflow
 ├── docs/ARCHITECTURE.md           Architecture and implementation status
 ├── docs/DEPLOYMENT.md             Required Google and GitHub setup
+├── docs/ANALYTICS_BUILD_PLAN.md  Standalone Nima analytics implementation plan
 ├── src/bakery_pos/                Separate local Python/SQLite prototype
 ├── tests/                          Tests for the local prototype
 └── data/                           Local SQLite file; not connected to Sheets

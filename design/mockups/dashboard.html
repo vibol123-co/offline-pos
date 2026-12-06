@@ -31,16 +31,16 @@
 </style></head>
 <body>
 <header class="topbar">
-  <div class="logo"><span class="logo-mark">B</span><span class="logo-text">Bakery POS</span></div>
+  <a class="logo" href="dashboard.html" aria-label="Nemo Bakes dashboard"><img class="logo-img" src="../../apps_script/web/icons/logo.svg" alt=""></a>
   <nav class="nav" data-map=".navigation">
-    <a href="#" class="active">Dashboard</a><a href="#">New order</a><a href="#">Orders</a><a href="#">Catalog</a><a href="#">Suppliers</a><a href="#">Stock</a><a href="#">Reports</a><a href="#">Settings</a>
+    <a href="dashboard.html" class="active">Dashboard</a><a href="orders.html">Orders</a><a href="catalog.html">Catalog</a><a href="stock.html">Stock</a><details class="nav-overflow"><summary aria-label="More navigation" title="More"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="nav-menu"><a href="suppliers.html">Suppliers</a><a href="reports.html">Reports</a><a href="settings.html">Settings</a></div></details>
   </nav>
-  <div class="topbar-right"><button id="sync" class="sync ok" title="Refresh data" data-map="#refresh-button + #connection-status">Synced <span class="sync-time">· 2 min ago</span><svg class="sync-ico" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg></button><span class="user" data-map="#user-label + #switch-account-button"><span class="avatar">SR</span><span class="user-name">Sreypov</span></span></div>
+  <div class="topbar-right"><button id="sync" class="sync ok" title="Refresh data" data-map="#refresh-button + #connection-status">Synced <span class="sync-time">· 2 min ago</span><svg class="sync-ico" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg></button><details class="user-menu" data-map="#user-label + #switch-account-button"><summary class="user" aria-label="Account options for Sreypov"><span class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span class="user-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="user-panel"><div class="user-panel-name">Signed in as Sreypov</div><button type="button">Switch user</button><button type="button" class="logout">Log out</button></div></details></div>
 </header>
 <div id="banner-expired" class="banner danger" hidden><span class="banner-icon">!</span><span><strong>Sign-in expired. Data can't refresh.</strong> Orders from other devices won't appear until you reconnect.</span><button class="btn btn-sm btn-primary banner-action">Reconnect</button></div>
 
 <main class="page">
-  <div class="page-head"><div><h1>Shop overview</h1><p>Today · Saturday 28 November</p></div><button class="btn btn-primary btn-lg">+ New order</button></div>
+  <div class="page-head"><div><h1>Shop overview</h1><p>Today · Saturday 28 November</p></div><a class="btn btn-primary btn-lg" href="new-order.html">+ New order</a></div>
 
   <div class="kpis">
     <div class="card kpi"><span>Orders today</span><strong data-map="#kpi-orders">42</strong><small>Not counting cancelled</small></div>

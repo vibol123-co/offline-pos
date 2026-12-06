@@ -85,15 +85,15 @@
 </style></head>
 <body>
 <header class="topbar">
-  <div class="logo"><span class="logo-mark">B</span><span class="logo-text">Bakery POS</span></div>
+  <a class="logo" href="dashboard.html" aria-label="Nemo Bakes dashboard"><img class="logo-img" src="../../apps_script/web/icons/logo.svg" alt=""></a>
   <nav class="nav" data-map=".navigation">
-    <a href="#">Dashboard</a><a href="#">New order</a><a href="#" class="active">Orders</a><a href="#">Catalog</a><a href="#">Suppliers</a><a href="#">Stock</a><a href="#">Reports</a><a href="#">Settings</a>
+    <a href="dashboard.html">Dashboard</a><a href="orders.html" class="active">Orders</a><a href="catalog.html">Catalog</a><a href="stock.html">Stock</a><details class="nav-overflow"><summary aria-label="More navigation" title="More"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="nav-menu"><a href="suppliers.html">Suppliers</a><a href="reports.html">Reports</a><a href="settings.html">Settings</a></div></details>
   </nav>
-  <div class="topbar-right"><span class="sync-group" data-map="#refresh-button (stale)"><span class="sync stale">Last synced <span class="sync-time">14 min ago</span></span><button class="sync-btn warning"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>Refresh</button></span><span class="user"><span class="avatar">SR</span><span class="user-name">Sreypov</span></span></div>
+  <div class="topbar-right"><span class="sync-group" data-map="#refresh-button (stale)"><span class="sync stale">Last synced <span class="sync-time">14 min ago</span></span><button class="sync-btn warning"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>Refresh</button></span><details class="user-menu"><summary class="user" aria-label="Account options for Sreypov"><span class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span class="user-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="user-panel"><div class="user-panel-name">Signed in as Sreypov</div><button type="button">Switch user</button><button type="button" class="logout">Log out</button></div></details></div>
 </header>
 
 <main class="page">
-  <div class="page-head"><div><h1>Orders</h1><p>Fulfillment and payments</p></div><button class="btn btn-primary">+ New order</button></div>
+  <div class="page-head"><div><h1>Orders</h1><p>Fulfillment and payments</p></div><a class="btn btn-primary" href="new-order.html">+ New order</a></div>
 
   <section class="alert danger open-strip" data-map="#open-orders-strip" style="display:block">
     <div class="head"><span class="banner-icon" style="background:var(--danger)">!</span><strong data-map="#open-orders-title">2 open orders from earlier days</strong><button class="link-button" data-map="#open-orders-toggle">Hide</button></div>

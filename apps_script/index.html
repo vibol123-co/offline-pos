@@ -19,20 +19,24 @@
   <body>
     <!-- ===== Top bar: logo, pill nav, sync pill, user ===== -->
     <header class="topbar">
-      <div class="logo">
+      <button class="logo logo-button" type="button" data-goto="dashboard" aria-label="Go to Dashboard">
         <img class="logo-img" src="icons/logo.svg" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
         <span class="logo-mark" hidden>N</span>
-        <span class="logo-text">Nemo Bakes</span>
-      </div>
+        <span class="logo-text" hidden>Nemo Bakes</span>
+      </button>
       <nav class="nav navigation" aria-label="Main navigation">
         <button class="nav-button active" type="button" data-screen="dashboard">Dashboard</button>
-        <button class="nav-button" type="button" data-screen="new-order">New order</button>
         <button class="nav-button" type="button" data-screen="orders">Orders<span class="count" id="nav-orders-count" hidden></span></button>
         <button class="nav-button" type="button" data-screen="products">Catalog</button>
-        <button class="nav-button" type="button" data-screen="suppliers">Suppliers</button>
         <button class="nav-button" type="button" data-screen="stock">Stock</button>
-        <button class="nav-button" type="button" data-screen="reports">Reports</button>
-        <button class="nav-button" type="button" data-screen="settings">Settings</button>
+        <details class="nav-overflow">
+          <summary aria-label="More navigation" title="More"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary>
+          <div class="nav-menu">
+            <button type="button" data-screen="suppliers">Suppliers</button>
+            <button type="button" data-screen="reports">Reports</button>
+            <button type="button" data-screen="settings">Settings</button>
+          </div>
+        </details>
       </nav>
       <div class="topbar-right">
         <span id="connection-status" class="sr-only" role="status">Connecting…</span>
@@ -47,11 +51,19 @@
             <span>Refresh</span>
           </button>
         </span>
-        <span class="user">
-          <span id="user-avatar" class="avatar" aria-hidden="true" hidden></span>
-          <span id="user-label" class="user-name" hidden></span>
-        </span>
-        <button id="switch-account-button" class="btn btn-ghost btn-sm" type="button" hidden>Switch user</button>
+        <details class="user-menu" id="user-menu" hidden>
+          <summary class="user-account" aria-label="Account options">
+            <span id="user-avatar" class="avatar" aria-hidden="true"></span>
+            <svg class="user-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="user-panel">
+            <div id="user-name-menu" class="user-panel-name"></div>
+            <button id="switch-account-menu-button" type="button">Switch user</button>
+            <button id="logout-menu-button" class="logout" type="button">Log out</button>
+          </div>
+        </details>
+        <span id="user-label" class="sr-only"></span>
+        <button id="switch-account-button" type="button" hidden>Switch user</button>
       </div>
     </header>
 
@@ -192,7 +204,6 @@
                   </div>
                   <div class="two">
                     <label class="field">Pickup / delivery time<input class="input" name="pickup_at" type="datetime-local"></label>
-                    <label class="field">Delivery fee<input class="input" name="delivery_fee" id="delivery-fee" type="number" min="0" step="0.01" value="0"><span class="help">Included in the total.</span></label>
                   </div>
                   <label class="field">Location / delivery address<input class="input" name="location" maxlength="300" autocomplete="street-address" placeholder="Optional"></label>
                   <div id="cake-details" class="subpanel" hidden>
@@ -210,7 +221,7 @@
             </div>
 
             <div class="cart-sec items-sec cart-section">
-              <h2>Items <span id="cart-item-count" class="muted item-count">0 items</span></h2>
+              <div class="items-heading"><h2>Items <span id="cart-item-count" class="muted item-count">0 items</span></h2><span class="cart-copy-actions"><span id="cart-copy-status" class="copy-status" aria-live="polite"></span><button id="copy-order-summary" class="copy-order" type="button" title="Copy order summary" aria-label="Copy order summary"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></span></div>
               <table class="order-cart-table">
                 <thead class="sr-only"><tr><th>Item</th><th>Qty</th><th>Line total</th><th>Remove</th></tr></thead>
                 <tbody id="cart-lines"><tr><td colspan="4" class="empty-cell">Tap a product card to start this order.</td></tr></tbody>
@@ -221,9 +232,10 @@
             <div class="checkout">
               <div class="money-breakdown" aria-live="polite">
                 <div class="row"><span>Items subtotal</span><strong id="order-subtotal-preview">—</strong></div>
-                <div class="row"><span>Delivery fee</span><strong id="order-delivery-preview">—</strong></div>
+                <div class="row"><span>Delivery fee <button id="delivery-fee-toggle" class="link-btn" type="button">+ Add</button></span><strong id="order-delivery-preview">—</strong></div>
+                <label class="field delivery-fee-field" id="delivery-fee-field" hidden><span>Delivery fee</span><input class="input" name="delivery_fee" id="delivery-fee" type="number" min="0" step="0.01" value="0"></label>
                 <div class="row"><span>Discount <button id="discount-toggle" class="link-btn" type="button">+ Add</button></span><strong id="order-discount-preview">—</strong></div>
-                <label class="field discount-field" id="discount-field" hidden>Discount<input class="input" name="discount" type="number" min="0" step="0.01" value="0"></label>
+                <label class="field discount-field" id="discount-field" hidden><span>Discount</span><span class="discount-mode"><button type="button" data-discount-mode="amount" class="on">Amount</button><button type="button" data-discount-mode="percent">%</button></span><input class="input" name="discount" id="discount-input" type="number" min="0" step="0.01" value="0"></label>
                 <div class="row"><span>Tax</span><strong id="order-tax-preview">—</strong></div>
                 <div class="grand">
                   <!-- KHR total stays ABOVE the USD total. -->
