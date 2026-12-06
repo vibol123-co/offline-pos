@@ -668,7 +668,7 @@
   function applyPageAccess_() {
     const user = State.data.currentUser;
     const allowed = user && Array.isArray(user.allowed_pages) ? user.allowed_pages : [];
-    document.querySelectorAll(".nav-button").forEach(function(button) {
+    document.querySelectorAll(".nav-button, .nav-overflow [data-screen]").forEach(function(button) {
       button.hidden = allowed.indexOf(button.dataset.screen) === -1;
     });
     document.querySelectorAll(".screen").forEach(function(screen) {
@@ -680,6 +680,12 @@
       ? (user.display_name || user.username) + " · " + (user.role === "admin" ? "Admin" : "Cashier")
       : "");
     userLabel.hidden = !user;
+    const menuName = byId("user-name-menu");
+    if (menuName) text(menuName, user
+      ? (user.display_name || user.username) + " · " + (user.role === "admin" ? "Admin" : "Cashier")
+      : "");
+    const userMenu = byId("user-menu");
+    if (userMenu) userMenu.hidden = !user;
     // Presentation: avatar initials, and hide shortcut buttons to pages this user can't open.
     const avatar = byId("user-avatar");
     const displayName = user ? String(user.display_name || user.username || "") : "";
@@ -1537,7 +1543,15 @@
       nameCell.append(element("span", "cart-item-name", item.name));
       nameCell.append(element("span", "cart-item-size",
         (item.variant ? item.variant + " · " : "") + moneyFromMinor(item.unit_price_minor, currency) + " each"));
-      row.insertCell().append(element("span", "cart-qty", "× " + item.quantity));
+      const qtyCell = row.insertCell();
+      const qtyControl = element("span", "cart-qty-control");
+      const minus = element("button", "", "−"); minus.type = "button"; minus.setAttribute("aria-label", "Decrease " + item.name + " quantity");
+      const quantityText = element("span", "", String(item.quantity));
+      const plus = element("button", "", "+"); plus.type = "button"; plus.setAttribute("aria-label", "Increase " + item.name + " quantity");
+      minus.addEventListener("click", function() { item.quantity = Math.max(1, item.quantity - 1); renderCart(); });
+      plus.addEventListener("click", function() { item.quantity += 1; renderCart(); });
+      qtyControl.append(minus, quantityText, plus);
+      qtyCell.append(qtyControl);
       const amountCell = row.insertCell();
       amountCell.className = "cart-amt";
       amountCell.textContent = moneyFromMinor(lineTotal, currency);
@@ -2743,7 +2757,8 @@
     byId("sign-in-panel").hidden = true;
     byId("app-shell").hidden = false;
     byId("refresh-button").hidden = false;
-    byId("switch-account-button").hidden = false;
+    byId("switch-account-button").hidden = true;
+    byId("user-menu").hidden = false;
     setConnectionState(!navigator.onLine);
     applyPageAccess_();
     showScreen(State.activeScreen);
@@ -2774,6 +2789,7 @@
     byId("sign-in-panel").hidden = false;
     byId("refresh-button").hidden = true;
     byId("switch-account-button").hidden = true;
+    byId("user-menu").hidden = true;
     byId("user-label").hidden = true;
     byId("staff-login-form").hidden = !accessToken || staffLoginDisabled;
     byId("sign-in-button").hidden = Boolean(accessToken) && !staffLoginDisabled;
@@ -3056,6 +3072,49 @@
       byId("discount-field").hidden = false;
       byId("order-form").elements.discount.focus();
     });
+    byId("delivery-fee-toggle").addEventListener("click", function() {
+      byId("delivery-fee-field").hidden = false;
+      byId("delivery-fee").focus();
+    });
+    document.querySelectorAll("[data-discount-mode]").forEach(function(button) {
+      button.addEventListener("click", function() {
+        document.querySelectorAll("[data-discount-mode]").forEach(function(mode) {
+          mode.classList.toggle("on", mode === button);
+        });
+        byId("discount-field").dataset.mode = button.dataset.discountMode;
+        byId("discount-input").step = button.dataset.discountMode === "percent" ? "1" : "0.01";
+      });
+    });
+    byId("copy-order-summary").addEventListener("click", async function() {
+      const lines = State.cart.map(function(item) {
+        const currency = byId("order-currency").value;
+        return item.name + " x " + item.quantity + " x " + moneyFromMinor(item.unit_price_minor * item.quantity, currency);
+      });
+      const currency = byId("order-currency").value;
+      const fee = readPreviewMoney(byId("delivery-fee").value, currency);
+      if (fee !== null && fee > 0) {
+        lines.push("Delivery fee x " + moneyFromMinor(fee, currency));
+      }
+      lines.push("Total USD x " + byId("order-total-usd-preview").textContent);
+      const text = lines.join("\n");
+      try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+        else {
+          const helper = document.createElement("textarea");
+          helper.value = text;
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.appendChild(helper);
+          helper.select();
+          document.execCommand("copy");
+          helper.remove();
+        }
+        byId("cart-copy-status").textContent = "Copied";
+        setTimeout(function() { byId("cart-copy-status").textContent = ""; }, 1600);
+      } catch (copyError) {
+        byId("cart-copy-status").textContent = "Copy unavailable";
+      }
+    });
     // Order details overlay.
     byId("details-toggle").addEventListener("click", function() {
       setDetailsOpen_(byId("details-panel").hidden);
@@ -3097,6 +3156,19 @@
     byId("staff-login-form").addEventListener("submit", signInStaff_);
     byId("change-google-account").addEventListener("click", changeGoogleAccount_);
     byId("switch-account-button").addEventListener("click", switchAccount_);
+    byId("switch-account-menu-button").addEventListener("click", switchAccount_);
+    byId("logout-menu-button").addEventListener("click", switchAccount_);
+    document.querySelectorAll(".nav-overflow [data-screen], .nav-menu [data-screen]").forEach(function(button) {
+      button.addEventListener("click", function() { showScreen(button.dataset.screen); });
+    });
+    document.querySelectorAll(".logo[data-goto]").forEach(function(button) {
+      button.addEventListener("click", function() { showScreen(button.dataset.goto); });
+    });
+    document.querySelectorAll(".nav-overflow, .user-menu").forEach(function(details) {
+      document.addEventListener("click", function(event) {
+        if (!details.contains(event.target)) details.open = false;
+      });
+    });
     if (navigator.onLine) setSignedOutStatus_();
     else setConnectionState(true);
   }

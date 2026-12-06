@@ -3,9 +3,11 @@
 <link rel="stylesheet" href="tokens.css">
 <!--
   BUILD NOTES (open receipt.html?notes)
-  Restyle of #receipt-dialog / #receipt-sheet. Content is built by showReceipt(); keep its rows and order.
-  - #receipt-customer-details rows: Date, Customer, Phone, Order type, Fulfillment, Pickup / delivery time,
+  Proposed receipt outline: shop/order identity → compact customer/order details → items → totals → payment state → QR → thank-you.
+  Restyle of #receipt-dialog / #receipt-sheet. Content is built by showReceipt(); keep its fields and order.
+  - #receipt-customer-details rows: Date, Customer, Phone, Fulfillment, Pickup / delivery time,
     Location, Payment method. Rows whose value is "—" may be hidden (optional, presentation).
+  - Deferred UI polish: make the customer-details section more compact while keeping labels and values easy to scan.
   - #receipt-totals rows: Items subtotal, Delivery fee, Discount, Tax, Total (KHR), Total (USD), Exchange rate,
     one "Received <date> (<method>)" per payment, and "Change" when change > 0.
     Zero Delivery fee / Discount rows may be hidden (optional). Give "Change" rows a class for the box style.
@@ -30,6 +32,13 @@
   .sheet .center { text-align: center; }
   .sheet .shop { font-size: 16px; font-weight: 800; letter-spacing: .02em; }
   .sheet .small { font-size: 11px; color: #333; }
+  .receipt-details { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; font-size: 10.5px; }
+  .receipt-details .customer { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 5px; border-bottom: 1px solid #bbb; }
+  .receipt-details .customer strong { font-size: 13px; }
+  .receipt-details .customer span { color: #333; white-space: nowrap; }
+  .receipt-details .detail { display: grid; gap: 1px; min-width: 0; }
+  .receipt-details .detail span { color: #555; font-size: 9px; text-transform: uppercase; }
+  .receipt-details .detail strong { font-size: 10.5px; font-weight: 600; overflow-wrap: anywhere; }
   .sheet hr { border: 0; border-top: 1px dashed #000; margin: 8px 0; }
   .sheet hr.solid { border-top: 1.5px solid #000; }
   .sheet .num { font-size: 15px; font-weight: 800; margin-top: 2px; }
@@ -53,10 +62,7 @@
   .qr { display: grid; grid-template-columns: 56px 1fr; gap: 8px; align-items: center; margin-top: 10px; font-size: 11px; }
   .qr i { width: 56px; height: 56px; border: 2px solid #000; display: block; background: repeating-linear-gradient(90deg,#000 0 4px,#fff 4px 8px), #fff; opacity: .85; }
 
-  /* REPRINT mark: #receipt-dialog.is-reprint */
-  .reprint-mark { display: none; }
-  .is-reprint .reprint-mark { display: block; margin: 0 0 8px; padding: 4px 0; text-align: center; border: 2px solid #000; font-weight: 900; font-size: 15px; letter-spacing: .35em; }
-  .is-reprint .reprint-mark small { display: block; letter-spacing: 0; font-size: 10.5px; font-weight: 600; }
+  /* Reprint watermark remains; the boxed banner is omitted from the receipt top. */
   .is-reprint .sheet::after { content: "REPRINT"; position: absolute; top: 45%; left: 50%; transform: translate(-50%,-50%) rotate(-28deg); font-size: 54px; font-weight: 900; letter-spacing: .1em; color: rgba(0,0,0,.07); pointer-events: none; }
 
   .notes { margin-top: var(--s4); font-size: 13px; color: var(--ink-2); display: grid; gap: 6px; }
@@ -71,10 +77,13 @@
       <div class="acts"><button class="btn btn-primary" style="flex:1"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4V11a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-2M6 14h12v7H6z"/></svg>Print receipt</button><button class="btn btn-secondary">Close</button></div>
       <div class="sheet-wrap">
         <article class="sheet">
-          <div class="reprint-mark">REPRINT</div>
-          <div class="center"><div class="shop">BAKERY POS</div><div class="small">Order receipt</div><div class="num">BP-20261128-A41F</div><div class="small">Order saved</div></div>
+          <div class="center"><div class="shop">NEMO BAKES</div><div class="small">Order receipt · Order saved</div><div class="num">BP-20261128-A41F</div><div class="small">28/11/2026 10:02</div></div>
           <hr>
-          <dl data-map="#receipt-customer-details"><dt>Date</dt><dd>28/11/2026 10:02</dd><dt>Customer</dt><dd>Dara</dd><dt>Phone</dt><dd>012 345 678</dd><dt>Order type</dt><dd>custom cake</dd><dt>Fulfillment</dt><dd>walk_in · pickup</dd><dt>Pickup / delivery</dt><dd>28/11/2026 10:00</dd><dt>Payment method</dt><dd>cash</dd></dl>
+          <section class="receipt-details" data-map="#receipt-customer-details">
+            <div class="customer"><strong>Dara</strong><span>012 345 678</span></div>
+            <div class="detail"><span>Pickup</span><strong>28/11/2026 10:00</strong></div><div class="detail"><span>Payment</span><strong>Cash</strong></div>
+            <div class="detail"><span>Location</span><strong>St. 271</strong></div>
+          </section>
           <hr>
           <table><thead><tr><th>Item</th><th class="q">Qty</th><th class="r">Amount</th></tr></thead>
             <tbody><tr><td>Butter croissant</td><td class="q">2</td><td class="r">$3.60</td></tr><tr><td>Chocolate cake · 6"</td><td class="q">1</td><td class="r">$18.00</td></tr><tr><td>Candles</td><td class="q">1</td><td class="r">$0.50</td></tr></tbody></table>
@@ -100,10 +109,13 @@
     <p class="cap">Print preview · 80 mm roll · reprint from Orders</p>
     <div class="print is-reprint" data-map="#receipt-dialog.is-reprint" style="display:grid;justify-items:center;background:#fff;padding:var(--s5);border-radius:var(--r-lg)">
       <article class="sheet">
-        <div class="reprint-mark">REPRINT<small>Printed 28/11/2026 15:40 · status: completed</small></div>
-        <div class="center"><div class="shop">BAKERY POS</div><div class="small">Order receipt</div><div class="num">BP-20261128-A41F</div></div>
+        <div class="center"><div class="shop">NEMO BAKES</div><div class="small">Order receipt · REPRINT · printed 15:40 · completed</div><div class="num">BP-20261128-A41F</div><div class="small">28/11/2026 10:02</div></div>
         <hr>
-        <dl><dt>Date</dt><dd>28/11/2026 10:02</dd><dt>Customer</dt><dd>Dara</dd><dt>Phone</dt><dd>012 345 678</dd><dt>Order type</dt><dd>custom cake</dd><dt>Fulfillment</dt><dd>walk_in · pickup</dd><dt>Pickup / delivery</dt><dd>28/11/2026 10:00</dd><dt>Payment method</dt><dd>cash</dd></dl>
+        <section class="receipt-details">
+          <div class="customer"><strong>Dara</strong><span>012 345 678</span></div>
+          <div class="detail"><span>Pickup</span><strong>28/11/2026 10:00</strong></div><div class="detail"><span>Payment</span><strong>Cash</strong></div>
+          <div class="detail"><span>Location</span><strong>St. 271</strong></div>
+        </section>
         <hr>
         <table><thead><tr><th>Item</th><th class="q">Qty</th><th class="r">Amount</th></tr></thead>
           <tbody><tr><td>Butter croissant</td><td class="q">2</td><td class="r">$3.60</td></tr><tr><td>Chocolate cake · 6"</td><td class="q">1</td><td class="r">$18.00</td></tr><tr><td>Candles</td><td class="q">1</td><td class="r">$0.50</td></tr></tbody></table>

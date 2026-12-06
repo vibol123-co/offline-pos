@@ -32,14 +32,17 @@ This folder is the design source for restyling the app in `apps_script/`. It is 
 | Screen | Mockup | States |
 |---|---|---|
 | Dashboard | `dashboard.html` | `#expired` (sign-in expired) |
-| New order | `new-order.html` | `#exact` (no change due), `#details` (order details open, custom cake) |
+| New order | `new-order.html` | `#exact` (no change due), `#details` (order details open, custom cake), `#percent` (percentage discount) |
 | Orders + Record payment | `orders.html` | `#payment` |
 | Stock | `stock.html` | `#receive` (receive drawer), `#history` (price history tab) |
 | Catalog (Products & add-ons) | `catalog.html` | `#add` (add product drawer) |
 | Settings | `settings.html` | |
+| Suppliers | `suppliers.html` | |
+| Reports | `reports.html` | |
 | Receipt (screen and 80 mm print) | `receipt.html` | |
+| Standalone analytics | `analytics.html` | Nima read-only analytics mockup with generated sample data and interactive filters/charts/table; premium Bokeh visual reference `analytics-mockup-A-bokeh-v2-premium.png`; replace `loadAnalyticsData()` later with the Excel/Sheets adapter; not linked from POS navigation yet |
 
-Not mocked: Sign-in, Suppliers, Reports. Restyle them with the same tokens and components (card, form fields, table, buttons).
+Not mocked: Sign-in. Restyle it with the same tokens and components (card, form fields, table, buttons). Permission-denied screens are not part of the mockup pass.
 
 ## Sync pill (replaces `#refresh-button`)
 
@@ -59,6 +62,13 @@ A timer that only updates the "N min ago" text and the stale state is allowed. I
 
 - KHR display `៛50,700` instead of `KHR 50,700` (only `moneyFromMinor` formatting). Test the ៛ glyph on the shop device and the receipt printer first.
 - All pink "OPTIONAL" extras.
+
+## Deferred implementation reminders
+
+- New Order checkout: when "+ Add" is clicked beside Delivery or Discount, show the input directly next to that row label. Keep the row compact and revert to the stacked checkout layout.
+- Discount: implement Amount and Percentage modes later, including percentage-based tax/total calculation and validation.
+- Search by ID: add ID search to Supplier, Catalog/Product, and Stock screens only. Do not add ID search to New Order.
+- Receipt: make the customer-details section more compact while keeping its content readable.
 
 ## Done means
 
