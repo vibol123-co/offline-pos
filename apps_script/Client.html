@@ -15,6 +15,13 @@
   const CURRENCY_EXPONENTS = { USD: 2, KHR: 0 };
   const DATABASE_NAME = "bakery-pos-github";
   const API_CONFIG = window.BAKERY_POS_CONFIG || {};
+  const hostname = window.location.hostname;
+  const isLoopbackHost = hostname === "localhost" ||
+    hostname === "::1" ||
+    /^127(?:\.\d{1,3}){3}$/.test(hostname);
+  const LOCAL_DEMO_ACTIVE = API_CONFIG.localDemo === true &&
+    isLoopbackHost &&
+    Boolean(window.BakeryLocalDemo);
   const API_SCOPES = [
     "https://www.googleapis.com/auth/script.projects",
     "https://www.googleapis.com/auth/spreadsheets",
@@ -62,6 +69,15 @@
     getReports(payload) {
       return callServer_("getReports", [payload]);
     },
+    getFinanceWorkspace() {
+      return callServer_("getFinanceWorkspace", []);
+    },
+    createExpense(payload) {
+      return mutate_("createExpense", [payload]);
+    },
+    createCourierSettlement(payload) {
+      return mutate_("createCourierSettlement", [payload]);
+    },
     getPriceHistory(itemId) {
       return callServer_("getPriceHistory", [itemId]);
     },
@@ -80,8 +96,26 @@
     createProduct(payload) {
       return mutate_("createProduct", [payload]);
     },
+    createProductCategory(payload) {
+      return mutate_("createProductCategory", [payload]);
+    },
     createAddOn(payload) {
       return mutate_("createAddOn", [payload]);
+    },
+    updateProduct(productId, payload) {
+      return mutate_("updateProduct", [productId, payload]);
+    },
+    updateAddOn(addOnId, payload) {
+      return mutate_("updateAddOn", [addOnId, payload]);
+    },
+    setCatalogItemActive(itemType, itemId, active) {
+      return mutate_("setCatalogItemActive", [itemType, itemId, active]);
+    },
+    removeCatalogItem(itemType, itemId) {
+      return mutate_("removeCatalogItem", [itemType, itemId]);
+    },
+    restoreCatalogItem(itemType, itemId) {
+      return mutate_("restoreCatalogItem", [itemType, itemId]);
     },
     createSupplier(payload) {
       return mutate_("createSupplier", [payload]);
@@ -138,6 +172,14 @@
   });
 
   function callServer_(method, args) {
+    if (API_CONFIG.localDemo === true && !LOCAL_DEMO_ACTIVE) {
+      return Promise.reject(new Error("Local demo builds can only run on this device."));
+    }
+    if (LOCAL_DEMO_ACTIVE) {
+      return Promise.resolve().then(function() {
+        return window.BakeryLocalDemo.call(method, args);
+      });
+    }
     const needsSession = NO_SESSION_METHODS.indexOf(method) === -1;
     if (needsSession && !staffSessionToken) {
       return Promise.reject(new Error("Sign in to Bakery POS and try again."));
@@ -339,6 +381,109 @@
     }
   }
 
+  const VIEW_PREFERENCE_KEYS_ = {
+    catalog: "bakeryPos.view.catalog",
+    stock: "bakeryPos.view.stock",
+    suppliers: "bakeryPos.view.suppliers"
+  };
+  const viewPreferenceState_ = { catalog: null, stock: null, suppliers: null };
+
+  function readViewPreference_(page) {
+    if (!Object.prototype.hasOwnProperty.call(VIEW_PREFERENCE_KEYS_, page)) {
+      throw new Error("Unknown view preference: " + page);
+    }
+    if (viewPreferenceState_[page]) return viewPreferenceState_[page];
+    try {
+      const saved = window.localStorage.getItem(VIEW_PREFERENCE_KEYS_[page]);
+      if (saved && saved !== "cards" && saved !== "list") {
+        console.warn("Ignoring invalid saved " + page + " view preference.");
+      }
+      viewPreferenceState_[page] = saved === "cards" ? "cards" : "list";
+    } catch (error) {
+      viewPreferenceState_[page] = "list";
+      console.error("Could not read the saved " + page + " view preference.", error);
+      showNotice("Could not read the saved " + page + " view. List is shown.", true);
+    }
+    return viewPreferenceState_[page];
+  }
+
+  function setViewPreference_(page, view) {
+    if (!Object.prototype.hasOwnProperty.call(VIEW_PREFERENCE_KEYS_, page) ||
+        (view !== "cards" && view !== "list")) {
+      throw new Error("Invalid view preference.");
+    }
+    viewPreferenceState_[page] = view;
+    applyViewPreference_(page, view);
+    try {
+      window.localStorage.setItem(VIEW_PREFERENCE_KEYS_[page], view);
+    } catch (error) {
+      console.error("Could not save the " + page + " view preference.", error);
+      showNotice("View changed, but could not be saved for next time.", true);
+    }
+  }
+
+  function applyViewPreference_(page, view) {
+    const selectedView = view || readViewPreference_(page);
+    const switcher = document.querySelector('.view-switch[data-view-page="' + page + '"]');
+    if (switcher) {
+      switcher.querySelectorAll("[data-view-choice]").forEach(function(button) {
+        const selected = button.dataset.viewChoice === selectedView;
+        button.classList.toggle("on", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      });
+    }
+    document.querySelectorAll('[data-view-page="' + page + '"][data-view-mode]').forEach(function(panel) {
+      panel.hidden = panel.dataset.viewMode !== selectedView;
+    });
+    scheduleSlidingIndicators_();
+  }
+
+  // A single parent indicator handles view switches, tabs, and enhanced select segments.
+  let slidingIndicatorFrame_ = 0;
+
+  function updateSlidingIndicator_(group) {
+    if (!group) return;
+    const active = Array.from(group.children).find(function(button) {
+      return button.matches("button.on, button.active, button[aria-selected='true']");
+    });
+    if (!active) {
+      group.classList.remove("is-ready");
+      return;
+    }
+    const groupRect = group.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    if (!groupRect.width || !activeRect.width) return;
+    const groupStyle = window.getComputedStyle(group);
+    const borderLeft = parseFloat(groupStyle.borderLeftWidth) || 0;
+    const borderTop = parseFloat(groupStyle.borderTopWidth) || 0;
+    const contentWidth = group.clientWidth;
+    if (!contentWidth) return;
+    group.style.setProperty("--switch-indicator-x", (activeRect.left - groupRect.left - borderLeft + group.scrollLeft) + "px");
+    group.style.setProperty("--switch-indicator-y", (activeRect.top - groupRect.top - borderTop + group.scrollTop) + "px");
+    group.style.setProperty("--switch-indicator-scale", String(activeRect.width / contentWidth));
+    group.style.setProperty("--switch-indicator-height", activeRect.height + "px");
+    group.classList.add("is-ready");
+  }
+
+  function scheduleSlidingIndicators_() {
+    if (slidingIndicatorFrame_) return;
+    slidingIndicatorFrame_ = window.requestAnimationFrame(function() {
+      slidingIndicatorFrame_ = 0;
+      document.querySelectorAll(".switch-indicator").forEach(updateSlidingIndicator_);
+    });
+  }
+
+  function bindSlidingIndicators_() {
+    const groups = Array.from(document.querySelectorAll(".switch-indicator"));
+    if ("ResizeObserver" in window && groups.length) {
+      const observer = new ResizeObserver(scheduleSlidingIndicators_);
+      groups.forEach(function(group) { observer.observe(group); });
+    }
+    window.addEventListener("resize", scheduleSlidingIndicators_);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleSlidingIndicators_);
+    scheduleSlidingIndicators_();
+  }
+
   function moneyFromMinor(amountMinor, currency) {
     const exponent = CURRENCY_EXPONENTS[currency] || 0;
     const amount = Number(amountMinor || 0) / Math.pow(10, exponent);
@@ -447,6 +592,14 @@
 
   function setConnectionState(offline) {
     const status = byId("connection-status");
+    if (LOCAL_DEMO_ACTIVE) {
+      status.classList.remove("offline", "pending");
+      status.classList.add("local-demo");
+      text(status, "Local demo (sample data only)");
+      byId("offline-banner").hidden = true;
+      updateSyncPill_();
+      return;
+    }
     status.classList.toggle("offline", offline);
     status.classList.remove("pending");
     text(status, offline ? "Offline (current session only)" : "Connected to shop data");
@@ -467,13 +620,104 @@
     return {
       currentUser: null,
       settings: { default_currency: "USD", tax_rate_basis_points: 0, khr_per_usd: 0, khr_rounding_riel: 100 },
-      products: [], addOns: [], inventoryItems: [], suppliers: [], stock: [],
+      products: [], productCategories: [], addOns: [], inventoryItems: [], suppliers: [], stock: [],
       orders: [], openOrders: [], customers: [], staffAccess: [], ordersRange: null, shopToday: ""
     };
   }
 
   function sectionsForPage_(page) {
     return PAGE_SECTIONS[page] || [];
+  }
+
+  let FinanceWorkspace = null;
+  async function loadFinanceWorkspace_() {
+    try {
+      FinanceWorkspace = await DataService.getFinanceWorkspace();
+      renderFinanceWorkspace_();
+    } catch (error) {
+      showNotice(error.message, true);
+    }
+  }
+
+  function renderFinanceWorkspace_() {
+    if (!FinanceWorkspace) return;
+    const orderSelect = byId("courier-order");
+    const currentOrderId = orderSelect.value;
+    orderSelect.replaceChildren();
+    const noOrder = element("option", "", "No linked order · shop covers full fee");
+    noOrder.value = "";
+    orderSelect.append(noOrder);
+    const settled = new Set((FinanceWorkspace.courier_settlements || []).map(function(row) {
+      return String(row.order_id || "");
+    }).filter(Boolean));
+    (FinanceWorkspace.orders || []).forEach(function(order) {
+      if (settled.has(String(order.id))) return;
+      const option = element("option", "", order.order_number + " · " + order.date +
+        " · delivery " + moneyFromMinor(order.delivery_fee_minor, order.currency));
+      option.value = order.id;
+      orderSelect.append(option);
+    });
+    if (currentOrderId && Array.from(orderSelect.options).some(function(option) {
+      return option.value === currentOrderId;
+    })) orderSelect.value = currentOrderId;
+    updateCourierPreview_();
+
+    const expenseTable = createTable(["Date", "Category", "Description", "Amount", "Status", "Paid by"]);
+    (FinanceWorkspace.expenses || []).forEach(function(row) {
+      const tr = expenseTable.tBodies[0].insertRow();
+      tr.insertCell().textContent = row.date || "";
+      tr.insertCell().textContent = financeCategoryLabel_(row.category);
+      tr.insertCell().textContent = row.description || "";
+      tr.insertCell().textContent = moneyFromMinor(Number(row.amount_minor || 0), row.currency || "USD");
+      tr.insertCell().append(element("span", row.payment_status === "paid" ? "chip ready" : "chip pending",
+        row.payment_status === "paid" ? "Paid" : "Unpaid"));
+      tr.insertCell().textContent = row.paid_by || "—";
+    });
+    if (!expenseTable.tBodies[0].rows.length) {
+      const row = expenseTable.tBodies[0].insertRow();
+      const cell = row.insertCell(); cell.colSpan = 6; cell.textContent = "No expenses recorded yet.";
+    }
+    byId("finance-expenses-list").replaceChildren(expenseTable);
+
+    const courierTable = createTable(["Date", "Order", "Courier", "Courier fee", "Passed through", "Shop covers", "Status"]);
+    (FinanceWorkspace.courier_settlements || []).forEach(function(row) {
+      const tr = courierTable.tBodies[0].insertRow();
+      tr.insertCell().textContent = row.date || "";
+      tr.insertCell().textContent = row.order_number_snapshot || "No linked order";
+      tr.insertCell().textContent = row.courier_name || "";
+      tr.insertCell().textContent = moneyFromMinor(Number(row.courier_fee_minor || 0), row.currency || "USD");
+      tr.insertCell().textContent = moneyFromMinor(Number(row.customer_pass_through_minor || 0), row.currency || "USD");
+      tr.insertCell().textContent = moneyFromMinor(Number(row.shop_covered_minor || 0), row.currency || "USD");
+      tr.insertCell().append(element("span", row.payout_status === "paid" ? "chip ready" : "chip pending",
+        row.payout_status === "paid" ? "Paid" : "Unpaid"));
+    });
+    if (!courierTable.tBodies[0].rows.length) {
+      const row = courierTable.tBodies[0].insertRow();
+      const cell = row.insertCell(); cell.colSpan = 7; cell.textContent = "No courier payouts recorded yet.";
+    }
+    byId("finance-courier-list").replaceChildren(courierTable);
+  }
+
+  function financeCategoryLabel_(category) {
+    const labels = {
+      rent: "Rent", utilities: "Utilities", staff_wages: "Staff wages",
+      general_packaging_supplies: "Packaging & supplies (general)", marketing: "Marketing",
+      equipment_maintenance: "Equipment / maintenance", other: "Other"
+    };
+    return labels[category] || category || "Other";
+  }
+
+  function updateCourierPreview_() {
+    const order = FinanceWorkspace && (FinanceWorkspace.orders || []).find(function(row) {
+      return row.id === byId("courier-order").value;
+    });
+    const currency = order ? order.currency : byId("courier-currency").value;
+    if (order && byId("courier-currency").value !== currency) byId("courier-currency").value = currency;
+    const passThrough = order ? Number(order.delivery_fee_minor || 0) : 0;
+    const amount = byId("courier-fee").value;
+    const feeMinor = amount ? parseClientMoneyMinor(amount, currency) : 0;
+    text(byId("courier-customer-part"), moneyFromMinor(passThrough, currency));
+    text(byId("courier-shop-part"), moneyFromMinor(Math.max(feeMinor - passThrough, 0), currency));
   }
 
   // Merges a server reply from getSections/loginStaff into State and redraws only what changed.
@@ -489,6 +733,7 @@
     const changed = Object.keys(sections);
     if (sections.catalog) {
       State.data.products = sections.catalog.products;
+      State.data.productCategories = sections.catalog.productCategories || [];
       State.data.addOns = sections.catalog.addOns;
       State.data.inventoryItems = sections.catalog.inventoryItems;
     }
@@ -509,7 +754,7 @@
   }
 
   const SECTION_RENDERERS = {
-    catalog: function() { renderProducts(); renderAddOns(); populateSelects(); renderItemCards(); renderCart(); },
+    catalog: function() { updateCatalogFilterOptions_(); renderProducts(); renderAddOns(); populateSelects(); renderItemCards(); renderCart(); },
     orders: function() { renderDashboard(); renderOrders(); },
     customers: function() {},
     stock: function() { renderDashboard(); renderStock(); },
@@ -529,8 +774,12 @@
       if (!State.cart.length) {
         State.orderCurrency = State.data.settings.default_currency || "USD";
         byId("order-currency").value = State.orderCurrency;
+        const orderForm = byId("order-form");
+        orderForm.elements.delivery_fee_currency.value = State.orderCurrency;
+        deliveryFeeCurrency = State.orderCurrency;
+        setDeliveryFeeStep_();
         if (!receivedEdited) {
-          byId("order-form").elements.received_currency.value = State.orderCurrency;
+          orderForm.elements.received_currency.value = State.orderCurrency;
           setReceivedStep_();
         }
       }
@@ -655,6 +904,7 @@
     document.querySelectorAll(".nav-button").forEach(function(button) {
       button.classList.toggle("active", button.dataset.screen === name);
     });
+    scheduleSlidingIndicators_();
     updateLoadingStates_();
     const missing = sectionsForPage_(name).filter(function(section) { return !State.ready[section]; });
     if (missing.length && State.data && State.data.currentUser) {
@@ -663,6 +913,33 @@
     if (name === "stock" && State.data && State.ready.catalog) {
       loadPriceHistory();
     }
+    if (name === "expenses" && State.data && State.data.currentUser) {
+      loadFinanceWorkspace_();
+    }
+  }
+
+  function positionNavOverflowMenu_(details) {
+    const menu = details && details.querySelector(".nav-menu");
+    const summary = details && details.querySelector("summary");
+    if (!details || !menu || !summary || !details.open) return;
+    if (window.innerWidth > 1100) {
+      menu.style.removeProperty("left");
+      menu.style.removeProperty("right");
+      menu.style.removeProperty("top");
+      return;
+    }
+    const anchor = summary.getBoundingClientRect();
+    const width = menu.offsetWidth || 180;
+    const height = menu.offsetHeight;
+    const left = Math.max(8, Math.min(anchor.right - width, window.innerWidth - width - 8));
+    const top = Math.max(8, Math.min(anchor.bottom + 8, window.innerHeight - height - 8));
+    menu.style.left = left + "px";
+    menu.style.right = "auto";
+    menu.style.top = top + "px";
+  }
+
+  function scheduleNavOverflowMenuPosition_(details) {
+    window.requestAnimationFrame(function() { positionNavOverflowMenu_(details); });
   }
 
   function applyPageAccess_() {
@@ -856,24 +1133,88 @@
     renderOpenOrdersStrip_(range);
     const search = (byId("orders-search").value || "").trim().toLowerCase();
     const selectedStatus = byId("orders-status").value;
+    const selectedPayment = byId("orders-payment-status").value;
     const queued = OrderView.live ? getQueuedOrderPreviews() : [];
-    const all = currentViewOrders_().filter(function(order) {
+    const allOrders = currentViewOrders_().concat(queued);
+    updateOrderQuickFilters_(allOrders);
+    const all = allOrders.filter(function(order) {
       const searchText = [order.order_number, order.customer_name, order.customer_phone]
         .join(" ").toLowerCase();
       return (!search || searchText.includes(search)) &&
-        (!selectedStatus || order.status === selectedStatus);
-    }).concat(queued);
+        (!selectedStatus || order.status === selectedStatus) &&
+        (!selectedPayment || getOrderPaymentState_(order) === selectedPayment);
+    });
     renderOrdersSummary_(all);
     byId("orders-more").hidden = OrderView.live || !OrderView.hasMore;
     if (!all.length) {
       container.append(element("p", "muted", "No matching orders."));
       return;
     }
-    all.sort(function(left, right) {
-      return String(right.created_at).localeCompare(String(left.created_at));
-    }).forEach(function(order) {
+    all.sort(compareOrdersForDisplay_).forEach(function(order) {
       container.append(renderOrderCard(order));
     });
+  }
+
+  function getOrderPaymentState_(order) {
+    if (order.status === "cancelled") return "cancelled";
+    const total = Number(order.total_minor || 0);
+    const paid = order.amount_paid_minor === undefined
+      ? Math.max(0, total - Number(order.balance_due_minor || 0))
+      : Number(order.amount_paid_minor || 0);
+    const due = getOrderBalanceDue_(order);
+    if (due <= 0 && (total > 0 || paid > 0)) return "paid";
+    if (paid > 0 && due > 0) return "partial";
+    return "unpaid";
+  }
+
+  function getOrderBalanceDue_(order) {
+    if (order.balance_due_minor !== undefined) return Math.max(0, Number(order.balance_due_minor || 0));
+    return Math.max(0, Number(order.total_minor || 0) - Number(order.amount_paid_minor || 0));
+  }
+
+  function updateOrderQuickFilters_(orders) {
+    const counts = { all: orders.length, new: 0, preparing: 0, ready: 0, unpaid: 0, partial: 0, paid: 0 };
+    orders.forEach(function(order) {
+      if (Object.prototype.hasOwnProperty.call(counts, order.status)) counts[order.status] += 1;
+      const payment = getOrderPaymentState_(order);
+      if (Object.prototype.hasOwnProperty.call(counts, payment)) counts[payment] += 1;
+    });
+    Object.keys(counts).forEach(function(key) {
+      const count = byId("orders-count-" + key);
+      if (count) text(count, String(counts[key]));
+    });
+    document.querySelectorAll("[data-quick-status]").forEach(function(button) {
+      const active = button.dataset.quickStatus === byId("orders-status").value;
+      button.classList.toggle("on", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    document.querySelectorAll("[data-quick-payment]").forEach(function(button) {
+      const active = button.dataset.quickPayment === byId("orders-payment-status").value;
+      button.classList.toggle("on", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  function compareOrdersForDisplay_(left, right) {
+    const sort = byId("orders-sort").value;
+    const createdLeft = String(left.created_at || "");
+    const createdRight = String(right.created_at || "");
+    if (sort === "oldest-active") {
+      const leftFinal = ["completed", "cancelled"].includes(left.status);
+      const rightFinal = ["completed", "cancelled"].includes(right.status);
+      if (leftFinal !== rightFinal) return leftFinal ? 1 : -1;
+      return createdLeft.localeCompare(createdRight);
+    }
+    if (sort === "pickup") {
+      const pickupLeft = left.pickup_at ? new Date(left.pickup_at).getTime() : Infinity;
+      const pickupRight = right.pickup_at ? new Date(right.pickup_at).getTime() : Infinity;
+      if (pickupLeft !== pickupRight) return pickupLeft - pickupRight;
+    } else if (sort === "balance") {
+      const dueLeft = getOrderBalanceDue_(left);
+      const dueRight = getOrderBalanceDue_(right);
+      if (dueLeft !== dueRight) return dueRight - dueLeft;
+    }
+    return createdRight.localeCompare(createdLeft);
   }
 
   function renderOrdersSummary_(orders) {
@@ -942,6 +1283,7 @@
     document.querySelectorAll(".quick-range").forEach(function(button) {
       button.classList.toggle("active", button.dataset.range === kind);
     });
+    scheduleSlidingIndicators_();
   }
 
   async function searchOrderRange_(append) {
@@ -971,7 +1313,7 @@
   let detailOrderId = "";
 
   function openOrderDetail(orderId) {
-    const order = findKnownOrder_(orderId);
+    const order = findKnownOrder_(orderId) || getQueuedOrderPreviews().find(function(item) { return item.id === orderId; });
     if (!order) {
       showNotice("That order is not loaded. Search its date range on the Orders page.", true);
       return;
@@ -992,7 +1334,7 @@
     text(byId("order-detail-title"), "Order " + (order.order_number || ""));
     const body = byId("order-detail-body");
     body.replaceChildren();
-    body.append(renderOrderCard(order));
+    body.append(renderOrderCard(order, false));
     let details = {};
     try { details = JSON.parse(order.custom_details_json || "{}"); } catch (error) { details = {}; }
     const detailKeys = Object.keys(details).filter(function(key) { return details[key]; });
@@ -1062,7 +1404,7 @@
   }
 
   // Presentation: row = colour bar · customer/meta/items · status · money · actions.
-  function renderOrderCard(order) {
+  function renderOrderCard(order, showDetailsAction) {
     const overdue = isOrderOverdue_(order);
     const final = ["completed", "cancelled"].includes(order.status);
     const card = element("article", "order-card" + (overdue ? " overdue" : "") + (final ? " final" : "") +
@@ -1088,7 +1430,7 @@
       statusBox.append(pickup);
     }
     card.append(statusBox);
-    const due = order.balance_due_minor === undefined ? Number(order.total_minor || 0) : Number(order.balance_due_minor);
+    const due = getOrderBalanceDue_(order);
     const money = element("div", "order-total");
     money.append(element("span", "", moneyFromMinor(order.total_minor || 0, order.currency)));
     if (order.status !== "cancelled") {
@@ -1129,6 +1471,12 @@
         });
         actions.append(cancel);
       }
+    }
+    if (showDetailsAction !== false) {
+      const detailsButton = element("button", "btn btn-sm btn-secondary", "Details");
+      detailsButton.type = "button";
+      detailsButton.addEventListener("click", function() { openOrderDetail(order.id); });
+      actions.append(detailsButton);
     }
     // Request 1: view / reprint the receipt of any order, including completed and cancelled ones.
     if (!pendingOrderSaves[order.id]) {
@@ -1189,140 +1537,501 @@
   }
 
   function renderProducts() {
-    renderCatalogTable("products-table", State.data.products || [], "No products yet.");
+    const source = State.data.products || [];
+    const products = filterCatalogRecords_(source, "product");
+    const emptyMessage = source.length ? "No products match these filters." : "No products yet.";
+    renderCatalogTable("products-table", products, emptyMessage);
+    renderCatalogCards("products-cards", products, true, emptyMessage);
+    applyViewPreference_("catalog");
   }
 
   function renderAddOns() {
-    renderCatalogTable("addons-table", State.data.addOns || [], "No add-ons yet.");
+    const source = State.data.addOns || [];
+    const addOns = filterCatalogRecords_(source, "addon");
+    const emptyMessage = source.length ? "No add-ons match these filters." : "No add-ons yet.";
+    renderCatalogTable("addons-table", addOns, emptyMessage);
+    renderCatalogCards("addons-cards", addOns, false, emptyMessage);
+    applyViewPreference_("catalog");
+  }
+
+  function updateCatalogFilterOptions_() {
+    const select = byId("catalog-filter");
+    if (!select) return;
+    const activeTab = document.querySelector('[data-tabs="catalog"] .tab.on');
+    const isProducts = !activeTab || activeTab.dataset.tab === "catalog-products";
+    const previous = select.value;
+    select.replaceChildren(new Option(isProducts ? "All categories" : "All add-ons", ""));
+    if (isProducts) {
+      (State.data.productCategories || []).forEach(function(category) {
+        select.append(new Option(category, "category:" + category.toLocaleLowerCase()));
+      });
+    } else {
+      select.append(new Option("Linked to stock", "link:linked"));
+      select.append(new Option("No stock link", "link:unlinked"));
+    }
+    if (Array.from(select.options).some(function(option) { return option.value === previous; })) select.value = previous;
+    const isAdmin = State.data.currentUser && State.data.currentUser.role === "admin";
+    byId("catalog-status-filter-wrap").hidden = !isAdmin;
+    if (!isAdmin) byId("catalog-status-filter").value = "visible";
+  }
+
+  function filterCatalogRecords_(records, kind) {
+    const query = (byId("catalog-search").value || "").trim().toLocaleLowerCase();
+    const filter = byId("catalog-filter").value;
+    const statusFilter = byId("catalog-status-filter").value;
+    const sort = byId("catalog-sort").value;
+    const isAdmin = State.data.currentUser && State.data.currentUser.role === "admin";
+    const filtered = records.filter(function(record) {
+      const searchText = [record.name, record.sku, record.category, record.size]
+        .join(" ").toLocaleLowerCase();
+      const removed = Boolean(record.removed_at);
+      if (removed && !isAdmin) return false;
+      if (statusFilter === "active" && (!isCatalogItemActive_(record) || removed)) return false;
+      if (statusFilter === "disabled" && (isCatalogItemActive_(record) || removed)) return false;
+      if (statusFilter === "removed" && !removed) return false;
+      if (statusFilter === "visible" && removed) return false;
+      if (query && !searchText.includes(query)) return false;
+      if (!filter) return true;
+      if (kind === "product" && filter.indexOf("category:") === 0) {
+        return filter === "category:" + String(record.category || "").toLocaleLowerCase();
+      }
+      if (kind === "addon" && filter === "link:linked") return Boolean(record.inventory_item_id);
+      if (kind === "addon" && filter === "link:unlinked") return !record.inventory_item_id;
+      return true;
+    });
+    return filtered.sort(function(left, right) {
+      if (sort === "name-desc") return String(right.name || "").localeCompare(String(left.name || ""));
+      if (sort === "sku") return String(left.sku || "").localeCompare(String(right.sku || ""));
+      if (sort === "price-asc" || sort === "price-desc") {
+        const leftPrice = Number(left.price_usd_minor !== "" && left.price_usd_minor !== undefined
+          ? left.price_usd_minor : left.price_khr_minor || 0);
+        const rightPrice = Number(right.price_usd_minor !== "" && right.price_usd_minor !== undefined
+          ? right.price_usd_minor : right.price_khr_minor || 0);
+        return sort === "price-asc" ? leftPrice - rightPrice : rightPrice - leftPrice;
+      }
+      return String(left.name || "").localeCompare(String(right.name || ""));
+    });
+  }
+
+  function isCatalogItemActive_(record) {
+    return record.active === true || record.active === 1 || String(record.active).toUpperCase() === "TRUE";
+  }
+
+  function renderActiveCatalogTab_() {
+    const activeTab = document.querySelector('[data-tabs="catalog"] .tab.on');
+    if (activeTab && activeTab.dataset.tab === "catalog-addons") renderAddOns();
+    else renderProducts();
   }
 
   function renderCatalogTable(containerId, records, emptyMessage) {
     const container = byId(containerId);
     container.replaceChildren();
+    const isProductTable = containerId === "products-table";
+    const isAdmin = State.data.currentUser && State.data.currentUser.role === "admin";
+    text(byId(isProductTable ? "catalog-products-count" : "catalog-addons-count"), String(records.length));
     if (!records.length) {
       container.append(element("p", "muted", emptyMessage));
       return;
     }
-    const isProductTable = containerId === "products-table";
-    const table = createTable(isProductTable
-      ? ["Photo", "Product", "Category", "USD", "KHR", "Stock link"]
-      : ["Photo", "Add-on", "USD", "KHR", "Stock link"]);
-    // Presentation: size shown under the name; numeric columns right-aligned.
+    const headers = isProductTable
+      ? ["SKU", "Photo", "Product", "Size", "Category", "Price", "Stock link"]
+      : ["SKU", "Photo", "Add-on", "Price", "Stock link"];
+    if (isAdmin) headers.push("Actions");
+    const table = createTable(headers);
     const headCells = table.tHead.rows[0].cells;
-    const usdIndex = isProductTable ? 3 : 2;
-    if (isProductTable) headCells[2].className = "hide-sm";
-    headCells[usdIndex].className = "num";
-    headCells[usdIndex + 1].className = "num";
-    headCells[usdIndex + 2].className = "hide-sm";
-    const rate = Fx.rate();
+    const priceIndex = isProductTable ? 5 : 3;
+    const stockIndex = isProductTable ? 6 : 4;
+    if (isProductTable) {
+      headCells[3].className = "hide-sm";
+      headCells[4].className = "hide-sm";
+    }
+    headCells[priceIndex].className = "num";
+    headCells[stockIndex].className = "hide-sm";
     records.forEach(function(record) {
       const row = table.insertRow();
       const noUsd = record.price_usd_minor === "" || record.price_usd_minor === undefined;
-      if (noUsd) row.className = "warn";
+      const isActive = isCatalogItemActive_(record);
+      row.className = "catalog-row-clickable" + (!isActive ? " catalog-row-disabled" : "") +
+        (record.removed_at ? " catalog-row-removed" : "") + (noUsd ? " warn" : "");
+      row.tabIndex = 0;
+      row.setAttribute("aria-label", "Show details for " + record.name);
+      const skuCell = row.insertCell();
+      skuCell.className = "code-cell";
+      skuCell.textContent = record.sku || "—";
       const photoCell = row.insertCell();
       photoCell.className = "catalog-photo-cell";
       photoCell.title = record.image || "No photo";
       photoCell.append(catalogImageElement_(record, isProductTable ? "product" : "add_on"));
       const nameCell = row.insertCell();
       nameCell.className = "name-cell";
+      if (!isActive && !record.removed_at) {
+        const statusMark = element("span", "catalog-disabled-mark");
+        statusMark.setAttribute("role", "img");
+        statusMark.setAttribute("aria-label", "Disabled");
+        statusMark.title = "Disabled";
+        nameCell.append(statusMark);
+      }
       nameCell.append(element("b", "", record.name));
-      if (isProductTable && record.size) nameCell.append(element("small", "", record.size));
+      if (record.removed_at) nameCell.append(element("small", "chip done catalog-item-state", "Removed"));
       if (isProductTable) {
+        const size = row.insertCell();
+        size.className = "hide-sm";
+        size.textContent = record.size || "—";
         const category = row.insertCell();
         category.className = "hide-sm";
         category.textContent = record.category || "—";
       }
       const usdCell = row.insertCell();
-      usdCell.className = "num";
+      usdCell.className = "catalog-price-cell";
       if (noUsd) usdCell.append(element("span", "chip danger", "No USD price"));
       else usdCell.append(element("b", "", moneyFromMinor(record.price_usd_minor, "USD")));
       // KHR column shows the price the till will charge (USD × rate when a rate is set).
       const khrPrice = Fx.catalogPrice(record, "KHR");
-      const khrCell = row.insertCell();
-      khrCell.className = "num";
+      const khrCell = document.createElement("small");
+      khrCell.className = "catalog-khr-price";
       khrCell.textContent = khrPrice === "" || khrPrice === undefined || khrPrice === null
         ? "—" : moneyFromMinor(khrPrice, "KHR");
-      if (rate && !noUsd) khrCell.append(element("span", "auto", "from rate"));
-      const linked = (State.data.inventoryItems || []).find(function(item) {
-        return item.id === record.inventory_item_id;
-      });
+      usdCell.append(khrCell);
+      const linked = linkedInventoryItem_(record);
       const linkCell = row.insertCell();
       linkCell.className = "hide-sm" + (linked ? "" : " muted");
       linkCell.textContent = linked ? linked.name : "Not linked";
+      if (isAdmin) {
+        const actionCell = row.insertCell();
+        actionCell.className = "catalog-action-cell";
+        actionCell.append(catalogActionMenu_(record, isProductTable ? "product" : "addon"));
+      }
+      row.addEventListener("click", function(event) {
+        if (event.target.closest("button, summary, details, a")) return;
+        showCatalogItemDetails_(record, isProductTable ? "product" : "addon");
+      });
+      row.addEventListener("keydown", function(event) {
+        if (event.target !== row || (event.key !== "Enter" && event.key !== " ")) return;
+        event.preventDefault();
+        showCatalogItemDetails_(record, isProductTable ? "product" : "addon");
+      });
     });
     container.append(table);
-    // Tab counts and the rate hint (presentation).
-    text(byId(isProductTable ? "catalog-products-count" : "catalog-addons-count"), String(records.length));
-    const hint = byId("catalog-rate-hint");
-    hint.replaceChildren();
-    if (rate) {
-      hint.append(document.createTextNode("KHR prices from rate "));
-      hint.append(element("b", "", "1 USD = " + moneyFromMinor(rate, "KHR")));
-      hint.append(document.createTextNode(", rounded to " + moneyFromMinor(Fx.step(), "KHR")));
+  }
+
+
+  let catalogEditContext_ = null;
+
+  function resetCatalogEditMode_() {
+    catalogEditContext_ = null;
+    text(byId("product-drawer-title"), "Add bakery product");
+    text(byId("addon-drawer-title"), "Add bakery add-on");
+    text(byId("product-save-button"), "Save product");
+    text(byId("addon-save-button"), "Save add-on");
+  }
+
+  function openCatalogEdit_(record, itemType) {
+    resetCatalogEditMode_();
+    catalogEditContext_ = { itemType: itemType, id: record.id };
+    const isProduct = itemType === "product";
+    const form = byId(isProduct ? "product-form" : "addon-form");
+    populateSelects();
+    form.elements.name.value = record.name || "";
+    form.elements.price_usd.value = record.price_usd_minor === "" || record.price_usd_minor === undefined
+      ? "" : minorToInputValue_(record.price_usd_minor, "USD");
+    form.elements.price_khr.value = record.price_khr_minor === "" || record.price_khr_minor === undefined
+      ? "" : minorToInputValue_(record.price_khr_minor, "KHR");
+    form.elements.inventory_item_id.value = record.inventory_item_id || "";
+    form.elements.image.value = record.image || "";
+    if (isProduct) {
+      form.elements.category.value = record.category || "";
+      form.elements.size.value = record.size || "";
+      text(byId("product-drawer-title"), "Edit bakery product");
+      text(byId("product-save-button"), "Save changes");
     } else {
-      hint.textContent = "No exchange rate set: KHR prices stored on each item are used.";
+      text(byId("addon-drawer-title"), "Edit bakery add-on");
+      text(byId("addon-save-button"), "Save changes");
     }
+    byId(isProduct ? "product-drawer" : "addon-drawer").showModal();
+  }
+
+  function catalogActionMenu_(record, itemType) {
+    const button = element("button", "catalog-action-trigger", "⋯");
+    button.type = "button";
+    button.setAttribute("aria-label", "Actions for " + record.name);
+    button.title = "Item actions";
+    button.addEventListener("click", function(event) {
+      event.stopPropagation();
+      openCatalogActions_(record, itemType);
+    });
+    return button;
+  }
+
+  let pendingCatalogAction_ = null;
+  let catalogActionTrigger_ = null;
+
+  function positionCatalogActions_() {
+    const menu = byId("catalog-item-actions-dialog");
+    if (!menu.open || !catalogActionTrigger_) return;
+    const rect = catalogActionTrigger_.getBoundingClientRect();
+    const menuWidth = menu.offsetWidth;
+    const menuHeight = menu.offsetHeight;
+    const left = Math.max(8, Math.min(window.innerWidth - menuWidth - 8, rect.right - menuWidth));
+    const below = rect.bottom + 4;
+    const top = below + menuHeight <= window.innerHeight - 8
+      ? below
+      : Math.max(8, rect.top - menuHeight - 4);
+    menu.style.left = left + "px";
+    menu.style.top = top + "px";
+  }
+
+  function openCatalogActions_(record, itemType) {
+    pendingCatalogAction_ = { record: record, itemType: itemType };
+    catalogActionTrigger_ = document.activeElement;
+    const removed = Boolean(record.removed_at);
+    byId("catalog-item-actions-title").textContent = record.name;
+    byId("catalog-action-edit").hidden = removed;
+    byId("catalog-action-toggle").hidden = removed;
+    byId("catalog-action-remove").hidden = removed;
+    byId("catalog-action-restore").hidden = !removed;
+    const toggleAction = byId("catalog-action-toggle");
+    const toggleLabel = isCatalogItemActive_(record) ? "Disable" : "Enable";
+    toggleAction.setAttribute("aria-label", toggleLabel);
+    toggleAction.title = toggleLabel;
+    const menu = byId("catalog-item-actions-dialog");
+    menu.show();
+    positionCatalogActions_();
+  }
+
+  function replaceCatalogRecord_(itemType, saved) {
+    const records = itemType === "product" ? State.data.products : State.data.addOns;
+    const index = records.findIndex(function(item) { return item.id === saved.id; });
+    if (index < 0) records.push(saved); else records[index] = saved;
+    SECTION_RENDERERS.catalog();
+  }
+
+  function showCatalogItemDetails_(record, itemType) {
+    text(byId("catalog-item-detail-title"), record.name);
+    const content = byId("catalog-item-detail-content");
+    content.replaceChildren();
+    content.append(catalogImageElement_(record, itemType === "product" ? "product" : "add_on"));
+    const details = element("div", "catalog-detail-grid");
+    details.append(viewCardDetail_("SKU", record.sku));
+    details.append(viewCardDetail_("Type", itemType === "product" ? "Product" : "Add-on"));
+    if (itemType === "product") {
+      details.append(viewCardDetail_("Category", record.category));
+      details.append(viewCardDetail_("Size / option", record.size));
+    }
+    details.append(viewCardDetail_("USD price", record.price_usd_minor === "" ? "—" : moneyFromMinor(record.price_usd_minor, "USD")));
+    const khrPrice = Fx.catalogPrice(record, "KHR");
+    details.append(viewCardDetail_("KHR price", khrPrice === "" || khrPrice === undefined ? "—" : moneyFromMinor(khrPrice, "KHR")));
+    const linked = linkedInventoryItem_(record);
+    details.append(viewCardDetail_("Stock link", linked ? (linked.sku ? linked.sku + " · " : "") + linked.name : "Not linked"));
+    details.append(viewCardDetail_("Status", record.removed_at ? "Removed" : isCatalogItemActive_(record) ? "Active" : "Disabled"));
+    content.append(details);
+    byId("catalog-item-detail-dialog").showModal();
+  }
+
+  function linkedInventoryItem_(record) {
+    return (State.data.inventoryItems || []).find(function(item) {
+      return item.id === record.inventory_item_id;
+    }) || null;
+  }
+
+  function viewCardDetail_(label, value) {
+    const detail = element("div", "view-card-detail");
+    detail.append(element("span", "muted small-text", label));
+    detail.append(element("strong", "", value || "—"));
+    return detail;
+  }
+
+  function renderCatalogCards(containerId, records, isProduct, emptyMessage) {
+    const container = byId(containerId);
+    container.replaceChildren();
+    if (!records.length) {
+      container.append(element("p", "muted", emptyMessage));
+      return;
+    }
+    records.forEach(function(record) {
+      const noUsd = record.price_usd_minor === "" || record.price_usd_minor === undefined;
+      const linked = linkedInventoryItem_(record);
+      const isActive = isCatalogItemActive_(record);
+      const card = element("article", "view-card catalog-view-card" + (noUsd ? " warn" : "") +
+        (!isActive ? " catalog-card-disabled" : "") + (record.removed_at ? " catalog-card-removed" : ""));
+      const heading = element("div", "catalog-view-heading");
+      const image = element("span", "catalog-view-image");
+      image.append(catalogImageElement_(record, isProduct ? "product" : "add_on"));
+      const title = element("div", "catalog-view-title");
+      title.append(element("h3", "", record.name));
+      if (record.sku) title.append(element("small", "item-code", "SKU " + record.sku));
+      if (isProduct && record.size) title.append(element("small", "", record.size));
+      if (record.removed_at) title.append(element("small", "chip done", "Removed"));
+      else if (!isActive) title.append(element("small", "chip danger", "Disabled"));
+      heading.append(image, title);
+      card.append(heading);
+
+      const details = element("div", "view-card-details");
+      if (isProduct) details.append(viewCardDetail_("Category", record.category));
+      const usd = element("div", "view-card-detail");
+      usd.append(element("span", "muted small-text", "USD"));
+      if (noUsd) usd.append(element("span", "chip danger", "No USD price"));
+      else usd.append(element("strong", "", moneyFromMinor(record.price_usd_minor, "USD")));
+      details.append(usd);
+
+      const khrPrice = Fx.catalogPrice(record, "KHR");
+      const khr = element("div", "view-card-detail");
+      khr.append(element("span", "muted small-text", "KHR"));
+      khr.append(element("strong", "", khrPrice === "" || khrPrice === undefined || khrPrice === null
+        ? "—" : moneyFromMinor(khrPrice, "KHR")));
+      details.append(khr);
+      details.append(viewCardDetail_("Stock link", linked ? linked.name : "Not linked"));
+      card.append(details);
+      container.append(card);
+    });
   }
 
   function renderSuppliers() {
-    const container = byId("suppliers-table");
-    container.replaceChildren();
-    const suppliers = State.data.suppliers || [];
+    const tableContainer = byId("suppliers-table");
+    const cardsContainer = byId("suppliers-cards");
+    tableContainer.replaceChildren();
+    cardsContainer.replaceChildren();
+    const source = State.data.suppliers || [];
+    const query = (byId("supplier-search").value || "").trim().toLocaleLowerCase();
+    const filter = byId("supplier-filter").value;
+    const sort = byId("supplier-sort").value;
+    const suppliers = source.filter(function(supplier) {
+      const searchText = [supplier.name, supplier.supplier_code, supplier.phone, supplier.email, supplier.notes]
+        .join(" ").toLocaleLowerCase();
+      if (query && !searchText.includes(query)) return false;
+      if (filter === "phone" && !supplier.phone) return false;
+      if (filter === "email" && !supplier.email) return false;
+      if (filter === "both" && (!supplier.phone || !supplier.email)) return false;
+      return true;
+    }).sort(function(left, right) {
+      if (sort === "name-desc") return String(right.name || "").localeCompare(String(left.name || ""));
+      if (sort === "code") return String(left.supplier_code || "").localeCompare(String(right.supplier_code || ""));
+      if (sort === "newest") return String(right.created_at || "").localeCompare(String(left.created_at || ""));
+      if (sort === "oldest") return String(left.created_at || "").localeCompare(String(right.created_at || ""));
+      return String(left.name || "").localeCompare(String(right.name || ""));
+    });
     if (!suppliers.length) {
-      container.append(element("p", "muted", "No suppliers yet."));
+      const message = source.length ? "No suppliers match these filters." : "No suppliers yet.";
+      tableContainer.append(element("p", "muted", message));
+      cardsContainer.append(element("p", "muted", message));
+      applyViewPreference_("suppliers");
       return;
     }
-    const table = createTable(["Supplier", "Phone", "Email", "Notes"]);
+    const table = createTable(["Supplier code", "Supplier", "Phone", "Email", "Notes"]);
     suppliers.forEach(function(supplier) {
       const row = table.insertRow();
-      [supplier.name, supplier.phone, supplier.email, supplier.notes].forEach(function(value) {
+      row.insertCell().textContent = supplier.supplier_code || "—";
+      const nameCell = row.insertCell();
+      nameCell.append(element("b", "", supplier.name));
+      [supplier.phone, supplier.email, supplier.notes].forEach(function(value) {
         row.insertCell().textContent = value || "—";
       });
+      const card = element("article", "view-card supplier-view-card");
+      card.append(element("h3", "", supplier.name));
+      if (supplier.supplier_code) card.append(element("small", "item-code", supplier.supplier_code));
+      const details = element("div", "view-card-details");
+      details.append(viewCardDetail_("Phone", supplier.phone));
+      details.append(viewCardDetail_("Email", supplier.email));
+      details.append(viewCardDetail_("Notes", supplier.notes));
+      card.append(details);
+      cardsContainer.append(card);
     });
-    container.append(table);
+    tableContainer.append(table);
+    applyViewPreference_("suppliers");
   }
 
   function renderStock() {
-    const container = byId("stock-table");
-    container.replaceChildren();
-    const items = State.data.stock || [];
+    const tableContainer = byId("stock-table");
+    const cardsContainer = byId("stock-cards");
+    tableContainer.replaceChildren();
+    cardsContainer.replaceChildren();
+    const source = State.data.stock || [];
+    const query = (byId("stock-search").value || "").trim().toLocaleLowerCase();
+    const categoryFilter = byId("stock-category-filter").value;
+    const levelFilter = byId("stock-level-filter").value;
+    const sort = byId("stock-sort").value;
+    const items = source.filter(function(item) {
+      const searchText = [item.name, item.sku, item.category].join(" ").toLocaleLowerCase();
+      if (query && !searchText.includes(query)) return false;
+      if (categoryFilter && item.category !== categoryFilter) return false;
+      if (levelFilter === "low" && !item.is_low) return false;
+      if (levelFilter === "in-stock" && Number(item.on_hand_milli || 0) <= 0) return false;
+      if (levelFilter === "out" && Number(item.on_hand_milli || 0) > 0) return false;
+      return true;
+    }).sort(function(left, right) {
+      if (sort === "name-desc") return String(right.name || "").localeCompare(String(left.name || ""));
+      if (sort === "sku") return String(left.sku || "").localeCompare(String(right.sku || ""));
+      if (sort === "quantity-asc") return Number(left.on_hand_milli || 0) - Number(right.on_hand_milli || 0);
+      if (sort === "quantity-desc") return Number(right.on_hand_milli || 0) - Number(left.on_hand_milli || 0);
+      if (sort === "low-first" && Boolean(left.is_low) !== Boolean(right.is_low)) return left.is_low ? -1 : 1;
+      return String(left.name || "").localeCompare(String(right.name || ""));
+    });
+    const lowCount = source.filter(function(item) { return item.is_low; }).length;
+    text(byId("stock-low-summary"), lowCount + " of " + source.length + " items low · showing " + items.length);
     if (!items.length) {
-      container.append(element("p", "muted", "No stock items yet."));
+      const message = source.length ? "No stock items match these filters." : "No stock items yet.";
+      tableContainer.append(element("p", "muted", message));
+      cardsContainer.append(element("p", "muted", message));
+      applyViewPreference_("stock");
       return;
     }
-    const table = createTable(["Item", "Category", "On hand", "Low threshold", "Status", "History"]);
+    const table = createTable(["SKU", "Item", "Category", "On hand", "Low threshold", "Status", "History"]);
     // Presentation: numeric columns right-aligned, category/threshold hidden on phones.
     const headCells = table.tHead.rows[0].cells;
-    headCells[1].className = "hide-sm"; headCells[2].className = "num";
-    headCells[3].className = "num hide-sm"; headCells[5].className = "num";
-    const lowCount = items.filter(function(item) { return item.is_low; }).length;
-    text(byId("stock-low-summary"), lowCount + " of " + items.length + " item" + (items.length === 1 ? " is" : "s are") + " low");
+    headCells[2].className = "hide-sm"; headCells[3].className = "num";
+    headCells[4].className = "num hide-sm"; headCells[6].className = "num";
     items.forEach(function(item) {
+      const categoryName = item.category.replaceAll("_", " ");
+      const onHandText = formatQuantity(item.on_hand_milli) + " " + item.base_unit;
+      const thresholdText = formatQuantity(item.low_stock_threshold_milli) + " " + item.base_unit;
       const row = table.insertRow();
       if (item.is_low) row.className = "low";
-      row.insertCell().append(element("b", "", item.name));
+      row.insertCell().textContent = item.sku || "—";
+      const nameCell = row.insertCell();
+      nameCell.append(element("b", "", item.name));
       const category = row.insertCell();
       category.className = "hide-sm cat";
-      category.textContent = item.category.replaceAll("_", " ");
+      category.textContent = categoryName;
       const onHand = row.insertCell();
       onHand.className = "num onhand";
-      onHand.textContent = formatQuantity(item.on_hand_milli) + " " + item.base_unit;
+      onHand.textContent = onHandText;
       const threshold = row.insertCell();
       threshold.className = "num hide-sm";
-      threshold.textContent = formatQuantity(item.low_stock_threshold_milli) + " " + item.base_unit;
+      threshold.textContent = thresholdText;
       row.insertCell().append(element("span", item.is_low ? "chip danger" : "chip ready", item.is_low ? "Low" : "OK"));
       const historyCell = row.insertCell();
       historyCell.className = "num";
-      const button = element("button", "btn btn-sm btn-secondary", "View");
-      button.type = "button";
-      button.addEventListener("click", function() {
-        byId("price-history-item").value = item.id;
-        activateTab_("stock-history");
-        loadPriceHistory();
-      });
-      historyCell.append(button);
+      historyCell.append(stockHistoryButton_(item));
+
+      const card = element("article", "view-card stock-view-card" + (item.is_low ? " low" : ""));
+      card.append(element("h3", "", item.name));
+      if (item.sku) card.append(element("small", "item-code", "SKU " + item.sku));
+      card.append(element("p", "cat", categoryName));
+      const details = element("div", "view-card-details");
+      const onHandDetail = viewCardDetail_("On hand", onHandText);
+      onHandDetail.querySelector("strong").classList.add("view-card-onhand");
+      details.append(onHandDetail);
+      details.append(viewCardDetail_("Low threshold", thresholdText));
+      card.append(details);
+      const footer = element("div", "view-card-foot");
+      footer.append(element("span", item.is_low ? "chip danger" : "chip ready", item.is_low ? "Low" : "OK"));
+      footer.append(stockHistoryButton_(item));
+      card.append(footer);
+      cardsContainer.append(card);
     });
-    container.append(table);
+    tableContainer.append(table);
+    applyViewPreference_("stock");
+  }
+
+  function stockHistoryButton_(item) {
+    const button = element("button", "btn btn-sm btn-secondary", "View");
+    button.type = "button";
+    button.setAttribute("aria-label", "View price history for " + item.name);
+    button.addEventListener("click", function() {
+      byId("price-history-item").value = item.id;
+      activateTab_("stock-history");
+      loadPriceHistory();
+    });
+    return button;
   }
 
   function renderSettings() {
@@ -1352,7 +2061,8 @@
       products: "Products",
       suppliers: "Suppliers",
       stock: "Stock",
-      reports: "Reports"
+      reports: "Reports",
+      expenses: "Expenses & delivery"
     };
     records.forEach(function(record) {
       const row = table.tBodies[0].insertRow();
@@ -1396,6 +2106,15 @@
   }
 
   function populateSelects() {
+    const categorySelect = byId("product-category-select");
+    if (categorySelect) {
+      const selectedCategory = categorySelect.value;
+      categorySelect.replaceChildren(new Option("Select category", ""));
+      (State.data.productCategories || []).forEach(function(category) {
+        categorySelect.append(new Option(category, category));
+      });
+      if ((State.data.productCategories || []).includes(selectedCategory)) categorySelect.value = selectedCategory;
+    }
     const inventory = State.data.inventoryItems || [];
     document.querySelectorAll(".inventory-select").forEach(function(select) {
       const selected = select.value;
@@ -1406,7 +2125,8 @@
       select.replaceChildren();
       select.append(new Option("Select stock item", ""));
       options.forEach(function(item) {
-        select.append(new Option(item.name + " (" + item.base_unit + ")", item.id));
+        const label = (item.sku ? item.sku + " · " : "") + item.name + " (" + item.base_unit + ")";
+        select.append(new Option(label, item.id));
       });
       if (options.some(function(item) { return item.id === selected; })) select.value = selected;
     });
@@ -1415,7 +2135,8 @@
       select.replaceChildren();
       select.append(new Option("Select supplier", ""));
       (State.data.suppliers || []).forEach(function(supplier) {
-        select.append(new Option(supplier.name, supplier.id));
+        const label = (supplier.supplier_code ? supplier.supplier_code + " · " : "") + supplier.name;
+        select.append(new Option(label, supplier.id));
       });
       if ((State.data.suppliers || []).some(function(item) { return item.id === selected; })) select.value = selected;
     });
@@ -1423,7 +2144,10 @@
     const old = historySelect.value;
     historySelect.replaceChildren();
     historySelect.append(new Option("Select stock item", ""));
-    inventory.forEach(function(item) { historySelect.append(new Option(item.name, item.id)); });
+    inventory.forEach(function(item) {
+      const label = (item.sku ? item.sku + " · " : "") + item.name;
+      historySelect.append(new Option(label, item.id));
+    });
     if (inventory.some(function(item) { return item.id === old; })) historySelect.value = old;
   }
 
@@ -1432,18 +2156,31 @@
     const isCustom = type === "custom";
     const grid = byId("item-card-grid");
     const customFields = byId("custom-item-fields");
+    const searchWrap = byId("catalog-item-search-wrap");
+    const searchValue = byId("catalog-item-search").value.trim();
     customFields.hidden = !isCustom;
+    searchWrap.hidden = isCustom;
     grid.hidden = isCustom;
     grid.replaceChildren();
     if (isCustom || !State.data) return;
 
-    const records = type === "product" ? State.data.products || [] : State.data.addOns || [];
+    const records = (type === "product" ? State.data.products || [] : State.data.addOns || [])
+      .filter(function(record) { return isCatalogItemActive_(record) && !record.removed_at; });
     if (!records.length) {
       grid.append(element("p", "muted", type === "product" ? "No bakery products yet." : "No add-ons yet."));
       return;
     }
+    const query = searchValue.toLocaleLowerCase();
+    const filteredRecords = query ? records.filter(function(record) {
+      return String(record.name || "").toLocaleLowerCase().includes(query) ||
+        String(record.sku || "").toLocaleUpperCase().includes(searchValue.toLocaleUpperCase());
+    }) : records;
+    if (!filteredRecords.length) {
+      grid.append(element("p", "muted", "No matching items. Search by name or SKU."));
+      return;
+    }
     const currency = byId("order-currency").value;
-    records.forEach(function(record) {
+    filteredRecords.forEach(function(record) {
       const minor = Fx.catalogPrice(record, currency);
       const card = element("button", "item-card");
       card.type = "button";
@@ -1456,6 +2193,7 @@
       card.append(catalogImageElement_(record, type));
       const cardText = element("span", "item-card-text");
       cardText.append(element("span", "item-card-name", record.name));
+      if (record.sku) cardText.append(element("span", "item-code", record.sku));
       if (type === "product" && record.size) {
         cardText.append(element("span", "item-card-size", record.size));
       }
@@ -1463,19 +2201,34 @@
         card.disabled ? "Price unavailable" : moneyFromMinor(minor, currency)));
       card.append(cardText);
       card.addEventListener("click", function() {
-        try { addCartLine(record); } catch (error) { showNotice(error.message, true); }
+        try {
+          addCartLine(record);
+          animateItemCard_(card);
+        } catch (error) { showNotice(error.message, true); }
       });
       grid.append(card);
     });
     markCardsInCart_();
   }
 
-  // Presentation: outline catalog cards that already have a line in the cart.
+  // Keep the catalog outline and quantity badge in sync with the cart.
   function markCardsInCart_() {
     document.querySelectorAll("#item-card-grid .item-card").forEach(function(card) {
-      card.classList.toggle("in-cart", State.cart.some(function(line) {
-        return line.catalog_item_id === card.dataset.catalogId && line.item_type === card.dataset.itemType;
-      }));
+      const quantity = State.cart.reduce(function(sum, item) {
+        if (item.catalog_item_id !== card.dataset.catalogId || item.item_type !== card.dataset.itemType) return sum;
+        return sum + item.quantity;
+      }, 0);
+      card.classList.toggle("in-cart", quantity > 0);
+      let badge = card.querySelector(".qty-badge");
+      if (quantity > 0) {
+        if (!badge) {
+          badge = element("span", "qty-badge");
+          card.prepend(badge);
+        }
+        badge.textContent = String(quantity);
+      } else if (badge) {
+        badge.remove();
+      }
     });
   }
 
@@ -1517,8 +2270,46 @@
     return "🧁";
   }
 
+  function cartLineKey_(item) {
+    return JSON.stringify(item.item_type === "custom"
+      ? [item.item_type, item.name, item.unit_price_minor]
+      : [item.item_type, item.catalog_item_id, item.variant || ""]);
+  }
+
+  function animateCartQuantity_(node, previous, next) {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const easing = window.getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim();
+    const offset = next > previous ? "4px" : "-4px";
+    const frames = reducedMotion
+      ? [{ opacity: 0.65 }, { opacity: 1 }]
+      : [
+          { opacity: 0.65, transform: "translateY(" + offset + ") scale(.96)" },
+          { opacity: 1, transform: "translateY(0) scale(1)" }
+        ];
+    node.animate(frames, { duration: reducedMotion ? 120 : 160, easing: easing });
+  }
+
+  function animateItemCard_(card) {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const easing = window.getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim();
+    const frames = reducedMotion
+      ? [{ opacity: 0.72 }, { opacity: 1 }]
+      : [
+          { transform: "scale(1)" },
+          { transform: "scale(.96)", offset: 0.35 },
+          { transform: "scale(1.02)", offset: 0.72 },
+          { transform: "scale(1)" }
+        ];
+    card.animate(frames, { duration: reducedMotion ? 140 : 240, easing: easing });
+  }
+
   function renderCart() {
     const body = byId("cart-lines");
+    const previousQuantities = new Map();
+    body.querySelectorAll("tr[data-cart-key]").forEach(function(row) {
+      const quantity = row.querySelector(".cart-qty-value");
+      if (quantity) previousQuantities.set(row.dataset.cartKey, Number(quantity.value || quantity.textContent));
+    });
     body.replaceChildren();
     const currency = byId("order-currency").value;
     const quantityCount = State.cart.reduce(function(sum, item) { return sum + item.quantity; }, 0);
@@ -1526,19 +2317,21 @@
     if (!State.cart.length) {
       const row = body.insertRow();
       const cell = row.insertCell();
-      cell.colSpan = 4;
+      cell.colSpan = 5;
       cell.className = "empty-cell";
       cell.textContent = "Tap a product card to start this order.";
-      text(byId("cart-subtotal"), moneyFromMinor(0, currency));
       markCardsInCart_();
       renderOrderTotals();
       return;
     }
-    let totalMinor = 0;
     State.cart.forEach(function(item, index) {
       const lineTotal = item.unit_price_minor * item.quantity;
-      totalMinor += lineTotal;
       const row = body.insertRow();
+      const cartKey = cartLineKey_(item);
+      row.dataset.cartKey = cartKey;
+      const orderNumberCell = row.insertCell();
+      orderNumberCell.className = "cart-item-order";
+      orderNumberCell.textContent = String(index + 1);
       const nameCell = row.insertCell();
       nameCell.append(element("span", "cart-item-name", item.name));
       nameCell.append(element("span", "cart-item-size",
@@ -1546,10 +2339,39 @@
       const qtyCell = row.insertCell();
       const qtyControl = element("span", "cart-qty-control");
       const minus = element("button", "", "−"); minus.type = "button"; minus.setAttribute("aria-label", "Decrease " + item.name + " quantity");
-      const quantityText = element("span", "", String(item.quantity));
+      const quantityText = document.createElement("input");
+      quantityText.className = "cart-qty-value";
+      quantityText.type = "number";
+      quantityText.min = "1";
+      quantityText.step = "1";
+      quantityText.value = String(item.quantity);
+      quantityText.setAttribute("aria-label", item.name + " quantity");
+      quantityText.title = "Edit quantity";
+      const previousQuantity = previousQuantities.get(cartKey);
+      if (previousQuantity !== undefined && previousQuantity !== item.quantity) {
+        animateCartQuantity_(quantityText, previousQuantity, item.quantity);
+      }
       const plus = element("button", "", "+"); plus.type = "button"; plus.setAttribute("aria-label", "Increase " + item.name + " quantity");
       minus.addEventListener("click", function() { item.quantity = Math.max(1, item.quantity - 1); renderCart(); });
       plus.addEventListener("click", function() { item.quantity += 1; renderCart(); });
+      quantityText.addEventListener("change", function() {
+        const quantity = Number(quantityText.value);
+        if (!Number.isInteger(quantity) || quantity < 1) {
+          quantityText.value = String(item.quantity);
+          showNotice("Quantity must be a positive whole number.", true);
+          return;
+        }
+        if (quantity !== item.quantity) {
+          item.quantity = quantity;
+          renderCart();
+        }
+      });
+      quantityText.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          quantityText.blur();
+        }
+      });
       qtyControl.append(minus, quantityText, plus);
       qtyCell.append(qtyControl);
       const amountCell = row.insertCell();
@@ -1565,7 +2387,6 @@
       });
       removeCell.append(remove);
     });
-    text(byId("cart-subtotal"), moneyFromMinor(totalMinor, currency));
     markCardsInCart_();
     renderOrderTotals();
   }
@@ -1598,12 +2419,21 @@
         item_type: type,
         catalog_item_id: record.id,
         name: record.name,
+        sku: record.sku || "",
         unit_price_minor: Number(minor),
         quantity: quantity,
         variant: type === "product" ? record.size || "" : ""
       };
     }
-    State.cart.push(line);
+    const existingLine = State.cart.find(function(item) {
+      if (item.item_type !== line.item_type || (item.variant || "") !== (line.variant || "")) return false;
+      if (line.item_type === "custom") {
+        return item.name === line.name && item.unit_price_minor === line.unit_price_minor;
+      }
+      return item.catalog_item_id === line.catalog_item_id;
+    });
+    if (existingLine) existingLine.quantity += quantity;
+    else State.cart.push(line);
     byId("line-quantity").value = "1";
     if (type === "custom") {
       byId("custom-name").value = "";
@@ -1633,7 +2463,34 @@
     }
   }
 
-  // True once the cashier types in "Amount Received"; until then it follows the order total.
+  function getOrderDiscountMinor_(value, currency, subtotal) {
+    if (value === "" || value === null || value === undefined) return 0;
+    if (byId("discount-field").dataset.mode === "percent") {
+      const percentText = String(value).trim();
+      if (!/^\d+$/.test(percentText)) return null;
+      const percent = Number(percentText);
+      if (percent > 100) return null;
+      return Math.round(subtotal * percent / 100);
+    }
+    return readPreviewMoney(value, currency);
+  }
+
+  function setDiscountMode_(mode) {
+    const percent = mode === "percent";
+    const field = byId("discount-field");
+    const input = byId("discount-input");
+    const currency = byId("order-currency").value;
+    field.dataset.mode = percent ? "percent" : "amount";
+    document.querySelectorAll("[data-discount-mode]").forEach(function(button) {
+      button.classList.toggle("on", button.dataset.discountMode === field.dataset.mode);
+    });
+    input.step = percent ? "1" : currency === "USD" ? "0.01" : "1";
+    if (percent) input.max = "100";
+    else input.removeAttribute("max");
+    input.setAttribute("aria-label", percent ? "Discount percentage" : "Discount amount");
+  }
+
+  // Tracks manual input for currency-reset confirmation; totals still resync after order changes.
   let receivedEdited = false;
 
   function setReceivedStep_() {
@@ -1646,26 +2503,40 @@
     return (Number(minor || 0) / Math.pow(10, exponent)).toFixed(exponent);
   }
 
-  function renderOrderTotals() {
+  let deliveryFeeCurrency = "USD";
+
+  function setDeliveryFeeStep_() {
+    const form = byId("order-form");
+    form.elements.delivery_fee.step = form.elements.delivery_fee_currency.value === "USD" ? "0.01" : "1";
+  }
+
+  function renderOrderTotals(syncReceived) {
     if (!State.data) return;
     const form = byId("order-form");
     const currency = byId("order-currency").value;
+    byId("checkout-total").dataset.currency = currency;
     const receivedCurrency = form.elements.received_currency.value;
     const rate = Fx.rate();
     const step = Fx.step();
-    const subtotal = State.cart.reduce(function(sum, item) {
+    const feeCurrency = form.elements.delivery_fee_currency.value;
+    Array.from(form.elements.delivery_fee_currency.options).forEach(function(option) {
+      option.disabled = !rate && option.value !== currency;
+    });
+    const itemsSubtotal = State.cart.reduce(function(sum, item) {
       return sum + item.unit_price_minor * item.quantity;
     }, 0);
-    const fee = readPreviewMoney(byId("delivery-fee").value, currency);
-    const discount = readPreviewMoney(form.elements.discount.value, currency);
-    const invalid = fee === null || discount === null || discount > subtotal;
-    const taxBase = invalid ? 0 : subtotal - discount;
+    const enteredFee = readPreviewMoney(byId("delivery-fee").value, feeCurrency);
+    const fee = enteredFee === null ? null : Fx.equivalent(enteredFee, feeCurrency, currency, rate, step);
+    const discount = getOrderDiscountMinor_(form.elements.discount.value, currency, itemsSubtotal);
+    const invalid = fee === null || discount === null || discount > itemsSubtotal;
+    const taxBase = invalid ? 0 : itemsSubtotal - discount;
     const tax = Math.round(taxBase * Number(State.data.settings.tax_rate_basis_points || 0) / 10000);
-    const total = invalid ? 0 : subtotal - discount + tax + fee;
+    const total = invalid ? 0 : itemsSubtotal - discount + tax + fee;
+    const displayedSubtotal = fee === null ? null : itemsSubtotal + fee;
 
-    // Amount Received follows the total (in the chosen currency) until the cashier edits it.
+    // Recalculate received amount on order changes, but preserve it during direct cashier edits.
     const totalInReceived = Fx.equivalent(total, currency, receivedCurrency, rate, step);
-    if (!receivedEdited && totalInReceived !== null) {
+    if (syncReceived !== false && totalInReceived !== null) {
       form.elements.amount_received.value = minorToInputValue_(totalInReceived, receivedCurrency);
     }
     const received = readPreviewMoney(form.elements.amount_received.value, receivedCurrency);
@@ -1673,7 +2544,8 @@
       ? null
       : Fx.settle(received, receivedCurrency, total, currency);
 
-    text(byId("order-subtotal-preview"), moneyFromMinor(subtotal, currency));
+    text(byId("order-subtotal-preview"), displayedSubtotal === null
+      ? "Check amount" : moneyFromMinor(displayedSubtotal, currency));
     text(byId("order-delivery-preview"), fee === null ? "Check amount" : moneyFromMinor(fee, currency));
     text(byId("order-discount-preview"), discount === null ? "Check amount" : moneyFromMinor(discount, currency));
     text(byId("order-tax-preview"), moneyFromMinor(tax, currency));
@@ -1686,29 +2558,40 @@
       : totalUsd === null ? "Set exchange rate" : moneyFromMinor(totalUsd, "USD"));
     text(byId("order-received-preview"), received === null ? "Check amount" : moneyFromMinor(received, receivedCurrency));
 
-    // Presentation: grey "no change due" box when there is no change; red balance when money is owed.
+    // Show a settlement panel only when there is a positive change or amount due.
     const changeMinor = settlement && !settlement.error ? settlement.change_minor : 0;
-    byId("order-change-box").classList.toggle("zero", !changeMinor);
-    byId("order-balance-row").classList.toggle("due",
-      Boolean(!settlement || settlement.error || total - settlement.applied_minor > 0) && State.cart.length > 0);
-    if (Number(form.elements.discount.value || 0) > 0) byId("discount-field").hidden = false;
+    const hasValidSettlement = Boolean(settlement && !settlement.error);
+    const balanceMinor = hasValidSettlement ? Math.max(total - settlement.applied_minor, 0) : 0;
+    const hasChange = hasValidSettlement && changeMinor > 0;
+    const hasBalanceDue = hasValidSettlement && balanceMinor > 0;
+    byId("order-change-box").hidden = !hasChange;
+    byId("order-balance-row").hidden = !hasBalanceDue;
+    byId("order-balance-row").classList.toggle("due", hasBalanceDue);
     syncAllSegments_();
     if (!settlement || settlement.error) {
-      const message = settlement && settlement.error ? settlement.error : "Check entered amounts";
-      text(byId("order-balance-preview"), message);
+      text(byId("order-balance-usd-preview"), "—");
+      text(byId("order-balance-khr-preview"), "—");
       text(byId("order-change-usd-preview"), "—");
       text(byId("order-change-khr-preview"), "—");
     } else {
-      text(byId("order-balance-preview"), moneyFromMinor(total - settlement.applied_minor, currency));
+      const balanceUsd = Fx.equivalent(balanceMinor, currency, "USD", rate, step);
+      const balanceKhr = Fx.equivalent(balanceMinor, currency, "KHR", rate, step);
+      text(byId("order-balance-usd-preview"), balanceUsd === null
+        ? "Set exchange rate" : moneyFromMinor(balanceUsd, "USD"));
+      text(byId("order-balance-khr-preview"), balanceKhr === null
+        ? "Set exchange rate" : moneyFromMinor(balanceKhr, "KHR"));
       text(byId("order-change-usd-preview"), settlement.change.usd_minor === null
         ? "Set exchange rate" : moneyFromMinor(settlement.change.usd_minor, "USD"));
       text(byId("order-change-khr-preview"), settlement.change.khr_minor === null
         ? "Set exchange rate" : moneyFromMinor(settlement.change.khr_minor, "KHR"));
     }
-    text(byId("order-rate-note"), rate
-      ? "Exchange rate: 1 USD = " + moneyFromMinor(rate, "KHR") + " · KHR rounded to " +
-        moneyFromMinor(step, "KHR") + "."
-      : "No exchange rate set (Settings): only " + currency + " can be received.");
+    text(byId("order-rate-note"), fee === null
+      ? rate
+        ? "Enter a valid delivery fee amount."
+        : "Set an exchange rate in Settings to use a delivery-fee currency different from the order currency."
+      : rate
+        ? "Exchange rate: 1 USD = " + moneyFromMinor(rate, "KHR")
+        : "No exchange rate set (Settings): use " + currency + " for payment.");
   }
 
   function phoneMatchKey(value) {
@@ -1843,6 +2726,7 @@
       items: State.cart.map(function(item) {
         return {
           name_snapshot: item.name,
+          sku_snapshot: item.sku || "",
           variant: item.variant,
           quantity: item.quantity,
           unit_price_minor: item.unit_price_minor,
@@ -1860,6 +2744,21 @@
     const channel = formData.get("order_channel");
     const localPickup = formData.get("pickup_at");
     const currency = formData.get("currency");
+    const subtotal = State.cart.reduce(function(sum, item) {
+      return sum + item.unit_price_minor * item.quantity;
+    }, 0);
+    const discountMinor = getOrderDiscountMinor_(formData.get("discount") || "0", currency, subtotal);
+    if (discountMinor === null || discountMinor > subtotal) {
+      throw new Error("Discount must be valid and no greater than the items subtotal.");
+    }
+    const feeCurrency = formData.get("delivery_fee_currency") || currency;
+    const enteredFee = readPreviewMoney(formData.get("delivery_fee") || "0", feeCurrency);
+    const deliveryFeeMinor = enteredFee === null
+      ? null
+      : Fx.equivalent(enteredFee, feeCurrency, currency, Fx.rate(), Fx.step());
+    if (deliveryFeeMinor === null) {
+      throw new Error("Delivery fee must be valid. Set an exchange rate in Settings to use a different currency.");
+    }
     const customDetails = byId("order-type").value === "custom_cake" ? {
       flavor: byId("cake-flavor").value.trim(),
       size: byId("cake-size").value.trim(),
@@ -1874,8 +2773,8 @@
       pickup_at: localPickup ? new Date(localPickup).toISOString() : "",
       currency: currency,
       location: formData.get("location"),
-      delivery_fee: formData.get("delivery_fee") || "0",
-      discount: formData.get("discount") || "0",
+      delivery_fee: minorToInputValue_(deliveryFeeMinor, currency),
+      discount: minorToInputValue_(discountMinor, currency),
       amount_received: formData.get("amount_received") || "0",
       received_currency: formData.get("received_currency") || currency,
       payment_method: formData.get("payment_method"),
@@ -1905,7 +2804,9 @@
     form.reset();
     form.elements.currency.value = State.data.settings.default_currency || "USD";
     State.orderCurrency = form.elements.currency.value;
-    form.elements.delivery_fee.step = State.orderCurrency === "USD" ? "0.01" : "1";
+    form.elements.delivery_fee_currency.value = State.orderCurrency;
+    deliveryFeeCurrency = State.orderCurrency;
+    setDeliveryFeeStep_();
     form.elements.discount.step = State.orderCurrency === "USD" ? "0.01" : "1";
     form.elements.received_currency.value = State.orderCurrency;
     receivedEdited = false;
@@ -1941,7 +2842,7 @@
     const opts = options || {};
     const currency = order.currency;
     const items = order.items || [];
-    text(byId("receipt-order-number"), order.order_number || "Pending sync");
+    text(byId("receipt-order-number"), "Order number: " + (order.order_number || "Pending sync"));
     text(byId("receipt-order-status"), order.request_id || order.status === "pending_sync"
       ? "Saved on this device; waiting to sync to the shop."
       : opts.reprint
@@ -1965,15 +2866,18 @@
       ["Payment method", payment ? payment.method.replaceAll("_", " ") : order.payment_method || "—"]
     ];
     detailRows.forEach(function(pair) {
-      details.append(element("dt", "", pair[0]));
-      details.append(element("dd", "", pair[1]));
+      const detail = element("div", "receipt-detail-pair");
+      detail.append(element("dt", "", pair[0]));
+      detail.append(element("dd", "", pair[1]));
+      details.append(detail);
     });
 
     const itemBody = byId("receipt-items");
     itemBody.replaceChildren();
-    items.forEach(function(item) {
+    items.forEach(function(item, index) {
       const row = itemBody.insertRow();
-      row.insertCell().textContent = item.name_snapshot + (item.variant ? " · " + item.variant : "");
+      const itemName = row.insertCell();
+      itemName.append(document.createTextNode(String(index + 1) + ". " + item.name_snapshot + (item.variant ? " · " + item.variant : "")));
       row.insertCell().textContent = String(item.quantity);
       row.insertCell().textContent = moneyFromMinor(
         item.line_total_minor === undefined
@@ -2063,7 +2967,9 @@
         const row = table.tBodies[0].insertRow();
         row.insertCell().textContent = new Date(entry.date).toLocaleDateString();
         row.insertCell().textContent = entry.type === "purchase" ? "Received purchase" : "Quote";
-        row.insertCell().textContent = entry.supplier_name;
+        const supplierCell = row.insertCell();
+        supplierCell.append(document.createTextNode(entry.supplier_name));
+        if (entry.supplier_code) supplierCell.append(element("small", "item-code", entry.supplier_code));
         row.insertCell().textContent = formatQuantity(entry.quantity_base_milli) + " " + unit;
         row.insertCell().textContent = moneyFromMinor(entry.total_cost_minor, entry.currency);
         const baseQuantity = Number(entry.quantity_base_milli) / 1000;
@@ -2248,13 +3154,41 @@
       byId("order-form").elements.location.value = matchedCustomer.location || "";
       showNotice("Saved customer details filled in.");
     });
+    ["custom-price", "delivery-fee", "discount-input", "amount-received-input"].forEach(function(id) {
+      const input = byId(id);
+      function normalizeLeadingDecimal() {
+        const match = /^(-?)\.(\d+)$/.exec(input.value);
+        if (match) input.value = (match[1] || "") + "0." + match[2];
+      }
+      input.addEventListener("input", normalizeLeadingDecimal);
+      input.addEventListener("blur", normalizeLeadingDecimal);
+    });
     ["delivery_fee", "discount"].forEach(function(name) {
       byId("order-form").elements[name].addEventListener("input", renderOrderTotals);
+    });
+    byId("order-form").elements.delivery_fee_currency.addEventListener("change", function() {
+      const nextCurrency = this.value;
+      const currentFee = readPreviewMoney(byId("delivery-fee").value, deliveryFeeCurrency);
+      const convertedFee = currentFee === null
+        ? null
+        : Fx.equivalent(currentFee, deliveryFeeCurrency, nextCurrency, Fx.rate(), Fx.step());
+      if (currentFee !== null && convertedFee === null) {
+        this.value = deliveryFeeCurrency;
+        syncAllSegments_();
+        showNotice("Set an exchange rate in Settings before entering the delivery fee in a different currency.", true);
+        return;
+      }
+      if (convertedFee !== null) {
+        byId("delivery-fee").value = minorToInputValue_(convertedFee, nextCurrency);
+      }
+      deliveryFeeCurrency = nextCurrency;
+      setDeliveryFeeStep_();
+      renderOrderTotals();
     });
     // Amount Received follows the total until the cashier types in it.
     byId("order-form").elements.amount_received.addEventListener("input", function() {
       receivedEdited = true;
-      renderOrderTotals();
+      renderOrderTotals(false);
     });
     byId("order-form").elements.received_currency.addEventListener("change", function() {
       receivedEdited = false;
@@ -2276,13 +3210,15 @@
       }
       State.cart = [];
       form.elements.delivery_fee.value = "0";
+      form.elements.delivery_fee_currency.value = selectedCurrency;
+      deliveryFeeCurrency = selectedCurrency;
       form.elements.discount.value = "0";
       form.elements.received_currency.value = selectedCurrency;
       receivedEdited = false;
       State.orderCurrency = selectedCurrency;
       byId("custom-price").step = selectedCurrency === "USD" ? "0.01" : "1";
-      byId("order-form").elements.delivery_fee.step = selectedCurrency === "USD" ? "0.01" : "1";
-      byId("order-form").elements.discount.step = selectedCurrency === "USD" ? "0.01" : "1";
+      setDeliveryFeeStep_();
+      setDiscountMode_(byId("discount-field").dataset.mode);
       setReceivedStep_();
       renderItemCards();
       renderCart();
@@ -2305,7 +3241,32 @@
       runAction(function() { return submitOrder(event); }, event.currentTarget, "Posting order…");
     });
     byId("orders-search").addEventListener("input", renderOrders);
+    byId("catalog-search").addEventListener("input", renderActiveCatalogTab_);
+    byId("catalog-filter").addEventListener("change", renderActiveCatalogTab_);
+    byId("catalog-status-filter").addEventListener("change", renderActiveCatalogTab_);
+    byId("catalog-sort").addEventListener("change", renderActiveCatalogTab_);
+    byId("stock-search").addEventListener("input", renderStock);
+    byId("stock-category-filter").addEventListener("change", renderStock);
+    byId("stock-level-filter").addEventListener("change", renderStock);
+    byId("stock-sort").addEventListener("change", renderStock);
+    byId("supplier-search").addEventListener("input", renderSuppliers);
+    byId("supplier-filter").addEventListener("change", renderSuppliers);
+    byId("supplier-sort").addEventListener("change", renderSuppliers);
     byId("orders-status").addEventListener("change", renderOrders);
+    byId("orders-payment-status").addEventListener("change", renderOrders);
+    byId("orders-sort").addEventListener("change", renderOrders);
+    document.querySelectorAll("[data-quick-status]").forEach(function(button) {
+      button.addEventListener("click", function() {
+        byId("orders-status").value = button.dataset.quickStatus;
+        renderOrders();
+      });
+    });
+    document.querySelectorAll("[data-quick-payment]").forEach(function(button) {
+      button.addEventListener("click", function() {
+        byId("orders-payment-status").value = button.dataset.quickPayment;
+        renderOrders();
+      });
+    });
     byId("orders-range-form").addEventListener("submit", function(event) {
       event.preventDefault();
       runAction(function() { return searchOrderRange_(false); }, event.currentTarget, "Searching…");
@@ -2319,6 +3280,7 @@
     ["orders-from", "orders-to"].forEach(function(id) {
       byId(id).addEventListener("change", function() {
         document.querySelectorAll(".quick-range").forEach(function(button) { button.classList.remove("active"); });
+        scheduleSlidingIndicators_();
       });
     });
     byId("orders-more").addEventListener("click", function() {
@@ -2336,12 +3298,65 @@
       byId("order-detail-dialog").close();
     });
     byId("order-detail-dialog").addEventListener("close", function() { detailOrderId = ""; });
+    ["product-drawer", "addon-drawer"].forEach(function(id) {
+      byId(id).addEventListener("close", function() {
+        const type = id === "product-drawer" ? "product" : "addon";
+        if (catalogEditContext_ && catalogEditContext_.itemType === type) {
+          byId(type === "product" ? "product-form" : "addon-form").reset();
+        }
+        resetCatalogEditMode_();
+      });
+    });
+    document.addEventListener("pointerdown", function(event) {
+      const menu = byId("catalog-item-actions-dialog");
+      if (menu.open && !menu.contains(event.target) && !event.target.closest(".catalog-action-trigger")) menu.close();
+    });
+    window.addEventListener("scroll", positionCatalogActions_, true);
+    window.addEventListener("resize", positionCatalogActions_);
+    byId("catalog-action-edit").addEventListener("click", function() {
+      if (!pendingCatalogAction_) return;
+      const pending = pendingCatalogAction_;
+      byId("catalog-item-actions-dialog").close();
+      openCatalogEdit_(pending.record, pending.itemType);
+    });
+    byId("catalog-action-toggle").addEventListener("click", function() {
+      if (!pendingCatalogAction_) return;
+      const pending = pendingCatalogAction_;
+      byId("catalog-item-actions-dialog").close();
+      const wasActive = isCatalogItemActive_(pending.record);
+      runAction(async function() {
+        const saved = await DataService.setCatalogItemActive(pending.itemType, pending.record.id, !wasActive);
+        if (!saved.queued) replaceCatalogRecord_(pending.itemType, saved);
+        showNotice(saved.queued ? "Change queued on this device." : (wasActive ? "Catalog item disabled." : "Catalog item enabled."));
+      }, null, wasActive ? "Disabling item…" : "Enabling item…");
+    });
+    byId("catalog-action-remove").addEventListener("click", function() {
+      if (!pendingCatalogAction_) return;
+      const pending = pendingCatalogAction_;
+      if (!window.confirm("Remove " + pending.record.name + " from the catalog? Past orders will keep their saved item details.")) return;
+      byId("catalog-item-actions-dialog").close();
+      runAction(async function() {
+        const saved = await DataService.removeCatalogItem(pending.itemType, pending.record.id);
+        if (!saved.queued) replaceCatalogRecord_(pending.itemType, saved);
+        showNotice(saved.queued ? "Removal queued on this device." : "Catalog item removed.");
+      }, null, "Removing item…");
+    });
+    byId("catalog-action-restore").addEventListener("click", function() {
+      if (!pendingCatalogAction_) return;
+      const pending = pendingCatalogAction_;
+      byId("catalog-item-actions-dialog").close();
+      runAction(async function() {
+        const saved = await DataService.restoreCatalogItem(pending.itemType, pending.record.id);
+        if (!saved.queued) replaceCatalogRecord_(pending.itemType, saved);
+        showNotice(saved.queued ? "Restore queued on this device." : "Catalog item restored.");
+      }, null, "Restoring item…");
+    });
     byId("product-form").addEventListener("submit", function(event) {
       event.preventDefault();
       const form = event.currentTarget;
       runAction(async function() {
         const values = new FormData(form);
-        const saved = await DataService.createProduct({
+        const payload = {
           name: values.get("name"),
           category: values.get("category"),
           size: values.get("size"),
@@ -2349,27 +3364,59 @@
           price_khr: values.get("price_khr"),
           inventory_item_id: values.get("inventory_item_id"),
           image: values.get("image")
-        });
+        };
+        const editing = catalogEditContext_ && catalogEditContext_.itemType === "product";
+        const editId = editing ? catalogEditContext_.id : "";
+        const saved = editing
+          ? await DataService.updateProduct(editId, payload)
+          : await DataService.createProduct(payload);
         form.reset();
-        if (saved && !saved.queued) { State.data.products.push(saved); SECTION_RENDERERS.catalog(); }
-        showNotice("Product saved.");
+        if (saved && !saved.queued) {
+          if (editing) replaceCatalogRecord_("product", saved);
+          else { State.data.products.push(saved); SECTION_RENDERERS.catalog(); }
+        }
+        showNotice(editing ? "Product updated." : "Product saved.");
       }, form, "Saving product…");
+    });
+    byId("product-category-form").addEventListener("submit", function(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      runAction(async function() {
+        const values = new FormData(form);
+        const saved = await DataService.createProductCategory({ name: values.get("name") });
+        if (saved && !saved.queued) {
+          if (!State.data.productCategories.includes(saved.name)) State.data.productCategories.push(saved.name);
+          State.data.productCategories.sort(function(a, b) { return a.localeCompare(b); });
+          populateSelects();
+          byId("product-category-select").value = saved.name;
+        }
+        form.reset();
+        showNotice("Product category saved.");
+      }, form, "Saving category…");
     });
     byId("addon-form").addEventListener("submit", function(event) {
       event.preventDefault();
       const form = event.currentTarget;
       runAction(async function() {
         const values = new FormData(form);
-        const saved = await DataService.createAddOn({
+        const payload = {
           name: values.get("name"),
           price_usd: values.get("price_usd"),
           price_khr: values.get("price_khr"),
           inventory_item_id: values.get("inventory_item_id"),
           image: values.get("image")
-        });
+        };
+        const editing = catalogEditContext_ && catalogEditContext_.itemType === "addon";
+        const editId = editing ? catalogEditContext_.id : "";
+        const saved = editing
+          ? await DataService.updateAddOn(editId, payload)
+          : await DataService.createAddOn(payload);
         form.reset();
-        if (saved && !saved.queued) { State.data.addOns.push(saved); SECTION_RENDERERS.catalog(); }
-        showNotice("Add-on saved.");
+        if (saved && !saved.queued) {
+          if (editing) replaceCatalogRecord_("addon", saved);
+          else { State.data.addOns.push(saved); SECTION_RENDERERS.catalog(); }
+        }
+        showNotice(editing ? "Add-on updated." : "Add-on saved.");
       }, form, "Saving add-on…");
     });
     byId("supplier-form").addEventListener("submit", function(event) {
@@ -2474,6 +3521,64 @@
         showNotice("Report ready.");
       }, form, "Loading report…");
     });
+    const today = new Date().toISOString().slice(0, 10);
+    byId("expense-form").elements.date.value = today;
+    byId("courier-settlement-form").elements.date.value = today;
+    byId("courier-order").addEventListener("change", updateCourierPreview_);
+    byId("courier-fee").addEventListener("input", updateCourierPreview_);
+    byId("courier-currency").addEventListener("change", updateCourierPreview_);
+    byId("courier-settlement-form").elements.payout_status.addEventListener("change", function(event) {
+      const paidBy = byId("courier-settlement-form").elements.payment_method;
+      paidBy.disabled = event.currentTarget.value !== "paid";
+    });
+    byId("expense-form").elements.payment_status.addEventListener("change", function(event) {
+      byId("expense-form").elements.paid_by.disabled = event.currentTarget.value !== "paid";
+    });
+    byId("expense-form").addEventListener("submit", function(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      runAction(async function() {
+        const values = new FormData(form);
+        await DataService.createExpense({
+          date: values.get("date"), category: values.get("category"),
+          description: values.get("description"), amount: values.get("amount"),
+          currency: values.get("currency"), payment_status: values.get("payment_status"),
+          paid_by: values.get("paid_by"), receipt_ref: values.get("receipt_ref"), notes: values.get("notes")
+        });
+        form.reset();
+        form.elements.date.value = new Date().toISOString().slice(0, 10);
+        form.elements.payment_status.value = "paid";
+        form.elements.paid_by.disabled = false;
+        if (State.data.settings && State.data.settings.default_currency) {
+          form.elements.currency.value = State.data.settings.default_currency;
+        }
+        await loadFinanceWorkspace_();
+        showNotice("Expense saved.");
+      }, form, "Saving expense…");
+    });
+    byId("courier-settlement-form").addEventListener("submit", function(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      runAction(async function() {
+        const values = new FormData(form);
+        await DataService.createCourierSettlement({
+          date: values.get("date"), order_id: values.get("order_id"),
+          courier_name: values.get("courier_name"), courier_fee: values.get("courier_fee"),
+          currency: values.get("currency"), payout_status: values.get("payout_status"),
+          payment_method: values.get("payment_method"), receipt_ref: values.get("receipt_ref"), notes: values.get("notes")
+        });
+        form.reset();
+        form.elements.date.value = new Date().toISOString().slice(0, 10);
+        form.elements.payout_status.value = "paid";
+        form.elements.payment_method.disabled = false;
+        if (State.data.settings && State.data.settings.default_currency) {
+          form.elements.currency.value = State.data.settings.default_currency;
+        }
+        await loadFinanceWorkspace_();
+        showNotice("Courier payout saved. Only the shop-covered part enters operating expenses.");
+      }, form, "Saving courier payout…");
+    });
+    byId("finance-refresh").addEventListener("click", loadFinanceWorkspace_);
     byId("settings-form").addEventListener("submit", function(event) {
       event.preventDefault();
       const form = event.currentTarget;
@@ -2772,6 +3877,10 @@
   }
 
   async function switchAccount_() {
+    if (LOCAL_DEMO_ACTIVE) {
+      window.location.reload();
+      return Promise.resolve();
+    }
     const error = byId("sign-in-error");
     error.hidden = true;
     try {
@@ -2856,6 +3965,10 @@
       time.textContent = timeText ? " · " + timeText : "";
       pill.disabled = Boolean(disabled);
     };
+    if (LOCAL_DEMO_ACTIVE) {
+      setPill("stale", "Local demo", "changes reset on reload", false);
+      return;
+    }
     const queued = (State.pendingActions || []).length;
     const expired = !accessToken || Date.now() >= accessTokenExpiresAt;
     if (syncPillBusy_ || refreshInFlight) {
@@ -2932,20 +4045,27 @@
   // a click sets its value and fires the same "change" event the old select fired.
   function enhanceSegments_() {
     document.querySelectorAll("select[data-seg]:not(.is-enhanced)").forEach(function(select) {
-      const seg = element("span", "seg");
+      const seg = element("span", "seg switch-indicator");
       seg.setAttribute("role", "radiogroup");
       Array.from(select.options).forEach(function(option) {
         const button = element("button", "", option.textContent);
+        if (option.dataset.accessibleLabel) {
+          button.setAttribute("aria-label", option.dataset.accessibleLabel);
+        }
         button.type = "button";
         button.dataset.value = option.value;
         button.setAttribute("role", "radio");
         button.addEventListener("click", function() {
-          if (select.disabled) return;
+          if (select.disabled || option.disabled) return;
           if (select.value !== option.value) {
             select.value = option.value;
             select.dispatchEvent(new Event("change", { bubbles: true }));
           }
           syncSegment_(select);
+          if (select.name === "payment_method" && option.value === "qr") {
+            const dialog = byId("qr-dialog");
+            if (dialog && !dialog.open) dialog.showModal();
+          }
         });
         seg.append(button);
       });
@@ -2963,10 +4083,14 @@
     if (!select._seg) return;
     select._seg.querySelectorAll("button").forEach(function(button) {
       const on = button.dataset.value === select.value;
+      const option = Array.from(select.options).find(function(candidate) {
+        return candidate.value === button.dataset.value;
+      });
       button.classList.toggle("on", on);
       button.setAttribute("aria-checked", String(on));
-      button.disabled = select.disabled;
+      button.disabled = select.disabled || Boolean(option && option.disabled);
     });
+    updateSlidingIndicator_(select._seg);
   }
 
   function syncAllSegments_() {
@@ -2985,11 +4109,20 @@
       const panel = byId(other.dataset.tab);
       if (panel) panel.hidden = !on;
     });
+    if (group.dataset.tabs === "stock") {
+      const stockView = document.querySelector('.view-switch[data-view-page="stock"]');
+      if (stockView) stockView.hidden = panelId !== "stock-onhand";
+    }
+    if (group.dataset.tabs === "catalog") {
+      updateCatalogFilterOptions_();
+      renderActiveCatalogTab_();
+    }
     if (tab.dataset.addLabel) {
       const add = byId("catalog-add-button");
       add.textContent = tab.dataset.addLabel;
       add.dataset.openDialog = tab.dataset.addDialog;
     }
+    scheduleSlidingIndicators_();
   }
 
   // One-line summary of the order details (shown when the details overlay is closed).
@@ -3006,15 +4139,75 @@
       }) : "pickup now")));
   }
 
+  function animateDetailsPanel_(panel, opening, wasHidden) {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const easing = window.getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim();
+    const currentStyle = window.getComputedStyle(panel);
+    const start = reducedMotion
+      ? { opacity: wasHidden ? 0 : currentStyle.opacity }
+      : wasHidden
+        ? { opacity: 0, transform: "translateX(12px)" }
+        : { opacity: currentStyle.opacity, transform: currentStyle.transform };
+    const end = reducedMotion
+      ? { opacity: opening ? 1 : 0 }
+      : { opacity: opening ? 1 : 0, transform: opening ? "translateX(0)" : "translateX(12px)" };
+    panel.getAnimations().forEach(function(animation) { animation.cancel(); });
+    return panel.animate([start, end], { duration: reducedMotion ? 120 : 200, easing: easing });
+  }
+
   function setDetailsOpen_(open) {
-    byId("details-panel").hidden = !open;
-    byId("details-toggle").setAttribute("aria-expanded", String(open));
-    byId("details-toggle").textContent = open ? "Hide ▴" : "Order details ▾";
+    const panel = byId("details-panel");
+    const toggle = byId("details-toggle");
+    const wasHidden = panel.hidden;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Hide ▴" : "Order details ▾";
+    if (open) {
+      panel.hidden = false;
+      animateDetailsPanel_(panel, true, wasHidden);
+    } else if (!wasHidden) {
+      const animation = animateDetailsPanel_(panel, false, false);
+      animation.onfinish = function() {
+        if (toggle.getAttribute("aria-expanded") !== "false") return;
+        panel.hidden = true;
+        if (panel.contains(document.activeElement)) toggle.focus();
+      };
+    }
     if (!open) updateDetailsSummary_();
   }
 
   function bindPresentation_() {
     enhanceSegments_();
+    bindSlidingIndicators_();
+    document.querySelectorAll(".code-input").forEach(function(input) {
+      input.addEventListener("input", function() { input.value = input.value.toUpperCase(); });
+    });
+    const catalogSearch = byId("catalog-item-search");
+    catalogSearch.addEventListener("input", renderItemCards);
+    catalogSearch.addEventListener("keydown", function(event) {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      const code = catalogSearch.value.trim().toUpperCase();
+      if (!code) return;
+      const type = byId("line-type").value;
+      if (type === "custom") return;
+      const records = (type === "product" ? State.data.products || [] : State.data.addOns || [])
+        .filter(function(record) { return isCatalogItemActive_(record) && !record.removed_at; });
+      const match = records.find(function(record) {
+        return String(record.sku || "").trim().toUpperCase() === code;
+      });
+      if (!match) return;
+      try {
+        addCartLine(match);
+        catalogSearch.value = "";
+        renderItemCards();
+      } catch (error) { showNotice(error.message, true); }
+    });
+    document.querySelectorAll(".view-switch[data-view-page] [data-view-choice]").forEach(function(button) {
+      button.addEventListener("click", function() {
+        const switcher = button.closest(".view-switch");
+        setViewPreference_(switcher.dataset.viewPage, button.dataset.viewChoice);
+      });
+    });
     // Shortcut buttons ("+ New order", "Go to Stock", banner "View orders").
     document.querySelectorAll("[data-goto]").forEach(function(button) {
       button.addEventListener("click", function() { showScreen(button.dataset.goto); });
@@ -3067,35 +4260,34 @@
         input.value = String(value);
       });
     });
-    // Discount "+ Add" reveals the existing discount field.
     byId("discount-toggle").addEventListener("click", function() {
-      byId("discount-field").hidden = false;
-      byId("order-form").elements.discount.focus();
-    });
-    byId("delivery-fee-toggle").addEventListener("click", function() {
-      byId("delivery-fee-field").hidden = false;
-      byId("delivery-fee").focus();
+      const field = byId("discount-field");
+      field.hidden = !field.hidden;
+      this.setAttribute("aria-expanded", String(!field.hidden));
+      if (field.hidden) {
+        this.textContent = Number(byId("discount-input").value || 0) > 0 ? "Edit" : "+ Add";
+      } else {
+        this.textContent = "Hide";
+      }
+      if (!field.hidden) byId("order-form").elements.discount.focus();
     });
     document.querySelectorAll("[data-discount-mode]").forEach(function(button) {
       button.addEventListener("click", function() {
-        document.querySelectorAll("[data-discount-mode]").forEach(function(mode) {
-          mode.classList.toggle("on", mode === button);
-        });
-        byId("discount-field").dataset.mode = button.dataset.discountMode;
-        byId("discount-input").step = button.dataset.discountMode === "percent" ? "1" : "0.01";
+        setDiscountMode_(button.dataset.discountMode);
+        renderOrderTotals();
       });
     });
     byId("copy-order-summary").addEventListener("click", async function() {
       const lines = State.cart.map(function(item) {
         const currency = byId("order-currency").value;
-        return item.name + " x " + item.quantity + " x " + moneyFromMinor(item.unit_price_minor * item.quantity, currency);
+        return item.name + " x " + item.quantity + " = " + moneyFromMinor(item.unit_price_minor * item.quantity, currency);
       });
       const currency = byId("order-currency").value;
       const fee = readPreviewMoney(byId("delivery-fee").value, currency);
       if (fee !== null && fee > 0) {
-        lines.push("Delivery fee x " + moneyFromMinor(fee, currency));
+        lines.push("Delivery fee = " + moneyFromMinor(fee, currency));
       }
-      lines.push("Total USD x " + byId("order-total-usd-preview").textContent);
+      lines.push("Total USD = " + byId("order-total-usd-preview").textContent);
       const text = lines.join("\n");
       try {
         if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
@@ -3117,7 +4309,7 @@
     });
     // Order details overlay.
     byId("details-toggle").addEventListener("click", function() {
-      setDetailsOpen_(byId("details-panel").hidden);
+      setDetailsOpen_(byId("details-toggle").getAttribute("aria-expanded") !== "true");
     });
     byId("details-done").addEventListener("click", function() { setDetailsOpen_(false); });
     ["order_type", "order_channel", "pickup_at"].forEach(function(name) {
@@ -3125,8 +4317,16 @@
     });
     byId("order-form").addEventListener("reset", function() {
       window.setTimeout(function() {
+        const form = byId("order-form");
         setDetailsOpen_(false);
+        form.elements.delivery_fee_currency.value = form.elements.currency.value;
+        deliveryFeeCurrency = form.elements.currency.value;
+        setDeliveryFeeStep_();
         byId("discount-field").hidden = true;
+        byId("discount-toggle").textContent = "+ Add";
+        byId("discount-toggle").setAttribute("aria-expanded", "false");
+        setDiscountMode_("amount");
+        renderOrderTotals();
       }, 0);
     });
     // The pinned New-order cart sits under the banners: track their height for the layout.
@@ -3152,6 +4352,16 @@
     document.addEventListener("visibilitychange", refreshOnReturn_);
     window.addEventListener("focus", refreshOnReturn_);
     bindCurrencyPrecision();
+    const navOverflow = document.querySelector(".nav-overflow");
+    if (navOverflow) {
+      navOverflow.addEventListener("toggle", function() {
+        if (navOverflow.open) scheduleNavOverflowMenuPosition_(navOverflow);
+      });
+      const nav = navOverflow.closest(".nav");
+      if (nav) nav.addEventListener("scroll", function() { scheduleNavOverflowMenuPosition_(navOverflow); });
+      window.addEventListener("resize", function() { scheduleNavOverflowMenuPosition_(navOverflow); });
+      window.addEventListener("scroll", function() { scheduleNavOverflowMenuPosition_(navOverflow); }, true);
+    }
     byId("sign-in-button").addEventListener("click", signIn_);
     byId("staff-login-form").addEventListener("submit", signInStaff_);
     byId("change-google-account").addEventListener("click", changeGoogleAccount_);
@@ -3159,7 +4369,11 @@
     byId("switch-account-menu-button").addEventListener("click", switchAccount_);
     byId("logout-menu-button").addEventListener("click", switchAccount_);
     document.querySelectorAll(".nav-overflow [data-screen], .nav-menu [data-screen]").forEach(function(button) {
-      button.addEventListener("click", function() { showScreen(button.dataset.screen); });
+      button.addEventListener("click", function() {
+        showScreen(button.dataset.screen);
+        const menu = button.closest(".nav-overflow");
+        if (menu) menu.open = false;
+      });
     });
     document.querySelectorAll(".logo[data-goto]").forEach(function(button) {
       button.addEventListener("click", function() { showScreen(button.dataset.goto); });
@@ -3169,6 +4383,22 @@
         if (!details.contains(event.target)) details.open = false;
       });
     });
+    if (API_CONFIG.localDemo === true) {
+      if (!LOCAL_DEMO_ACTIVE) {
+        byId("sign-in-error").hidden = false;
+        text(byId("sign-in-error"), "Local demo builds can only run on localhost.");
+        setSignedOutStatus_();
+        return;
+      }
+      staffLoginDisabled = true;
+      staffSessionToken = "local-demo-session";
+      byId("logout-menu-button").textContent = "Reset demo";
+      window.BakeryLocalDemo.mount();
+      enterApp_(window.BakeryLocalDemo.startup(landingSections_())).catch(function(error) {
+        showNotice("Local demo could not start: " + error.message, true);
+      });
+      return;
+    }
     if (navigator.onLine) setSignedOutStatus_();
     else setConnectionState(true);
   }

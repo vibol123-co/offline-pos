@@ -6,6 +6,7 @@ const ALL_PAGE_KEYS_ = [
   "suppliers",
   "stock",
   "reports",
+  "expenses",
   "settings"
 ];
 const STAFF_SESSION_TTL_SECONDS_ = 21600;

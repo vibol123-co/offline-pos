@@ -10,7 +10,7 @@ const SECTION_PAGES_ = {
   staff: ["settings"]
 };
 const SECTION_TABLES_ = {
-  catalog: ["Products", "AddOns", "InventoryItems"],
+  catalog: ["Products", "ProductCategories", "AddOns", "InventoryItems"],
   orders: ["Orders", "OrderItems", "Payments", "OrderStatusHistory"],
   customers: ["Orders"],
   stock: ["InventoryItems", "StockLevels"],
@@ -77,8 +77,9 @@ function computeSections_(names, options) {
 function computeSection_(name, options) {
   if (name === "catalog") {
     return {
-      products: readTable_("Products").filter(isActive_),
-      addOns: readTable_("AddOns").filter(isActive_),
+      products: readTable_("Products"),
+      productCategories: listProductCategories_(),
+      addOns: readTable_("AddOns"),
       inventoryItems: readTable_("InventoryItems").filter(isActive_)
     };
   }
@@ -88,6 +89,44 @@ function computeSection_(name, options) {
   if (name === "suppliers") return { suppliers: readTable_("Suppliers").filter(isActive_) };
   if (name === "staff") return { staffAccess: listStaffAccessRecords_() };
   throw new Error("Unknown data section: " + name);
+}
+
+function listProductCategories_() {
+  const byName = {};
+  readTable_("ProductCategories").filter(isActive_).forEach(function(category) {
+    const name = String(category.name || "").trim();
+    if (name) byName[name.toLocaleLowerCase()] = name;
+  });
+  readTable_("Products").forEach(function(product) {
+    const name = String(product.category || "").trim();
+    if (name && !byName[name.toLocaleLowerCase()]) byName[name.toLocaleLowerCase()] = name;
+  });
+  return Object.keys(byName).map(function(key) { return byName[key]; })
+    .sort(function(a, b) { return a.localeCompare(b); });
+}
+
+function requireProductCategory_(value) {
+  const requested = requiredText_(value, "category", 80);
+  const category = listProductCategories_().find(function(name) {
+    return name.toLocaleLowerCase() === requested.toLocaleLowerCase();
+  });
+  if (!category) throw new Error("Select an existing product category or create a new one.");
+  return category;
+}
+
+function createProductCategory(payload, requestId, sessionToken) {
+  const actor = requirePageAccess_(sessionToken, "products");
+  return runIdempotent_(requestId, "createProductCategory", function(idempotencyKey) {
+    const name = requiredText_(payload.name, "category name", 80);
+    const duplicate = listProductCategories_().some(function(existing) {
+      return existing.toLocaleLowerCase() === name.toLocaleLowerCase();
+    });
+    if (duplicate) throw new Error("That product category already exists.");
+    const now = nowIso_();
+    const category = { id: idempotencyKey, name: name, active: true, created_at: now, updated_at: now };
+    appendRows_("ProductCategories", [category]);
+    return category;
+  }, actor);
 }
 
 function sectionCacheKey_(name, options, version) {
@@ -353,16 +392,19 @@ function createProduct(payload, requestId, sessionToken) {
   const actor = requirePageAccess_(sessionToken, "products");
   return runIdempotent_(requestId, "createProduct", function(idempotencyKey) {
     const now = nowIso_();
+    const sku = nextHumanCode_("Products", "sku", "CAK");
     const record = {
       id: idempotencyKey,
+      sku: sku,
       name: requiredText_(payload.name, "name", 120),
-      category: optionalText_(payload.category, "category", 80),
+      category: requireProductCategory_(payload.category),
       size: optionalText_(payload.size, "size", 80),
       image: catalogImage_(payload.image),
       price_usd_minor: optionalMoney_(payload.price_usd, "USD"),
       price_khr_minor: optionalMoney_(payload.price_khr, "KHR"),
       inventory_item_id: optionalText_(payload.inventory_item_id, "inventory_item_id", 80),
       active: true,
+      removed_at: "",
       created_at: now,
       updated_at: now
     };
@@ -384,13 +426,16 @@ function createAddOn(payload, requestId, sessionToken) {
   const actor = requirePageAccess_(sessionToken, "products");
   return runIdempotent_(requestId, "createAddOn", function(idempotencyKey) {
     const now = nowIso_();
+    const sku = nextHumanCode_("AddOns", "sku", "ADD");
     const record = {
       id: idempotencyKey,
+      sku: sku,
       name: requiredText_(payload.name, "name", 120),
       price_usd_minor: optionalMoney_(payload.price_usd, "USD"),
       price_khr_minor: optionalMoney_(payload.price_khr, "KHR"),
       inventory_item_id: optionalText_(payload.inventory_item_id, "inventory_item_id", 80),
       active: true,
+      removed_at: "",
       created_at: now,
       updated_at: now,
       image: catalogImage_(payload.image)
@@ -406,6 +451,111 @@ function createAddOn(payload, requestId, sessionToken) {
       }
     }
     appendRows_("AddOns", [record]);
+    return record;
+  }, actor);
+}
+
+function updateProduct(productId, payload, requestId, sessionToken) {
+  const actor = requireAdmin_(sessionToken);
+  return runIdempotent_(requestId, "updateProduct", function() {
+    const existing = findById_("Products", requiredText_(productId, "product id", 80));
+    if (!existing || existing.removed_at) throw new Error("This product is no longer available to edit.");
+    const record = Object.assign({}, existing, {
+      name: requiredText_(payload.name, "name", 120),
+      category: requireProductCategory_(payload.category),
+      size: optionalText_(payload.size, "size", 80),
+      image: catalogImage_(payload.image),
+      price_usd_minor: optionalMoney_(payload.price_usd, "USD"),
+      price_khr_minor: optionalMoney_(payload.price_khr, "KHR"),
+      inventory_item_id: optionalText_(payload.inventory_item_id, "inventory_item_id", 80),
+      updated_at: nowIso_()
+    });
+    validateCatalogPrices_(record);
+    if (record.inventory_item_id) {
+      const linkedStockItem = findById_("InventoryItems", record.inventory_item_id);
+      if (!linkedStockItem || !isActive_(linkedStockItem) || linkedStockItem.category !== "finished_product") {
+        throw new Error("Products can only link to active finished-product stock items.");
+      }
+    }
+    upsertRows_("Products", [record]);
+    return record;
+  }, actor);
+}
+
+function updateAddOn(addOnId, payload, requestId, sessionToken) {
+  const actor = requireAdmin_(sessionToken);
+  return runIdempotent_(requestId, "updateAddOn", function() {
+    const existing = findById_("AddOns", requiredText_(addOnId, "add-on id", 80));
+    if (!existing || existing.removed_at) throw new Error("This add-on is no longer available to edit.");
+    const record = Object.assign({}, existing, {
+      name: requiredText_(payload.name, "name", 120),
+      price_usd_minor: optionalMoney_(payload.price_usd, "USD"),
+      price_khr_minor: optionalMoney_(payload.price_khr, "KHR"),
+      inventory_item_id: optionalText_(payload.inventory_item_id, "inventory_item_id", 80),
+      image: catalogImage_(payload.image),
+      updated_at: nowIso_()
+    });
+    validateCatalogPrices_(record);
+    if (record.inventory_item_id) {
+      const linkedStockItem = findById_("InventoryItems", record.inventory_item_id);
+      if (!linkedStockItem || !isActive_(linkedStockItem) ||
+          !["accessory", "packaging"].includes(linkedStockItem.category)) {
+        throw new Error("Add-ons can only link to active accessory or packaging stock items.");
+      }
+    }
+    upsertRows_("AddOns", [record]);
+    return record;
+  }, actor);
+}
+
+function validateCatalogPrices_(record) {
+  if (record.price_usd_minor === "" && record.price_khr_minor === "") {
+    throw new Error("Enter a USD price, a KHR price, or both.");
+  }
+}
+
+function setCatalogItemActive(itemType, itemId, active, requestId, sessionToken) {
+  const actor = requireAdmin_(sessionToken);
+  return runIdempotent_(requestId, "setCatalogItemActive", function() {
+    const type = choice_(itemType, ["product", "addon"], "catalog item type");
+    const tableName = type === "product" ? "Products" : "AddOns";
+    const record = findById_(tableName, requiredText_(itemId, "catalog item id", 80));
+    if (!record || record.removed_at) throw new Error("This catalog item is unavailable.");
+    record.active = Boolean(active);
+    record.updated_at = nowIso_();
+    upsertRows_(tableName, [record]);
+    return record;
+  }, actor);
+}
+
+function removeCatalogItem(itemType, itemId, requestId, sessionToken) {
+  const actor = requireAdmin_(sessionToken);
+  return runIdempotent_(requestId, "removeCatalogItem", function() {
+    const type = choice_(itemType, ["product", "addon"], "catalog item type");
+    const tableName = type === "product" ? "Products" : "AddOns";
+    const record = findById_(tableName, requiredText_(itemId, "catalog item id", 80));
+    if (!record) throw new Error("Catalog item not found.");
+    if (!record.removed_at) {
+      record.active = false;
+      record.removed_at = nowIso_();
+      record.updated_at = record.removed_at;
+      upsertRows_(tableName, [record]);
+    }
+    return record;
+  }, actor);
+}
+
+function restoreCatalogItem(itemType, itemId, requestId, sessionToken) {
+  const actor = requireAdmin_(sessionToken);
+  return runIdempotent_(requestId, "restoreCatalogItem", function() {
+    const type = choice_(itemType, ["product", "addon"], "catalog item type");
+    const tableName = type === "product" ? "Products" : "AddOns";
+    const record = findById_(tableName, requiredText_(itemId, "catalog item id", 80));
+    if (!record || !record.removed_at) throw new Error("This catalog item is not removed.");
+    record.active = true;
+    record.removed_at = "";
+    record.updated_at = nowIso_();
+    upsertRows_(tableName, [record]);
     return record;
   }, actor);
 }
@@ -515,7 +665,7 @@ function createOrder(payload, requestId, sessionToken) {
     }];
     const payments = [];
     if (paidAmount > 0) {
-      const method = choice_(payload.payment_method || "cash", ["cash", "card_terminal", "other"], "payment method");
+      const method = choice_(payload.payment_method || "cash", ["cash", "qr", "card_terminal", "other"], "payment method");
       payments.push(paymentRecord_(orderId + "_payment_initial", orderId, paidAmount, currency,
         method, now, settlement));
     }
@@ -626,6 +776,9 @@ function prepareOrderItem_(item, index, currency, products, addOns, orderId, set
   let catalogId = "";
   let inventoryItemId = "";
   let name = "";
+  let skuSnapshot = "";
+  let costHistoryId = "";
+  let unitCostUsdMinor = 0;
   let unitPrice = 0;
   let variant = optionalText_(item.variant, "variant", 80);
   if (itemType === "product" || itemType === "add_on") {
@@ -649,10 +802,18 @@ function prepareOrderItem_(item, index, currency, products, addOns, orderId, set
       throw new Error("The selected item has no " + currency + " price.");
     }
     name = catalogItem.name;
+    skuSnapshot = catalogItem.sku || "";
     if (itemType === "product" && catalogItem.size) {
       variant = optionalText_(catalogItem.size, "size", 80);
     }
     inventoryItemId = catalogItem.inventory_item_id || "";
+    const costSnapshot = latestProductCostSnapshot_(catalogId);
+    if (costSnapshot) {
+      costHistoryId = String(costSnapshot.id || "");
+      unitCostUsdMinor = Number(costSnapshot.total_unit_cost_usd_minor || 0);
+      if (!Number.isSafeInteger(unitCostUsdMinor) || unitCostUsdMinor < 0) {
+        throw new Error("The saved unit cost for " + name + " is invalid.");
+      }
   } else {
     name = requiredText_(item.name, "item name", 160);
     unitPrice = parseMoneyMinor_(item.unit_price, currency);
@@ -666,12 +827,27 @@ function prepareOrderItem_(item, index, currency, products, addOns, orderId, set
     item_type: itemType,
     catalog_item_id: catalogId,
     name_snapshot: name,
+    sku_snapshot: skuSnapshot,
     inventory_item_id: inventoryItemId,
     variant: variant,
     quantity: quantity,
     unit_price_minor: unitPrice,
-    line_total_minor: unitPrice * quantity
+    line_total_minor: unitPrice * quantity,
+    cost_history_id: costHistoryId,
+    unit_cost_usd_minor: unitCostUsdMinor,
+    line_cost_usd_minor: unitCostUsdMinor * quantity
   };
+}
+
+function latestProductCostSnapshot_(productId) {
+  const today = new Date().toISOString().slice(0, 10);
+  return readTable_("ProductCostHistory").filter(function(row) {
+    return String(row.product_id || "") === String(productId) &&
+      String(row.effective_from || "") <= today;
+  }).sort(function(a, b) {
+    return String(b.effective_from || "").localeCompare(String(a.effective_from || "")) ||
+      String(b.created_at || "").localeCompare(String(a.created_at || ""));
+  })[0] || null;
 }
 
 function validateLinkedStock_(items) {

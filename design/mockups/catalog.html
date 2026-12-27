@@ -9,6 +9,7 @@
     depending on the tab; fields and names unchanged (name, category, size, price_usd, price_khr, inventory_item_id, image).
   - Tables are renderCatalogTable(): Photo, Name (+ size), Category, USD, KHR, Stock link. KHR "from rate" label
     shows only when Fx.rate() is set.
+  - Products and Add-ons support Cards/List; List is the initial default and the Catalog choice is remembered in this browser.
   - No edit/delete of existing items exists today: do not add row actions.
   - Pink items (missing-price alert, search, category filter, stock-count chips) are optional display-only extras.
   - Deferred implementation: search Products and Add-ons by ID as well as name/category.
@@ -16,8 +17,8 @@
 
 <style>
   .tabs { display: flex; gap: var(--s5); border-bottom: 1px solid var(--line); margin-bottom: var(--s5); }
-  .tabs span { padding: 10px 2px; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-3); border-bottom: 2px solid transparent; }
-  .tabs span.on { color: var(--ink); border-color: var(--ink); }
+  .tabs button { min-height: var(--tap); padding: 10px 2px; border: 0; background: none; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-3); border-bottom: 2px solid transparent; cursor: pointer; }
+  .tabs button.on { color: var(--ink); border-color: var(--ink); }
   .tabs .n { margin-left: 6px; color: var(--ink-3); font-weight: 500; }
   .bar { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; margin-bottom: var(--s4); }
   .search { width: 300px; height: var(--tap); border: 1px solid var(--line-strong); border-radius: var(--r-md); display: flex; align-items: center; padding: 0 14px; color: var(--ink-3); font-size: var(--fs-sm); }
@@ -60,11 +61,11 @@
 
 <main class="page">
   <div class="page-head"><div><h1>Catalog</h1><p>What the till sells: bakery products and add-ons, with prices</p></div>
-    <div style="display:flex;align-items:center;gap:var(--s3)"><div class="view-switch" aria-label="Catalog view"><button type="button" id="catalog-card-view" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Cards</button><button type="button" id="catalog-list-view"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3" cy="6" r=".8"/><circle cx="3" cy="12" r=".8"/><circle cx="3" cy="18" r=".8"/></svg>List</button></div><button class="btn btn-primary">+ Add product</button></div></div>
+    <div style="display:flex;align-items:center;gap:var(--s3)"><div class="view-switch" role="group" aria-label="Catalog view"><button type="button" id="catalog-card-view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Cards</button><button type="button" id="catalog-list-view" class="on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3" cy="6" r=".8"/><circle cx="3" cy="12" r=".8"/><circle cx="3" cy="18" r=".8"/></svg>List</button></div><button id="catalog-add-button" class="btn btn-primary">+ Add product</button></div></div>
 
   <div class="alert danger" style="margin-bottom:var(--s5);align-items:center" data-build="optional"><span class="banner-icon" style="background:var(--danger)">!</span><span><strong>1 product has no USD price</strong> and can't be sold in USD: Pandan chiffon · 8".</span><button class="btn btn-sm btn-secondary" style="margin-left:auto">Show it</button></div>
 
-  <div class="tabs"><span id="tab-products" class="on">Products<span class="n">24</span></span><span id="tab-addons">Add-ons<span class="n">8</span></span></div>
+  <div class="tabs" role="tablist"><button type="button" role="tab" id="tab-products" class="on" aria-selected="true">Products<span class="n">24</span></button><button type="button" role="tab" id="tab-addons" aria-selected="false">Add-ons<span class="n">8</span></button></div>
 
   <div class="bar">
     <div class="search" data-build="optional">⌕&nbsp; Search name or category</div>
@@ -72,18 +73,41 @@
     <span class="rate-hint">KHR prices from rate <b>1 USD = ៛4,100</b>, rounded to ៛100</span>
   </div>
 
-  <section id="catalog-card-panel" class="view-card-grid" aria-label="Catalog card view">
-    <article class="view-card"><span class="ph">🍰</span><h3>Pandan chiffon</h3><p>8" · Cake</p><div class="view-card-foot"><strong>$—</strong><span class="chip danger">No price</span></div></article>
-    <article class="view-card"><span class="ph">🎂</span><h3>Chocolate cake</h3><p>6" · Cake</p><div class="view-card-foot"><strong>$18.00</strong><span class="chip ready">3 left</span></div></article>
-    <article class="view-card"><span class="ph">🎂</span><h3>Chocolate cake</h3><p>8" · Cake</p><div class="view-card-foot"><strong>$26.00</strong><span class="chip danger">0 left</span></div></article>
-    <article class="view-card"><span class="ph">🥐</span><h3>Butter croissant</h3><p>Single · Pastry</p><div class="view-card-foot"><strong>$1.80</strong><span class="chip done">Not linked</span></div></article>
-    <article class="view-card"><span class="ph">🍰</span><h3>Strawberry shortcake</h3><p>Slice · Cake</p><div class="view-card-foot"><strong>$4.50</strong><span class="chip pending">2 left</span></div></article>
+  <section id="catalog-card-panel" class="view-card-grid is-hidden" aria-label="Catalog card view">
+    <article class="view-card warn">
+      <div class="catalog-view-heading"><span class="ph">🍰</span><div class="catalog-view-title"><h3>Pandan chiffon</h3><small>8"</small></div></div>
+      <div class="view-card-details"><div class="view-card-detail"><span>Category</span><strong>Cake</strong></div><div class="view-card-detail"><span>USD</span><span class="chip danger">No USD price</span></div><div class="view-card-detail"><span>KHR</span><strong>—</strong></div><div class="view-card-detail"><span>Stock link</span><strong>Not linked</strong></div></div>
+    </article>
+    <article class="view-card">
+      <div class="catalog-view-heading"><span class="ph">🎂</span><div class="catalog-view-title"><h3>Chocolate cake</h3><small>6"</small></div></div>
+      <div class="view-card-details"><div class="view-card-detail"><span>Category</span><strong>Cake</strong></div><div class="view-card-detail"><span>USD</span><strong>$18.00</strong></div><div class="view-card-detail"><span>KHR</span><strong>៛73,800</strong><small class="auto">from rate</small></div><div class="view-card-detail"><span>Stock link</span><strong>Chocolate cake 6"</strong></div></div>
+    </article>
+    <article class="view-card">
+      <div class="catalog-view-heading"><span class="ph">🎂</span><div class="catalog-view-title"><h3>Chocolate cake</h3><small>8"</small></div></div>
+      <div class="view-card-details"><div class="view-card-detail"><span>Category</span><strong>Cake</strong></div><div class="view-card-detail"><span>USD</span><strong>$26.00</strong></div><div class="view-card-detail"><span>KHR</span><strong>៛106,600</strong><small class="auto">from rate</small></div><div class="view-card-detail"><span>Stock link</span><strong>Chocolate cake 8"</strong></div></div>
+    </article>
+    <article class="view-card">
+      <div class="catalog-view-heading"><span class="ph">🥐</span><div class="catalog-view-title"><h3>Butter croissant</h3><small>Single</small></div></div>
+      <div class="view-card-details"><div class="view-card-detail"><span>Category</span><strong>Pastry</strong></div><div class="view-card-detail"><span>USD</span><strong>$1.80</strong></div><div class="view-card-detail"><span>KHR</span><strong>៛7,400</strong><small class="auto">from rate</small></div><div class="view-card-detail"><span>Stock link</span><strong>Not linked</strong></div></div>
+    </article>
+    <article class="view-card">
+      <div class="catalog-view-heading"><span class="ph">🍰</span><div class="catalog-view-title"><h3>Strawberry shortcake</h3><small>Slice</small></div></div>
+      <div class="view-card-details"><div class="view-card-detail"><span>Category</span><strong>Cake</strong></div><div class="view-card-detail"><span>USD</span><strong>$4.50</strong></div><div class="view-card-detail"><span>KHR</span><strong>៛18,500</strong><small class="auto">from rate</small></div><div class="view-card-detail"><span>Stock link</span><strong>Shortcake slice</strong></div></div>
+    </article>
+    <article class="view-card">
+      <div class="catalog-view-heading"><span class="ph">🍞</span><div class="catalog-view-title"><h3>Sourdough loaf</h3><small>800 g</small></div></div>
+      <div class="view-card-details"><div class="view-card-detail"><span>Category</span><strong>Bread</strong></div><div class="view-card-detail"><span>USD</span><strong>$5.00</strong></div><div class="view-card-detail"><span>KHR</span><strong>៛20,500</strong><small class="auto">from rate</small></div><div class="view-card-detail"><span>Stock link</span><strong>Not linked</strong></div></div>
+    </article>
+    <article class="view-card">
+      <div class="catalog-view-heading"><span class="ph none">No photo</span><div class="catalog-view-title"><h3>Baguette</h3><small>Regular</small></div></div>
+      <div class="view-card-details"><div class="view-card-detail"><span>Category</span><strong>Bread</strong></div><div class="view-card-detail"><span>USD</span><strong>$2.20</strong></div><div class="view-card-detail"><span>KHR</span><strong>៛9,000</strong><small class="auto">from rate</small></div><div class="view-card-detail"><span>Stock link</span><strong>Not linked</strong></div></div>
+    </article>
   </section>
-  <section id="panel-products" class="card is-hidden" data-map="#products-table (Add-ons tab: #addons-table)">
+  <section id="panel-products" class="card" data-map="#products-table (Add-ons tab: #addons-table)">
     <table class="table">
       <thead><tr><th style="width:68px">Photo</th><th>Product</th><th class="hide-sm">Category</th><th class="num">USD</th><th class="num">KHR</th><th class="hide-sm">Stock link</th></tr></thead>
       <tbody>
-        <tr class="warn"><td><span class="ph">🍰</span></td><td class="name"><b>Pandan chiffon</b><small>8"</small></td><td class="hide-sm">Cake</td><td class="num"><span class="chip danger">No price</span></td><td class="num">—</td><td class="hide-sm muted">—</td></tr>
+        <tr class="warn"><td><span class="ph">🍰</span></td><td class="name"><b>Pandan chiffon</b><small>8"</small></td><td class="hide-sm">Cake</td><td class="num"><span class="chip danger">No price</span></td><td class="num">—</td><td class="hide-sm muted">Not linked</td></tr>
         <tr><td><span class="ph">🎂</span></td><td class="name"><b>Chocolate cake</b><small>6"</small></td><td class="hide-sm">Cake</td><td class="num"><b>$18.00</b></td><td class="num">៛73,800<span class="auto">from rate</span></td><td class="hide-sm"><span class="link-stock">Chocolate cake 6" <span class="chip ready" data-build="optional">3 left</span></span></td></tr>
         <tr><td><span class="ph">🎂</span></td><td class="name"><b>Chocolate cake</b><small>8"</small></td><td class="hide-sm">Cake</td><td class="num"><b>$26.00</b></td><td class="num">៛106,600<span class="auto">from rate</span></td><td class="hide-sm"><span class="link-stock">Chocolate cake 8" <span class="chip danger">0 left</span></span></td></tr>
         <tr><td><span class="ph">🥐</span></td><td class="name"><b>Butter croissant</b><small>Single</small></td><td class="hide-sm">Pastry</td><td class="num"><b>$1.80</b></td><td class="num">៛7,400<span class="auto">from rate</span></td><td class="hide-sm muted">Not linked</td></tr>
@@ -94,9 +118,9 @@
     </table>
   </section>
   <section id="catalog-addons-card-panel" class="view-card-grid is-hidden" aria-label="Add-ons card view">
-    <article class="view-card"><span class="ph">🕯️</span><h3>Candles</h3><p>Set</p><div class="view-card-foot"><strong>$0.50</strong><span class="chip ready">140 left</span></div></article>
-    <article class="view-card"><span class="ph">🎁</span><h3>Gift box</h3><p>Large</p><div class="view-card-foot"><strong>$1.50</strong><span class="chip pending">12 left</span></div></article>
-    <article class="view-card"><span class="ph none">No photo</span><h3>Message card</h3><p>Custom</p><div class="view-card-foot"><strong>$0.25</strong><span class="chip done">Not linked</span></div></article>
+    <article class="view-card"><div class="catalog-view-heading"><span class="ph">🕯️</span><div class="catalog-view-title"><h3>Candles</h3></div></div><div class="view-card-details"><div class="view-card-detail"><span>USD</span><strong>$0.50</strong></div><div class="view-card-detail"><span>KHR</span><strong>៛2,100</strong><small class="auto">from rate</small></div><div class="view-card-detail"><span>Stock link</span><strong>Candles</strong></div></div></article>
+    <article class="view-card"><div class="catalog-view-heading"><span class="ph">🎁</span><div class="catalog-view-title"><h3>Gift box</h3></div></div><div class="view-card-details"><div class="view-card-detail"><span>USD</span><strong>$1.50</strong></div><div class="view-card-detail"><span>KHR</span><strong>៛6,150</strong><small class="auto">from rate</small></div><div class="view-card-detail"><span>Stock link</span><strong>Gift box</strong></div></div></article>
+    <article class="view-card"><div class="catalog-view-heading"><span class="ph none">No photo</span><div class="catalog-view-title"><h3>Message card</h3></div></div><div class="view-card-details"><div class="view-card-detail"><span>USD</span><strong>$0.25</strong></div><div class="view-card-detail"><span>KHR</span><strong>៛1,000</strong><small class="auto">from rate</small></div><div class="view-card-detail"><span>Stock link</span><strong>Not linked</strong></div></div></article>
   </section>
   <section id="panel-addons" class="card is-hidden" data-map="#addons-table">
     <table class="table">
@@ -131,27 +155,52 @@
 </aside>
 <script>
 if (location.hash === "#add") document.body.classList.add("show-drawer");
-if (location.hash === "#addons") {
-  document.getElementById("catalog-card-panel").classList.add("is-hidden");
-  document.getElementById("panel-products").classList.add("is-hidden");
-  document.getElementById("catalog-addons-card-panel").classList.remove("is-hidden");
-  document.getElementById("panel-addons").classList.add("is-hidden");
-  document.getElementById("tab-products").className = "";
-  document.getElementById("tab-addons").className = "on";
+function readViewPreference(page) {
+  try {
+    var saved = localStorage.getItem("bakeryPos.view." + page);
+    return saved === "cards" || saved === "list" ? saved : "list";
+  } catch (error) {
+    console.warn("Could not read the saved " + page + " view.", error);
+    return "list";
+  }
 }
-function setCatalogView(view) {
-  var list = view === "list";
+var catalogView = "list";
+function setCatalogView(view, persist) {
+  catalogView = view === "cards" ? "cards" : "list";
+  var list = catalogView === "list";
   var addons = document.getElementById("tab-addons").classList.contains("on");
   document.getElementById("catalog-card-panel").classList.toggle("is-hidden", list || addons);
   document.getElementById("catalog-addons-card-panel").classList.toggle("is-hidden", list || !addons);
   document.getElementById("panel-products").classList.toggle("is-hidden", !list || addons);
   document.getElementById("panel-addons").classList.toggle("is-hidden", !list || !addons);
-  document.getElementById("catalog-card-view").classList.toggle("on", !list);
-  document.getElementById("catalog-list-view").classList.toggle("on", list);
+  var cardsButton = document.getElementById("catalog-card-view");
+  var listButton = document.getElementById("catalog-list-view");
+  cardsButton.classList.toggle("on", !list);
+  listButton.classList.toggle("on", list);
+  cardsButton.setAttribute("aria-pressed", String(!list));
+  listButton.setAttribute("aria-pressed", String(list));
+  if (persist !== false) {
+    try {
+      localStorage.setItem("bakeryPos.view.catalog", catalogView);
+    } catch (error) {
+      console.warn("Could not save the Catalog view.", error);
+    }
+  }
 }
+function setCatalogTab(addons) {
+  document.getElementById("tab-products").classList.toggle("on", !addons);
+  document.getElementById("tab-products").setAttribute("aria-selected", String(!addons));
+  document.getElementById("tab-addons").classList.toggle("on", addons);
+  document.getElementById("tab-addons").setAttribute("aria-selected", String(addons));
+  document.getElementById("catalog-add-button").textContent = addons ? "+ Add add-on" : "+ Add product";
+  setCatalogView(catalogView, false);
+}
+document.getElementById("tab-products").addEventListener("click", function(){setCatalogTab(false);});
+document.getElementById("tab-addons").addEventListener("click", function(){setCatalogTab(true);});
 document.getElementById("catalog-card-view").addEventListener("click", function(){setCatalogView("cards");});
 document.getElementById("catalog-list-view").addEventListener("click", function(){setCatalogView("list");});
-if (location.hash === "#list") setCatalogView("list");
+if (location.hash === "#addons") setCatalogTab(true);
+setCatalogView(location.hash === "#list" ? "list" : readViewPreference("catalog"), false);
 </script>
 <script src="notes.js"></script>
 </body></html>

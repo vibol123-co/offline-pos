@@ -1,0 +1,842 @@
+<style>
+  .local-demo-banner {
+    background: #fff3cd;
+    border: 1px solid #e6c45a;
+    color: #5c4300;
+  }
+  .local-demo-banner .banner-close {
+    margin-left: auto;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .local-demo-banner .banner-close:hover { background: rgb(92 67 0 / 10%); }
+</style>
+<script>
+  (function() {
+    const PAGE_KEYS = [
+      "dashboard", "new-order", "orders", "products",
+      "suppliers", "stock", "reports", "expenses", "settings"
+    ];
+    const user = {
+      id: "local-demo-user",
+      username: "demo",
+      display_name: "Local demo",
+      role: "admin",
+      allowed_pages: PAGE_KEYS.slice(),
+      active: true
+    };
+    const settings = {
+      default_currency: "USD",
+      tax_rate_basis_points: 0,
+      khr_per_usd: 4000,
+      khr_rounding_riel: 100
+    };
+    const now = new Date();
+    const today = now.toISOString().slice(0, 10);
+    const yesterdayDate = new Date(now.getTime() - 86400000);
+    const yesterday = yesterdayDate.toISOString().slice(0, 10);
+    const timeAt = function(day, hour) {
+      return new Date(day + "T" + hour + ":00:00").toISOString();
+    };
+    const clone = function(value) {
+      return JSON.parse(JSON.stringify(value));
+    };
+    const products = [
+      {
+        id: "demo-sourdough",
+        sku: "BRD-101",
+        name: "Sourdough loaf",
+        category: "Bread",
+        size: "1 loaf",
+        price_usd_minor: 450,
+        price_khr_minor: 18000,
+        inventory_item_id: "",
+        active: true,
+        image: ""
+      },
+      {
+        id: "demo-croissant",
+        sku: "PAS-101",
+        name: "Butter croissant",
+        category: "Pastry",
+        size: "",
+        price_usd_minor: 275,
+        price_khr_minor: 11000,
+        inventory_item_id: "",
+        active: true,
+        image: ""
+      },
+      {
+        id: "demo-cake-chocolate",
+        sku: "CAK-101",
+        name: "Chocolate fudge cake",
+        category: "Cake",
+        size: "6 inch",
+        price_usd_minor: 1800,
+        price_khr_minor: 72000,
+        inventory_item_id: "",
+        active: true,
+        image: ""
+      },
+      {
+        id: "demo-cake-vanilla",
+        sku: "CAK-102",
+        name: "Vanilla sponge cake",
+        category: "Cake",
+        size: "6 inch",
+        price_usd_minor: 1600,
+        price_khr_minor: 64000,
+        inventory_item_id: "",
+        active: true,
+        image: ""
+      },
+      {
+        id: "demo-cinnamon-roll",
+        sku: "CAK-103",
+        name: "Cinnamon roll",
+        category: "Pastry",
+        size: "1 piece",
+        price_usd_minor: 325,
+        price_khr_minor: 13000,
+        inventory_item_id: "",
+        active: true,
+        image: ""
+      },
+      {
+        id: "demo-blueberry-muffin",
+        sku: "CAK-104",
+        name: "Blueberry muffin",
+        category: "Pastry",
+        size: "1 piece",
+        price_usd_minor: 275,
+        price_khr_minor: 11000,
+        inventory_item_id: "",
+        active: true,
+        image: ""
+      },
+      {
+        id: "demo-brownie",
+        sku: "CAK-105",
+        name: "Chocolate brownie",
+        category: "Pastry",
+        size: "1 piece",
+        price_usd_minor: 250,
+        price_khr_minor: 10000,
+        inventory_item_id: "",
+        active: true,
+        image: ""
+      },
+      {
+        id: "demo-garlic-cheese-bread",
+        sku: "CAK-106",
+        name: "Garlic cheese bread",
+        category: "Bread",
+        size: "1 loaf",
+        price_usd_minor: 650,
+        price_khr_minor: 26000,
+        inventory_item_id: "",
+        active: true,
+        image: ""
+      },
+      {
+        id: "demo-baguette",
+        sku: "CAK-107",
+        name: "French baguette",
+        category: "Bread",
+        size: "1 loaf",
+        price_usd_minor: 300,
+        price_khr_minor: 12000,
+        inventory_item_id: "",
+        active: true,
+        image: ""
+      },
+      {
+        id: "demo-strawberry-tart",
+        sku: "CAK-108",
+        name: "Strawberry tart",
+        category: "Pastry",
+        size: "1 piece",
+        price_usd_minor: 400,
+        price_khr_minor: 16000,
+        inventory_item_id: "",
+        active: true,
+        image: ""
+      },
+      {
+        id: "demo-banana-loaf",
+        sku: "CAK-109",
+        name: "Banana walnut loaf",
+        category: "Bread",
+        size: "1 loaf",
+        price_usd_minor: 700,
+        price_khr_minor: 28000,
+        inventory_item_id: "",
+        active: true,
+        image: ""
+      },
+      {
+        id: "demo-brioche-bun",
+        sku: "CAK-110",
+        name: "Brioche bun",
+        category: "Bread",
+        size: "1 piece",
+        price_usd_minor: 200,
+        price_khr_minor: 8000,
+        inventory_item_id: "",
+        active: true,
+        image: ""
+      }
+    ];
+    const addOns = [
+      {
+        id: "demo-candle",
+        sku: "ADD-101",
+        name: "Birthday candle",
+        price_usd_minor: 100,
+        price_khr_minor: 4000,
+        inventory_item_id: "",
+        active: true,
+        image: ""
+      }
+    ];
+    const inventoryItems = [
+      {
+        id: "demo-flour",
+        sku: "ING-101",
+        name: "Flour",
+        category: "ingredient",
+        base_unit: "g",
+        low_stock_threshold_milli: 5000000,
+        active: true
+      }
+    ];
+    const suppliers = [
+      {
+        id: "demo-supplier",
+        supplier_code: "SUP-101",
+        name: "Sample Flour Supplier",
+        phone: "",
+        email: "",
+        notes: "Local demo data",
+        active: true
+      }
+    ];
+    let productCategories = Array.from(new Set(products.map(function(product) { return product.category; }).filter(Boolean)));
+    const makeOrder = function(id, number, name, status, day, hour, item, paid) {
+      const orderItem = {
+        id: id + "-item",
+        order_id: id,
+        item_type: "product",
+        catalog_item_id: item.id,
+        name_snapshot: item.name,
+        sku_snapshot: item.sku || "",
+        inventory_item_id: "",
+        variant: item.size || "",
+        quantity: 1,
+        unit_price_minor: item.price_usd_minor,
+        line_total_minor: item.price_usd_minor
+      };
+      return {
+        id: id,
+        order_number: number,
+        customer_name: name,
+        customer_phone: "",
+        order_type: "walk_in",
+        order_channel: "walk_in",
+        fulfillment_method: "pickup",
+        pickup_at: "",
+        status: status,
+        currency: "USD",
+        subtotal_minor: item.price_usd_minor,
+        discount_minor: 0,
+        tax_minor: 0,
+        total_minor: item.price_usd_minor,
+        notes: "",
+        custom_details_json: "",
+        created_at: timeAt(day, hour),
+        updated_at: timeAt(day, hour),
+        location: "",
+        delivery_fee_minor: 0,
+        amount_paid_minor: paid ? item.price_usd_minor : 0,
+        balance_due_minor: paid ? 0 : item.price_usd_minor,
+        items: [orderItem],
+        payments: paid ? [{
+          id: id + "-payment",
+          order_id: id,
+          amount_minor: item.price_usd_minor,
+          currency: "USD",
+          received_amount_minor: item.price_usd_minor,
+          received_currency: "USD",
+          method: "cash",
+          status: "completed",
+          paid_at: timeAt(day, hour)
+        }] : []
+      };
+    };
+    let orderSequence = 2;
+    let productSequence = 0;
+    let supplierSequence = 0;
+    let inventorySequence = 0;
+    let orders = [
+      makeOrder("demo-order-1", "DEMO-0001", "Sample customer", "completed",
+        yesterday, "10", products[0], true),
+      makeOrder("demo-order-2", "DEMO-0002", "Walk-in", "new",
+        today, "11", products[1], false)
+    ];
+    orders[0].delivery_fee_minor = 300;
+    orders[0].total_minor += 300;
+    orders[0].balance_due_minor = 0;
+    orders[0].payments[0].amount_minor = orders[0].total_minor;
+    orders[0].payments[0].received_amount_minor = orders[0].total_minor;
+    let expenses = [{
+      id: "demo-expense-rent",
+      date: yesterday,
+      category: "rent",
+      description: "Monthly shop rent · sample",
+      amount_minor: 75000,
+      currency: "USD",
+      amount_usd_minor: 75000,
+      exchange_rate_khr_per_usd: settings.khr_per_usd,
+      paid_by: "Bank/ABA",
+      receipt_ref: "RENT-DEMO-01",
+      payment_status: "paid",
+      paid_at: timeAt(yesterday, "09"),
+      created_by: user.id,
+      created_at: timeAt(yesterday, "09"),
+      notes: "Illustrative expense entry"
+    }];
+    let courierSettlements = [{
+      id: "demo-courier-1",
+      order_id: orders[0].id,
+      order_number_snapshot: orders[0].order_number,
+      date: yesterday,
+      courier_name: "Sample courier",
+      currency: "USD",
+      courier_fee_minor: 400,
+      customer_pass_through_minor: 300,
+      shop_covered_minor: 100,
+      shop_covered_usd_minor: 100,
+      exchange_rate_khr_per_usd: settings.khr_per_usd,
+      payout_status: "paid",
+      paid_at: timeAt(yesterday, "10"),
+      payment_method: "cash",
+      receipt_ref: "RIDE-DEMO-01",
+      created_by: user.id,
+      created_at: timeAt(yesterday, "10"),
+      notes: "Sample: shop covers $1.00"
+    }];
+    const stock = [{
+      id: "demo-flour",
+      inventory_item_id: "demo-flour",
+      name: "Flour",
+      sku: "ING-101",
+      category: "ingredient",
+      base_unit: "g",
+      on_hand_milli: 12000000,
+      low_stock_threshold_milli: 5000000,
+      is_low: false
+    }];
+    let staffAccess = [{
+      id: user.id,
+      username: user.username,
+      display_name: user.display_name,
+      role: user.role,
+      allowed_pages: PAGE_KEYS.slice(),
+      active: true
+    }];
+    const priceQuotes = [];
+
+    function sectionData(name) {
+      if (name === "catalog") {
+        return { products: products, productCategories: productCategories, addOns: addOns, inventoryItems: inventoryItems };
+      }
+      if (name === "orders") {
+        return {
+          range: { from: yesterday, to: today },
+          orders: orders,
+          openOrders: []
+        };
+      }
+      if (name === "customers") return { customers: [] };
+      if (name === "stock") return { stock: stock };
+      if (name === "suppliers") return { suppliers: suppliers };
+      if (name === "staff") return { staffAccess: staffAccess };
+      throw new Error("Unknown local demo section: " + name);
+    }
+
+    function startup(options) {
+      const opts = options || {};
+      const names = (opts.sections || []).concat(opts.optional || []);
+      const uniqueNames = names.filter(function(name, index) {
+        return names.indexOf(name) === index;
+      });
+      const sections = {};
+      uniqueNames.forEach(function(name) {
+        sections[name] = clone(sectionData(name));
+      });
+      return {
+        currentUser: clone(user),
+        settings: clone(settings),
+        sections: sections,
+        shopToday: today,
+        generatedAt: new Date().toISOString()
+      };
+    }
+
+    function findOrder(orderId) {
+      return orders.find(function(order) { return order.id === orderId; });
+    }
+
+    function parseMinor(value, currency) {
+      const factor = currency === "KHR" ? 1 : 100;
+      return Math.round(Number(value || 0) * factor);
+    }
+
+    function nextCode(collection, field, prefix) {
+      let sequence = 101;
+      let code = prefix + "-" + sequence;
+      while (collection.some(function(record) {
+        return String(record[field] || "").trim().toUpperCase() === code;
+      })) {
+        sequence += 1;
+        code = prefix + "-" + sequence;
+      }
+      return code;
+    }
+
+    function createOrder(payload) {
+      const currency = payload.currency === "KHR" ? "KHR" : "USD";
+      const items = (payload.items || []).map(function(line, index) {
+        const isCustom = line.item_type === "custom";
+        const collection = line.item_type === "addon" ? addOns : products;
+        const catalogItem = isCustom ? null : collection.find(function(item) {
+          return item.id === line.catalog_item_id;
+        });
+        if (!isCustom && (!catalogItem || !catalogItem.active || catalogItem.removed_at)) {
+          throw new Error("Choose an item from the local demo catalog.");
+        }
+        let unitPrice = isCustom
+          ? parseMinor(line.unit_price, currency)
+          : currency === "KHR" ? catalogItem.price_khr_minor : catalogItem.price_usd_minor;
+        if (currency === "KHR" && (!unitPrice || unitPrice < 1)) {
+          unitPrice = Math.round(catalogItem.price_usd_minor * settings.khr_per_usd / 100 /
+            settings.khr_rounding_riel) * settings.khr_rounding_riel;
+        }
+        const quantity = Math.max(1, Number(line.quantity || 1));
+        return {
+          id: "local-item-" + index + "-" + Date.now(),
+          item_type: line.item_type,
+          catalog_item_id: line.catalog_item_id || "",
+          name_snapshot: isCustom ? String(line.name || "Custom item") : catalogItem.name,
+          sku_snapshot: catalogItem ? catalogItem.sku || "" : "",
+          inventory_item_id: catalogItem ? catalogItem.inventory_item_id : "",
+          variant: line.variant || (catalogItem && catalogItem.size) || "",
+          quantity: quantity,
+          unit_price_minor: unitPrice,
+          line_total_minor: unitPrice * quantity
+        };
+      });
+      const subtotal = items.reduce(function(total, item) {
+        return total + item.line_total_minor;
+      }, 0);
+      const fee = parseMinor(payload.delivery_fee, currency);
+      const discount = parseMinor(payload.discount, currency);
+      const taxable = Math.max(0, subtotal + fee - discount);
+      const tax = Math.round(taxable * Number(settings.tax_rate_basis_points || 0) / 10000);
+      const id = "local-order-" + (++orderSequence);
+      const received = parseMinor(payload.amount_received, payload.received_currency || currency);
+      const applied = Math.min(received, Math.max(0, taxable + tax));
+      const order = {
+        id: id,
+        order_number: "DEMO-" + String(orderSequence).padStart(4, "0"),
+        customer_name: String(payload.customer_name || ""),
+        customer_phone: String(payload.customer_phone || ""),
+        order_type: payload.order_type || "walk_in",
+        order_channel: payload.order_channel || "walk_in",
+        fulfillment_method: payload.fulfillment_method || "pickup",
+        pickup_at: payload.pickup_at || "",
+        status: "new",
+        currency: currency,
+        subtotal_minor: subtotal,
+        discount_minor: discount,
+        tax_minor: tax,
+        total_minor: Math.max(0, taxable + tax),
+        notes: String(payload.notes || ""),
+        custom_details_json: JSON.stringify(payload.custom_details || {}),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        location: String(payload.location || ""),
+        delivery_fee_minor: fee,
+        amount_paid_minor: applied,
+        balance_due_minor: Math.max(0, taxable + tax - applied),
+        items: items,
+        payments: applied > 0 ? [{
+          id: id + "-payment",
+          order_id: id,
+          amount_minor: applied,
+          currency: currency,
+          received_amount_minor: received,
+          received_currency: payload.received_currency || currency,
+          exchange_rate_khr_per_usd: settings.khr_per_usd,
+          change_minor: Math.max(0, received - applied),
+          method: payload.payment_method || "cash",
+          status: "completed",
+          paid_at: new Date().toISOString()
+        }] : []
+      };
+      orders.unshift(order);
+      return clone(order);
+    }
+
+    function addCatalogItem(collection, payload, kind) {
+      const sku = nextCode(collection, "sku", kind === "product" ? "CAK" : "ADD");
+      const item = {
+        id: "local-" + kind + "-" + (++productSequence),
+        sku: sku,
+        name: String(payload.name || ""),
+        category: String(payload.category || ""),
+        size: String(payload.size || ""),
+        price_usd_minor: parseMinor(payload.price_usd, "USD"),
+        price_khr_minor: parseMinor(payload.price_khr, "KHR"),
+        inventory_item_id: String(payload.inventory_item_id || ""),
+        active: true,
+        removed_at: "",
+        image: String(payload.image || ""),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+      collection.push(item);
+      return clone(item);
+    }
+
+    function updateStock(inventoryItemId, quantity, direction) {
+      const item = inventoryItems.find(function(entry) { return entry.id === inventoryItemId; });
+      if (!item) throw new Error("Choose a stock item from the local demo.");
+      let level = stock.find(function(entry) { return entry.inventory_item_id === inventoryItemId; });
+      if (!level) {
+        level = {
+          id: inventoryItemId,
+          inventory_item_id: inventoryItemId,
+          name: item.name,
+          sku: item.sku || "",
+          category: item.category,
+          base_unit: item.base_unit,
+          on_hand_milli: 0,
+          low_stock_threshold_milli: item.low_stock_threshold_milli,
+          is_low: true
+        };
+        stock.push(level);
+      }
+      const delta = Math.round(Number(quantity || 0) * 1000) * (direction === "out" ? -1 : 1);
+      level.on_hand_milli = Math.max(0, level.on_hand_milli + delta);
+      level.is_low = level.on_hand_milli <= level.low_stock_threshold_milli;
+    }
+
+    function call(method, args) {
+      const parameters = args || [];
+      if (method === "getAuthConfig") {
+        const options = parameters[0] || {};
+        return { staffLoginEnabled: false, startup: startup(options) };
+      }
+      if (method === "getSections") {
+        const options = parameters[1] || {};
+        options.sections = parameters[0] || [];
+        return startup(options);
+      }
+      if (method === "getOrderHistory") {
+        const range = parameters[0] || {};
+        const matches = orders.filter(function(order) {
+          const date = order.created_at.slice(0, 10);
+          return (!range.from || date >= range.from) && (!range.to || date <= range.to) &&
+            (!range.status || order.status === range.status);
+        });
+        const offset = Math.max(0, Number(range.offset || 0));
+        return {
+          range: { from: range.from || yesterday, to: range.to || today },
+          orders: clone(matches.slice(offset, offset + 300)),
+          total_count: matches.length,
+          has_more: offset + 300 < matches.length
+        };
+      }
+      if (method === "getReports") {
+        const relevant = orders.filter(function(order) { return order.status !== "cancelled"; });
+        const totals = { USD: { orders: 0, sales_minor: 0 }, KHR: { orders: 0, sales_minor: 0 } };
+        relevant.forEach(function(order) {
+          if (order.status === "completed" && totals[order.currency]) {
+            totals[order.currency].orders += 1;
+            totals[order.currency].sales_minor += Number(order.total_minor || 0);
+          }
+        });
+        return {
+          totals: totals,
+          order_count: relevant.length,
+          low_stock_count: stock.filter(function(item) { return item.is_low; }).length,
+          movement_count: 0,
+          staff_activity: []
+        };
+      }
+      if (method === "getFinanceWorkspace") {
+        return clone({
+          expenses: expenses.slice().sort(function(a, b) { return b.date.localeCompare(a.date); }),
+          courier_settlements: courierSettlements.slice().sort(function(a, b) { return b.date.localeCompare(a.date); }),
+          orders: orders.filter(function(order) { return order.status !== "cancelled"; }).map(function(order) {
+            return {
+              id: order.id,
+              order_number: order.order_number,
+              date: String(order.created_at || "").slice(0, 10),
+              currency: order.currency,
+              delivery_fee_minor: Number(order.delivery_fee_minor || 0),
+              status: order.status
+            };
+          }),
+          exchange_rate_khr_per_usd: settings.khr_per_usd,
+          generated_at: new Date().toISOString()
+        });
+      }
+      if (method === "createExpense") {
+        const payload = parameters[0] || {};
+        const currency = payload.currency === "KHR" ? "KHR" : "USD";
+        const amountMinor = parseMinor(payload.amount, currency);
+        if (!amountMinor) throw new Error("Enter an expense amount greater than zero.");
+        const rate = Number(settings.khr_per_usd || 0);
+        if (currency === "KHR" && rate <= 0) throw new Error("Set the USD to KHR exchange rate in Settings first.");
+        const row = {
+          id: "local-expense-" + (expenses.length + 1),
+          date: String(payload.date || ""),
+          category: payload.category || "other",
+          description: String(payload.description || "").trim(),
+          amount_minor: amountMinor,
+          currency: currency,
+          amount_usd_minor: currency === "USD" ? amountMinor : Math.round(amountMinor * 100 / rate),
+          exchange_rate_khr_per_usd: rate,
+          paid_by: payload.payment_status === "unpaid" ? "" : (payload.paid_by || "Business Cash"),
+          receipt_ref: String(payload.receipt_ref || ""),
+          payment_status: payload.payment_status === "unpaid" ? "unpaid" : "paid",
+          paid_at: payload.payment_status === "unpaid" ? "" : new Date().toISOString(),
+          created_by: user.id,
+          created_at: new Date().toISOString(),
+          notes: String(payload.notes || "")
+        };
+        expenses.unshift(row);
+        return clone(row);
+      }
+      if (method === "createCourierSettlement") {
+        const payload = parameters[0] || {};
+        const order = payload.order_id ? findOrder(payload.order_id) : null;
+        if (payload.order_id && !order) throw new Error("That order could not be found. Refresh and try again.");
+        if (order && order.status === "cancelled") throw new Error("A cancelled order cannot have a courier payout.");
+        if (order && courierSettlements.some(function(row) { return row.order_id === order.id; })) {
+          throw new Error("A courier settlement is already recorded for this order.");
+        }
+        const currency = payload.currency === "KHR" ? "KHR" : "USD";
+        if (order && order.currency !== currency) throw new Error("Use the same currency as the selected order.");
+        const fee = parseMinor(payload.courier_fee, currency);
+        const passThrough = order ? Number(order.delivery_fee_minor || 0) : 0;
+        if (!fee || passThrough > fee) throw new Error("Courier fee must cover the customer's delivery fee.");
+        const rate = Number(settings.khr_per_usd || 0);
+        const status = payload.payout_status === "unpaid" ? "unpaid" : "paid";
+        const row = {
+          id: "local-courier-" + (courierSettlements.length + 1),
+          order_id: order ? order.id : "",
+          order_number_snapshot: order ? order.order_number : "",
+          date: String(payload.date || ""),
+          courier_name: String(payload.courier_name || "").trim(),
+          currency: currency,
+          courier_fee_minor: fee,
+          customer_pass_through_minor: passThrough,
+          shop_covered_minor: fee - passThrough,
+          shop_covered_usd_minor: currency === "USD" ? fee - passThrough : Math.round((fee - passThrough) * 100 / rate),
+          exchange_rate_khr_per_usd: rate,
+          payout_status: status,
+          paid_at: status === "paid" ? new Date().toISOString() : "",
+          payment_method: status === "paid" ? (payload.payment_method || "cash") : "",
+          receipt_ref: String(payload.receipt_ref || ""),
+          created_by: user.id,
+          created_at: new Date().toISOString(),
+          notes: String(payload.notes || "")
+        };
+        courierSettlements.unshift(row);
+        return clone(row);
+      }
+      if (method === "getPriceHistory") return clone(priceQuotes);
+      if (method === "findCustomerByPhone") return null;
+      if (method === "createOrder") return createOrder(parameters[0] || {});
+      if (method === "updateOrderStatus") {
+        const order = findOrder(parameters[0]);
+        if (!order) throw new Error("Order not found in local demo.");
+        order.status = parameters[1];
+        order.updated_at = new Date().toISOString();
+        return clone(order);
+      }
+      if (method === "recordPayment") {
+        const order = findOrder(parameters[0]);
+        if (!order) throw new Error("Order not found in local demo.");
+        const payment = parameters[1] || {};
+        const amount = parseMinor(payment.amount, payment.currency || order.currency);
+        order.payments.push({
+          id: "local-payment-" + Date.now(),
+          order_id: order.id,
+          amount_minor: Math.min(amount, Math.max(0, order.total_minor - order.amount_paid_minor)),
+          currency: order.currency,
+          received_amount_minor: amount,
+          received_currency: payment.currency || order.currency,
+          method: payment.method || "cash",
+          status: "completed",
+          paid_at: new Date().toISOString()
+        });
+        order.amount_paid_minor = order.payments.reduce(function(total, item) {
+          return total + Number(item.amount_minor || 0);
+        }, 0);
+        order.balance_due_minor = Math.max(0, order.total_minor - order.amount_paid_minor);
+        order.updated_at = new Date().toISOString();
+        return clone(order);
+      }
+      if (method === "createProduct") return addCatalogItem(products, parameters[0] || {}, "product");
+      if (method === "createAddOn") return addCatalogItem(addOns, parameters[0] || {}, "addon");
+      if (method === "updateProduct" || method === "updateAddOn") {
+        const itemType = method === "updateProduct" ? "product" : "addon";
+        const collection = itemType === "product" ? products : addOns;
+        const item = collection.find(function(record) { return record.id === parameters[0]; });
+        const payload = parameters[1] || {};
+        if (!item || item.removed_at) throw new Error("This catalog item is unavailable.");
+        item.name = String(payload.name || "").trim();
+        item.price_usd_minor = parseMinor(payload.price_usd, "USD");
+        item.price_khr_minor = parseMinor(payload.price_khr, "KHR");
+        item.inventory_item_id = String(payload.inventory_item_id || "");
+        item.image = String(payload.image || "");
+        if (itemType === "product") {
+          item.category = String(payload.category || "");
+          item.size = String(payload.size || "");
+        }
+        item.updated_at = new Date().toISOString();
+        return clone(item);
+      }
+      if (method === "setCatalogItemActive" || method === "removeCatalogItem" || method === "restoreCatalogItem") {
+        const itemType = parameters[0];
+        const collection = itemType === "product" ? products : addOns;
+        const item = collection.find(function(record) { return record.id === parameters[1]; });
+        if (!item) throw new Error("Catalog item not found in local demo.");
+        if (method === "setCatalogItemActive") {
+          if (item.removed_at) throw new Error("This catalog item was removed.");
+          item.active = Boolean(parameters[2]);
+        } else if (method === "removeCatalogItem") {
+          item.active = false;
+          item.removed_at = new Date().toISOString();
+        } else {
+          item.active = true;
+          item.removed_at = "";
+        }
+        item.updated_at = new Date().toISOString();
+        return clone(item);
+      }
+      if (method === "createProductCategory") {
+        const payload = parameters[0] || {};
+        const name = String(payload.name || "").trim();
+        if (!name || name.length > 80) throw new Error("Enter a category name (up to 80 characters).");
+        if (productCategories.some(function(category) { return category.toLocaleLowerCase() === name.toLocaleLowerCase(); })) {
+          throw new Error("That product category already exists.");
+        }
+        productCategories.push(name);
+        productCategories.sort(function(a, b) { return a.localeCompare(b); });
+        return { id: "local-category-" + Date.now(), name: name, active: true };
+      }
+      if (method === "createSupplier") {
+        const payload = parameters[0] || {};
+        const supplierCode = nextCode(suppliers, "supplier_code", "SUP");
+        const supplier = Object.assign({
+          id: "local-supplier-" + (++supplierSequence),
+          active: true,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        }, clone(payload), { supplier_code: supplierCode });
+        suppliers.push(supplier);
+        return clone(supplier);
+      }
+      if (method === "createInventoryItem") {
+        const payload = parameters[0] || {};
+        const sku = nextCode(inventoryItems, "sku", "ING");
+        const item = {
+          id: "local-inventory-" + (++inventorySequence),
+          sku: sku,
+          name: String(payload.name || ""),
+          category: payload.category || "ingredient",
+          base_unit: payload.base_unit || "g",
+          low_stock_threshold_milli: Math.round(Number(payload.low_stock_threshold || 0) * 1000),
+          active: true
+        };
+        inventoryItems.push(item);
+        return clone(item);
+      }
+      if (method === "receiveStock") {
+        const payload = parameters[0] || {};
+        (payload.lines || []).forEach(function(line) {
+          updateStock(line.inventory_item_id, line.quantity, "in");
+        });
+        return { received: true };
+      }
+      if (method === "adjustStock") {
+        const payload = parameters[0] || {};
+        updateStock(payload.inventory_item_id, payload.quantity, payload.direction);
+        return { adjusted: true };
+      }
+      if (method === "recordSupplierPriceQuote") {
+        const payload = clone(parameters[0] || {});
+        payload.id = "local-quote-" + (priceQuotes.length + 1);
+        payload.created_at = new Date().toISOString();
+        priceQuotes.unshift(payload);
+        return clone(payload);
+      }
+      if (method === "updateSettings") {
+        Object.assign(settings, clone(parameters[0] || {}));
+        return clone(settings);
+      }
+      if (method === "listStaffAccess") return clone(staffAccess);
+      if (method === "updateStaffAccess") {
+        const payload = parameters[0] || {};
+        let staff = staffAccess.find(function(entry) { return entry.id === payload.id; });
+        if (!staff) {
+          staff = { id: "local-staff-" + (staffAccess.length + 1) };
+          staffAccess.push(staff);
+        }
+        Object.assign(staff, clone(payload));
+        staff.allowed_pages = payload.allowed_pages || [];
+        staff.active = payload.active !== false;
+        return clone(staff);
+      }
+      if (method === "logoutStaff") return { loggedOut: true };
+      throw new Error("This action is not available in local demo mode: " + method);
+    }
+
+    function mount() {
+      const banner = document.createElement("div");
+      banner.className = "banner local-demo-banner";
+      banner.setAttribute("role", "status");
+      const message = document.createElement("span");
+      message.textContent = "LOCAL DEMO — sample data only. Changes stay in memory and reset on reload; nothing is sent to Google or Sheets.";
+      const close = document.createElement("button");
+      close.className = "banner-close";
+      close.type = "button";
+      close.setAttribute("aria-label", "Close local demo banner");
+      close.title = "Close banner";
+      close.textContent = "×";
+      close.addEventListener("click", function() { banner.remove(); });
+      banner.append(message, close);
+      const banners = document.querySelector(".banners");
+      if (banners) banners.prepend(banner);
+    }
+
+    window.BakeryLocalDemo = Object.freeze({
+      call: call,
+      mount: mount,
+      startup: startup
+    });
+  })();
+</script>

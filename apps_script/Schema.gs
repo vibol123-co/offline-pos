@@ -13,12 +13,13 @@ const TABLE_SCHEMAS = {
     "inventory_item_id", "active", "created_at", "updated_at", "size",
     // Photo shown on the New Order card: a file name in web/products/ (e.g. "chocolate-cake.jpg")
     // or a full https:// link. Empty = the default emoji icon. Can be typed straight into the Sheet.
-    "image"
+    "image", "sku", "removed_at"
   ],
+  ProductCategories: ["id", "name", "active", "created_at", "updated_at"],
   AddOns: [
     "id", "name", "price_usd_minor", "price_khr_minor", "inventory_item_id",
     "active", "created_at", "updated_at",
-    "image"
+    "image", "sku", "removed_at"
   ],
   Orders: [
     "id", "order_number", "customer_name", "customer_phone", "order_type",
@@ -30,7 +31,8 @@ const TABLE_SCHEMAS = {
   ],
   OrderItems: [
     "id", "order_id", "item_type", "catalog_item_id", "name_snapshot",
-    "inventory_item_id", "variant", "quantity", "unit_price_minor", "line_total_minor"
+    "inventory_item_id", "variant", "quantity", "unit_price_minor", "line_total_minor",
+    "sku_snapshot", "cost_history_id", "unit_cost_usd_minor", "line_cost_usd_minor"
   ],
   Payments: [
     "id", "order_id", "amount_minor", "currency", "method", "status",
@@ -41,10 +43,10 @@ const TABLE_SCHEMAS = {
     "received_amount_minor", "received_currency", "exchange_rate_khr_per_usd", "change_minor"
   ],
   OrderStatusHistory: ["id", "order_id", "status", "changed_at"],
-  Suppliers: ["id", "name", "phone", "email", "notes", "active", "created_at", "updated_at"],
+  Suppliers: ["id", "name", "phone", "email", "notes", "active", "created_at", "updated_at", "supplier_code"],
   InventoryItems: [
     "id", "name", "category", "base_unit", "low_stock_threshold_milli",
-    "active", "created_at", "updated_at"
+    "active", "created_at", "updated_at", "sku"
   ],
   PurchaseReceipts: [
     "id", "supplier_id", "reference", "received_at", "currency", "notes", "created_at"
@@ -52,6 +54,42 @@ const TABLE_SCHEMAS = {
   PurchaseLines: [
     "id", "receipt_id", "supplier_id", "inventory_item_id", "quantity_base_milli",
     "total_cost_minor", "currency", "created_at"
+  ],
+  // Finance entry tables. Money remains in integer minor units; USD equivalents and the
+  // conversion rate are snapshotted so later Settings changes do not rewrite history.
+  Expenses: [
+    "id", "date", "category", "description", "amount_minor", "currency",
+    "amount_usd_minor", "exchange_rate_khr_per_usd", "paid_by", "receipt_ref",
+    "payment_status", "paid_at", "created_by", "created_at", "notes"
+  ],
+  CourierSettlements: [
+    "id", "order_id", "order_number_snapshot", "date", "courier_name", "currency",
+    "courier_fee_minor", "customer_pass_through_minor", "shop_covered_minor",
+    "shop_covered_usd_minor", "exchange_rate_khr_per_usd", "payout_status", "paid_at",
+    "payment_method", "receipt_ref", "created_by", "created_at", "notes"
+  ],
+  Recipes_BOM: [
+    "id", "product_id", "product_name", "inventory_item_id", "item_name", "item_type",
+    "qty_used_milli", "unit", "latest_unit_cost_minor", "currency", "line_cost_minor", "last_updated"
+  ],
+  ProductCostHistory: [
+    "id", "product_id", "product_name", "effective_from", "ingredient_cost_usd_minor",
+    "direct_packaging_cost_usd_minor", "total_unit_cost_usd_minor", "selling_price_usd_minor",
+    "gross_margin_usd_minor", "gross_margin_basis_points", "change_reason", "created_at"
+  ],
+  OwnerLedger: [
+    "id", "date", "owner_name", "transaction_type", "amount_minor", "currency",
+    "amount_usd_minor", "exchange_rate_khr_per_usd", "notes", "created_by", "created_at"
+  ],
+  Daily_Financials: [
+    "id", "date", "completed_orders", "gross_sales_usd_minor", "discounts_usd_minor",
+    "net_revenue_usd_minor", "cogs_usd_minor", "gross_profit_usd_minor",
+    "gross_margin_basis_points", "daily_expenses_usd_minor", "net_operating_profit_usd_minor",
+    "calculated_at", "snapshot_status"
+  ],
+  Monthly_Financial_Statement: [
+    "id", "year", "month", "account_code", "account_name", "amount_usd_minor",
+    "calculated_at", "snapshot_status", "notes"
   ],
   SupplierPriceQuotes: [
     "id", "supplier_id", "inventory_item_id", "quoted_at", "package_quantity_milli",
@@ -81,7 +119,7 @@ const STATUS_TRANSITIONS = {
 
 // ---- Speed settings -------------------------------------------------------------------------
 // Bump SCHEMA_VERSION_ whenever TABLE_SCHEMAS changes so every project re-checks its tabs once.
-const SCHEMA_VERSION_ = "4";
+const SCHEMA_VERSION_ = "9";
 const SCHEMA_CACHE_KEY_ = "schema_ok_v" + SCHEMA_VERSION_;
 const SCHEMA_CACHE_SECONDS_ = 21600;
 // Small tables kept in the server cache between calls. Cleared on every write to them and by
@@ -404,7 +442,10 @@ function buildTableEntry_(tableName, rows) {
 function rowToRecord_(headers, values) {
   const record = {};
   headers.forEach(function(header, index) {
-    const value = values[index] === undefined ? "" : values[index];
+    let value = values[index] === undefined ? "" : values[index];
+    if (header === "sku" || header === "supplier_code" || header === "sku_snapshot") {
+      value = String(value || "").trim().toUpperCase();
+    }
     record[header] = value instanceof Date ? value.toISOString() : value;
   });
   return record;
@@ -853,6 +894,42 @@ function nowIso_() {
 
 function makeId_() {
   return Utilities.getUuid();
+}
+
+function normalizeHumanCode_(value, label) {
+  if (value === undefined || value === null) return "";
+  const code = String(value).trim().toUpperCase();
+  if (!code) return "";
+  if (code.length > 60 || !/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(code)) {
+    throw new Error(label + " must use letters A-Z, numbers 0-9, and hyphens only (for example, CAK-101).");
+  }
+  return code;
+}
+
+function assertUniqueHumanCode_(tableName, fieldName, code, label, currentId) {
+  if (!code) return;
+  const key = String(code).trim().toUpperCase();
+  const duplicate = readTable_(tableName).find(function(record) {
+    return String(record.id) !== String(currentId || "") &&
+      String(record[fieldName] || "").trim().toUpperCase() === key;
+  });
+  if (duplicate) throw new Error(label + " " + code + " is already in use.");
+}
+
+function nextHumanCode_(tableName, fieldName, prefix) {
+  const records = readTable_(tableName);
+  const used = {};
+  records.forEach(function(record) {
+    const code = String(record[fieldName] || "").trim().toUpperCase();
+    if (code) used[code] = true;
+  });
+  let sequence = 101;
+  let candidate = prefix + "-" + sequence;
+  while (used[candidate]) {
+    sequence += 1;
+    candidate = prefix + "-" + sequence;
+  }
+  return candidate;
 }
 
 function requiredText_(value, field, maxLength) {

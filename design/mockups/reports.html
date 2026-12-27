@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reports</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .report-controls { display:flex; align-items:end; gap:var(--s3); flex-wrap:wrap; }
+  .report-controls .field { min-width:170px; }
+  .report-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--s4); margin:var(--s5) 0; }
+  .report-grid .kpi strong { font-size:24px; }
+  @media (max-width:760px) { .report-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:480px) { .report-grid { grid-template-columns:1fr; } }
+</style></head>
+<body>
+<header class="topbar">
+  <a class="logo" href="dashboard.html" aria-label="Nemo Bakes dashboard"><img class="logo-img" src="../../apps_script/web/icons/logo.svg" alt=""></a>
+  <nav class="nav" aria-label="Main navigation">
+    <a href="dashboard.html">Dashboard</a><a href="orders.html">Orders</a><a href="catalog.html">Catalog</a><a href="stock.html">Stock</a><details class="nav-overflow"><summary aria-label="More navigation" title="More"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="nav-menu"><a href="suppliers.html">Suppliers</a><a href="reports.html" class="active">Reports</a><a href="settings.html">Settings</a></div></details>
+  </nav>
+  <div class="topbar-right"><button class="sync ok" disabled>Synced <span class="sync-time">· 1 min ago</span></button><details class="user-menu"><summary class="user" aria-label="Account options for Sreypov"><span class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span class="user-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="user-panel"><div class="user-panel-name">Signed in as Sreypov</div><button type="button">Switch user</button><button type="button" class="logout">Log out</button></div></details></div>
+</header>
+<main class="page">
+  <div class="page-head"><div><h1>Reports</h1><p>Sales, stock movements and staff activity</p></div></div>
+  <form class="card card-pad report-controls" onsubmit="return false">
+    <label class="field">From<span class="input">27/11/2026</span></label>
+    <label class="field">To<span class="input">28/11/2026</span></label>
+    <button class="btn btn-primary" type="submit">Run report</button>
+  </form>
+  <div class="report-grid">
+    <div class="card kpi"><span>Completed sales</span><strong>$618.40</strong><small>42 orders</small></div>
+    <div class="card kpi"><span>KHR sales</span><strong>៛2,535,000</strong><small>Completed orders</small></div>
+    <div class="card kpi"><span>Payments recorded</span><strong>$572.10</strong><small>Cash, card and other</small></div>
+    <div class="card kpi warn"><span>Stock movements</span><strong>18</strong><small>Receive, waste and adjustment</small></div>
+  </div>
+  <section class="card">
+    <div class="card-head"><div><h2>Staff activity</h2><p class="muted small-text">Admins only</p></div></div>
+    <div class="table-scroll"><table class="table"><thead><tr><th>Time</th><th>Staff</th><th>Action</th><th>Details</th></tr></thead><tbody>
+      <tr><td>28/11/2026 10:18</td><td>Sreypov</td><td><span class="chip ready">Payment</span></td><td>BP-1128-A41F · $20.00 USD</td></tr>
+      <tr><td>28/11/2026 10:02</td><td>Sreypov</td><td><span class="chip new">Order saved</span></td><td>BP-1128-A41F · Dara</td></tr>
+      <tr><td>28/11/2026 09:30</td><td>Owner</td><td><span class="chip preparing">Stock receive</span></td><td>Butter · 5,000 g</td></tr>
+      <tr><td>28/11/2026 09:12</td><td>Sreypov</td><td><span class="chip done">Completed</span></td><td>BP-1128-C210</td></tr>
+    </tbody></table></div>
+  </section>
+</main>
+<script src="notes.js"></script>
+</body></html>

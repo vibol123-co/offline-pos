@@ -2,8 +2,10 @@ function createSupplier(payload, requestId, sessionToken) {
   const actor = requirePageAccess_(sessionToken, "suppliers");
   return runIdempotent_(requestId, "createSupplier", function(idempotencyKey) {
     const now = nowIso_();
+    const supplierCode = nextHumanCode_("Suppliers", "supplier_code", "SUP");
     const supplier = {
       id: idempotencyKey,
+      supplier_code: supplierCode,
       name: requiredText_(payload.name, "supplier name", 120),
       phone: optionalText_(payload.phone, "phone", 40),
       email: optionalText_(payload.email, "email", 160),
@@ -22,8 +24,10 @@ function createInventoryItem(payload, requestId, sessionToken) {
   return runIdempotent_(requestId, "createInventoryItem", function(idempotencyKey) {
     const now = nowIso_();
     const threshold = payload.low_stock_threshold;
+    const sku = nextHumanCode_("InventoryItems", "sku", "ING");
     const item = {
       id: idempotencyKey,
+      sku: sku,
       name: requiredText_(payload.name, "stock item name", 120),
       category: choice_(
         payload.category,
@@ -190,7 +194,7 @@ function getPriceHistory(inventoryItemId, sessionToken) {
   }
   const suppliersById = {};
   readTable_("Suppliers").forEach(function(supplier) {
-    suppliersById[supplier.id] = supplier.name;
+    suppliersById[supplier.id] = { name: supplier.name, supplier_code: supplier.supplier_code || "" };
   });
   const purchases = readTable_("PurchaseLines").filter(function(line) {
     return line.inventory_item_id === item.id;
@@ -199,7 +203,8 @@ function getPriceHistory(inventoryItemId, sessionToken) {
     return {
       type: "purchase",
       supplier_id: line.supplier_id,
-      supplier_name: suppliersById[line.supplier_id] || "Unknown supplier",
+      supplier_name: (suppliersById[line.supplier_id] || {}).name || "Unknown supplier",
+      supplier_code: (suppliersById[line.supplier_id] || {}).supplier_code || "",
       date: receipt ? receipt.received_at : line.created_at,
       quantity_base_milli: Number(line.quantity_base_milli),
       total_cost_minor: Number(line.total_cost_minor),
@@ -213,7 +218,8 @@ function getPriceHistory(inventoryItemId, sessionToken) {
     return {
       type: "quote",
       supplier_id: quote.supplier_id,
-      supplier_name: suppliersById[quote.supplier_id] || "Unknown supplier",
+      supplier_name: (suppliersById[quote.supplier_id] || {}).name || "Unknown supplier",
+      supplier_code: (suppliersById[quote.supplier_id] || {}).supplier_code || "",
       date: quote.quoted_at,
       quantity_base_milli: Number(quote.package_quantity_milli),
       total_cost_minor: Number(quote.price_minor),
@@ -239,6 +245,7 @@ function getStockSnapshot_() {
     return {
       id: item.id,
       name: item.name,
+      sku: item.sku || "",
       category: item.category,
       base_unit: item.base_unit,
       on_hand_milli: onHand,

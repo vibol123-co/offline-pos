@@ -34,6 +34,7 @@
           <div class="nav-menu">
             <button type="button" data-screen="suppliers">Suppliers</button>
             <button type="button" data-screen="reports">Reports</button>
+            <button type="button" data-screen="expenses">Expenses &amp; delivery</button>
             <button type="button" data-screen="settings">Settings</button>
           </div>
         </details>
@@ -134,7 +135,7 @@
         <form id="order-form" class="order-layout">
           <section class="catalog">
             <div class="page-head screen-heading">
-              <div><h1>New order</h1><p>Pick the type, set the quantity, then tap an item.</p></div>
+              <div><h1>New order</h1></div>
               <label class="seg-label"><span class="sr-only">Order currency</span>
                 <select name="currency" id="order-currency" data-seg>
                   <option value="USD">USD</option>
@@ -159,7 +160,9 @@
                 </span>
               </div>
             </div>
-            <p class="hint">Each tap adds one line. Different sizes are separate catalog items.</p>
+            <div class="item-search-field" id="catalog-item-search-wrap">
+              <input class="input" id="catalog-item-search" type="search" maxlength="100" placeholder="Name or SKU · scan barcode" autocomplete="off" aria-label="Search products by name or SKU, or scan a barcode">
+            </div>
             <div id="item-card-grid" class="item-card-grid" aria-live="polite"></div>
             <div id="custom-item-fields" class="custom-item-fields card card-pad" hidden>
               <label class="field">Custom item name<input class="input" id="custom-name" maxlength="160"></label>
@@ -170,14 +173,6 @@
 
           <aside class="cart" aria-label="Current order">
             <div class="cart-sec cart-customer">
-              <div class="two">
-                <label class="field">Phone<input class="input" name="customer_phone" type="tel" inputmode="tel" maxlength="40" autocomplete="tel"></label>
-                <label class="field">Customer name<input class="input" name="customer_name" maxlength="120" autocomplete="name"></label>
-              </div>
-              <div id="customer-match" class="customer-match match" role="status" aria-live="polite" hidden>
-                <p id="customer-match-detail"></p>
-                <button id="use-customer-match" class="link-btn" type="button">Use saved details</button>
-              </div>
               <div class="details-sum">
                 <span id="details-summary"><b>Walk-in</b> · Walk-in channel · Pickup now</span>
                 <button id="details-toggle" class="link-btn" type="button" aria-expanded="false" aria-controls="details-panel">Order details ▾</button>
@@ -186,6 +181,14 @@
               <div class="details" id="details-panel" hidden>
                 <div class="details-head"><h2>Order details</h2><span class="muted small-text">Saved with the order</span></div>
                 <div class="details-body">
+                  <div class="two">
+                    <label class="field">Customer name<input class="input" name="customer_name" maxlength="120" autocomplete="name"></label>
+                    <label class="field">Phone<input class="input" name="customer_phone" type="tel" inputmode="tel" maxlength="40" autocomplete="tel"></label>
+                  </div>
+                  <div id="customer-match" class="customer-match match" role="status" aria-live="polite" hidden>
+                    <p id="customer-match-detail"></p>
+                    <button id="use-customer-match" class="link-btn" type="button">Use saved details</button>
+                  </div>
                   <div class="two">
                     <label class="field">Order type
                       <select class="input" id="order-type" name="order_type">
@@ -222,59 +225,160 @@
 
             <div class="cart-sec items-sec cart-section">
               <div class="items-heading"><h2>Items <span id="cart-item-count" class="muted item-count">0 items</span></h2><span class="cart-copy-actions"><span id="cart-copy-status" class="copy-status" aria-live="polite"></span><button id="copy-order-summary" class="copy-order" type="button" title="Copy order summary" aria-label="Copy order summary"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></span></div>
-              <table class="order-cart-table">
-                <thead class="sr-only"><tr><th>Item</th><th>Qty</th><th>Line total</th><th>Remove</th></tr></thead>
-                <tbody id="cart-lines"><tr><td colspan="4" class="empty-cell">Tap a product card to start this order.</td></tr></tbody>
-                <tfoot class="sr-only"><tr><th colspan="2">Items subtotal</th><td id="cart-subtotal">—</td><td></td></tr></tfoot>
-              </table>
+              <div class="cart-lines-scroll">
+                <table class="order-cart-table">
+                  <thead class="sr-only"><tr><th>Item number</th><th>Item</th><th>Qty</th><th>Line total</th><th>Remove</th></tr></thead>
+                  <tbody id="cart-lines"><tr><td colspan="5" class="empty-cell">Tap a product card to start this order.</td></tr></tbody>
+                  <tfoot>
+                    <tr class="cart-delivery-row">
+                      <th colspan="5">
+                        <div class="cart-delivery-fee-control">
+                          <label for="delivery-fee">Delivery fee</label>
+                          <span class="cart-delivery-input">
+                            <input class="input" name="delivery_fee" id="delivery-fee" type="number" min="0" step="0.01" value="0" aria-label="Delivery fee amount">
+                            <label class="cur fee-currency"><span class="sr-only">Delivery fee currency</span>
+                              <select name="delivery_fee_currency" data-seg data-seg-style="cur">
+                                <option value="USD" data-accessible-label="USD" selected>$</option>
+                                <option value="KHR" data-accessible-label="KHR">៛</option>
+                              </select>
+                            </label>
+                          </span>
+                          <strong id="order-delivery-preview" class="sr-only">—</strong>
+                        </div>
+                      </th>
+                    </tr>
+                    <tr class="cart-subtotal-row"><th colspan="4">Subtotal</th><td id="order-subtotal-preview">—</td></tr>
+                  </tfoot>
+                </table>
+              </div>
             </div>
 
-            <div class="checkout">
-              <div class="money-breakdown" aria-live="polite">
-                <div class="row"><span>Items subtotal</span><strong id="order-subtotal-preview">—</strong></div>
-                <div class="row"><span>Delivery fee <button id="delivery-fee-toggle" class="link-btn" type="button">+ Add</button></span><strong id="order-delivery-preview">—</strong></div>
-                <label class="field delivery-fee-field" id="delivery-fee-field" hidden><span>Delivery fee</span><input class="input" name="delivery_fee" id="delivery-fee" type="number" min="0" step="0.01" value="0"></label>
-                <div class="row"><span>Discount <button id="discount-toggle" class="link-btn" type="button">+ Add</button></span><strong id="order-discount-preview">—</strong></div>
-                <label class="field discount-field" id="discount-field" hidden><span>Discount</span><span class="discount-mode"><button type="button" data-discount-mode="amount" class="on">Amount</button><button type="button" data-discount-mode="percent">%</button></span><input class="input" name="discount" id="discount-input" type="number" min="0" step="0.01" value="0"></label>
-                <div class="row"><span>Tax</span><strong id="order-tax-preview">—</strong></div>
-                <div class="grand">
-                  <!-- KHR total stays ABOVE the USD total. -->
+            <template id="checkout-original-design">
+              <details class="checkout" id="checkout-panel" open>
+                <summary class="checkout-compact">
+                  <span class="checkout-compact-total"><small id="checkout-compact-label">Total · USD</small><strong id="checkout-compact-total">—</strong></span>
+                  <span class="checkout-compact-action">Checkout <span aria-hidden="true">⌃</span></span>
+                </summary>
+                <div class="checkout-details">
+                  <div class="money-breakdown" aria-live="polite">
+                    <div class="row pay-row">
+                      <span>Payment method</span>
+                      <label class="seg-label pay-method"><span class="sr-only">Payment method</span>
+                        <select name="payment_method" data-seg><option value="cash">Cash</option><option value="qr">QR</option><option value="card_terminal">Card terminal</option><option value="other">Other</option></select>
+                      </label>
+                    </div>
+                    <div class="row"><span>Items subtotal</span><strong id="order-subtotal-preview">—</strong></div>
+                    <div class="row">
+                      <span class="checkout-row-control"><span>Delivery fee</span><button id="delivery-fee-toggle" class="link-btn" type="button" aria-controls="delivery-fee-field" aria-expanded="false">+ Add</button><span id="delivery-fee-field" hidden><input class="input" name="delivery_fee" id="delivery-fee" type="number" min="0" step="0.01" value="0" aria-label="Delivery fee amount"></span></span>
+                      <strong id="order-delivery-preview">—</strong>
+                    </div>
+                    <div class="row">
+                      <span class="checkout-row-control"><span>Discount</span><button id="discount-toggle" class="link-btn" type="button" aria-controls="discount-field" aria-expanded="false">+ Add</button><span class="discount-controls" id="discount-field" data-mode="amount" hidden><span class="discount-mode"><button type="button" data-discount-mode="amount" class="on">Amount</button><button type="button" data-discount-mode="percent">%</button></span><input class="input" name="discount" id="discount-input" type="number" min="0" step="0.01" value="0" aria-label="Discount amount"></span></span>
+                      <strong id="order-discount-preview">—</strong>
+                    </div>
+                    <div class="row"><span>Tax</span><strong id="order-tax-preview">—</strong></div>
+                    <div class="grand">
+                      <!-- KHR total stays ABOVE the USD total. -->
+                      <div class="money-total" id="order-total-khr-row"><span>Total (KHR)</span><strong id="order-total-khr-preview">—</strong></div>
+                      <div class="money-total" id="order-total-usd-row"><span>Total (USD)</span><strong id="order-total-usd-preview">—</strong></div>
+                    </div>
+                    <div class="sr-only"><span>Amount received</span><strong id="order-received-preview">—</strong></div>
+                  </div>
+                  <div class="payment-fields">
+                    <div class="received-row">
+                      <label class="received-label" for="amount-received-input">Amount received</label>
+                      <div class="received">
+                        <input class="amount" id="amount-received-input" name="amount_received" type="number" min="0" step="0.01" value="0" inputmode="decimal">
+                        <label class="cur"><span class="sr-only">Received in</span>
+                          <select name="received_currency" data-seg data-seg-style="cur"><option value="USD" data-accessible-label="USD">$</option><option value="KHR" data-accessible-label="KHR">៛</option></select>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="change" id="order-change-box">
+                    <span class="label"><span class="label-1">Change</span> <span class="label-2">to give</span></span>
+                    <span class="vals">
+                      <span id="order-change-usd-row" class="change-line"><span class="sr-only">Change (USD)</span><strong id="order-change-usd-preview">—</strong></span>
+                      <span id="order-change-khr-row" class="change-line"><span class="sr-only">Change (KHR)</span><strong id="order-change-khr-preview">—</strong></span>
+                    </span>
+                  </div>
+                  <div class="change balance" id="order-balance-row" hidden>
+                    <span class="label">Balance due</span>
+                    <span class="vals">
+                      <span class="change-line"><span class="sr-only">Balance due (USD)</span><strong id="order-balance-usd-preview">—</strong></span>
+                      <span class="change-line"><span class="sr-only">Balance due (KHR)</span><strong id="order-balance-khr-preview">—</strong></span>
+                    </span>
+                  </div>
+                  <p id="order-rate-note" class="rate-note" title="Tax is calculated on discounted items; delivery fee is added to the total."></p>
+                  <div class="checkout-actions">
+                    <button class="btn btn-primary btn-lg btn-block" type="submit">Save order &amp; show receipt</button>
+                  </div>
+                </div>
+              </details>
+            </template>
+            <section class="checkout checkout-sample" id="checkout-panel" aria-label="Checkout">
+              <div class="checkout-bottom-row">
+                <div class="checkout-left-section">
+                  <div class="checkout-methods">
+                    <span class="checkout-column-label">Payment method</span>
+                    <label class="seg-label pay-method"><span class="sr-only">Payment method</span>
+                      <select name="payment_method" data-seg>
+                        <option value="qr" selected>QR</option>
+                        <option value="cash">Cash</option>
+                        <option value="card_terminal">Card</option>
+                        <option value="other">Other</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="checkout-breakdown">
+                    <div class="money-breakdown" aria-live="polite">
+                      <div class="row discount-row">
+                        <span class="checkout-row-control"><span>Discount</span><button id="discount-toggle" class="link-btn" type="button" aria-controls="discount-field" aria-expanded="false">+ Add</button></span>
+                        <strong id="order-discount-preview">—</strong>
+                      </div>
+                      <div class="row tax-row"><span>Tax</span><strong id="order-tax-preview">—</strong></div>
+                      <span class="discount-controls" id="discount-field" data-mode="amount" hidden><span class="discount-mode"><button type="button" data-discount-mode="amount" class="on">Amount</button><button type="button" data-discount-mode="percent">%</button></span><input class="input" name="discount" id="discount-input" type="number" min="0" step="0.01" value="0" aria-label="Discount amount"></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="payment-fields">
+                  <label class="received-label" for="amount-received-input">Amount received</label>
+                  <div class="received">
+                    <input class="amount" id="amount-received-input" name="amount_received" type="number" min="0" step="0.01" value="0" inputmode="decimal">
+                    <label class="cur"><span class="sr-only">Received in</span>
+                      <select name="received_currency" data-seg data-seg-style="cur"><option value="USD" data-accessible-label="USD">$</option><option value="KHR" data-accessible-label="KHR">៛</option></select>
+                    </label>
+                  </div>
+                  <div class="checkout-settlement" aria-live="polite">
+                    <div class="change" id="order-change-box" hidden>
+                      <span class="label">Change to give</span>
+                      <span class="vals">
+                        <span id="order-change-usd-row" class="change-line"><span class="sr-only">Change (USD)</span><strong id="order-change-usd-preview">—</strong></span>
+                        <span id="order-change-khr-row" class="change-line"><span class="sr-only">Change (KHR)</span><strong id="order-change-khr-preview">—</strong></span>
+                      </span>
+                    </div>
+                    <div class="change balance" id="order-balance-row" hidden>
+                      <span class="label">Balance due</span>
+                      <span class="vals">
+                        <span class="change-line"><span class="sr-only">Balance due (USD)</span><strong id="order-balance-usd-preview">—</strong></span>
+                        <span class="change-line"><span class="sr-only">Balance due (KHR)</span><strong id="order-balance-khr-preview">—</strong></span>
+                      </span>
+                    </div>
+                  </div>
+                  <span class="sr-only"><span>Amount received</span><strong id="order-received-preview">—</strong></span>
+                </div>
+                <div class="grand checkout-total" id="checkout-total" data-currency="USD" aria-label="Order total">
                   <div class="money-total" id="order-total-khr-row"><span>Total (KHR)</span><strong id="order-total-khr-preview">—</strong></div>
                   <div class="money-total" id="order-total-usd-row"><span>Total (USD)</span><strong id="order-total-usd-preview">—</strong></div>
+                  <p id="order-rate-note" class="rate-note" title="Tax is calculated on discounted items; delivery fee is added to the total."></p>
                 </div>
-                <div class="sr-only"><span>Amount received</span><strong id="order-received-preview">—</strong></div>
-              </div>
-              <div class="payment-fields">
-                <div class="label-row">
-                  <label class="field" for="amount-received-input">Amount received</label>
-                  <button class="link-btn qr-link" type="button" data-open-dialog="qr-dialog">Show ABA Pay QR</button>
-                </div>
-                <div class="received">
-                  <input class="amount" id="amount-received-input" name="amount_received" type="number" min="0" step="0.01" value="0" inputmode="decimal">
-                  <label class="cur"><span class="sr-only">Received in</span>
-                    <select name="received_currency" data-seg data-seg-style="cur"><option value="USD">USD</option><option value="KHR">KHR</option></select>
-                  </label>
-                </div>
-                <div class="pay-row">
-                  <span class="field">Payment method</span>
-                  <label class="seg-label"><span class="sr-only">Payment method</span>
-                    <select name="payment_method" data-seg><option value="cash">Cash</option><option value="card_terminal">Card terminal</option><option value="other">Other</option></select>
-                  </label>
+                <div class="checkout-actions">
+                  <button class="btn btn-primary checkout-save-button" type="submit" aria-label="Save order and show receipt" title="Save order &amp; show receipt">
+                    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6 3.75h12v16.5l-3-1.6-3 1.6-3-1.6-3 1.6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+                  </button>
                 </div>
               </div>
-              <div class="change" id="order-change-box">
-                <span class="label"><span class="label-1">Change</span> <span class="label-2">to give</span></span>
-                <span class="vals">
-                  <span id="order-change-usd-row" class="change-line"><span class="sr-only">Change (USD)</span><strong id="order-change-usd-preview">—</strong></span>
-                  <span id="order-change-khr-row" class="change-line"><span class="sr-only">Change (KHR)</span><strong id="order-change-khr-preview">—</strong></span>
-                </span>
-              </div>
-              <div class="balance" id="order-balance-row"><span>Balance due</span><strong id="order-balance-preview">—</strong></div>
-              <p id="order-rate-note" class="rate-note" title="Tax is calculated on discounted items; delivery fee is added to the total."></p>
-              <div class="checkout-actions">
-                <button class="btn btn-primary btn-lg btn-block" type="submit">Save order &amp; show receipt</button>
-              </div>
-            </div>
+            </section>
           </aside>
         </form>
       </section>
@@ -282,7 +386,7 @@
       <!-- ===== Orders ===== -->
       <section id="screen-orders" class="screen page" hidden>
         <div class="page-head screen-heading">
-          <div><h1>Orders</h1><p>Fulfillment and payments</p></div>
+          <div><h1>Orders</h1></div>
           <button class="btn btn-primary" type="button" data-goto="new-order">+ New order</button>
         </div>
         <section id="open-orders-strip" class="alert danger open-orders-strip" hidden aria-label="Open orders from earlier days">
@@ -296,14 +400,14 @@
         <form id="orders-range-form" class="orders-range">
           <label class="field">From<input class="input" id="orders-from" name="from" type="date" required></label>
           <label class="field">To<input class="input" id="orders-to" name="to" type="date" required></label>
-          <div class="quick-ranges seg" role="group" aria-label="Quick date ranges">
+          <div class="quick-ranges seg switch-indicator" role="group" aria-label="Quick date ranges">
             <button class="quick-range" type="button" data-range="today">Today</button>
             <button class="quick-range" type="button" data-range="startup">Yesterday + today</button>
             <button class="quick-range" type="button" data-range="week">Last 7 days</button>
             <button class="quick-range" type="button" data-range="month">This month</button>
             <button class="quick-range" type="button" data-range="last-month">Last month</button>
           </div>
-          <button class="btn btn-secondary" type="submit">Search</button>
+          <button class="btn btn-secondary btn-icon" type="submit" aria-label="Search orders for selected dates" title="Search selected dates"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
         </form>
         <div class="filters filter-row">
           <label class="search"><span class="sr-only">Search orders</span><input class="input" id="orders-search" type="search" placeholder="⌕  Search customer or order number"></label>
@@ -315,6 +419,35 @@
               <option value="cancelled">Cancelled</option>
             </select>
           </label>
+          <label><span class="sr-only">Payment status</span>
+            <select class="input" id="orders-payment-status">
+              <option value="">All payment states</option>
+              <option value="unpaid">Unpaid</option>
+              <option value="partial">Partially paid</option>
+              <option value="paid">Paid</option>
+            </select>
+          </label>
+          <label><span class="sr-only">Sort orders</span>
+            <select class="input" id="orders-sort">
+              <option value="newest">Newest first</option>
+              <option value="pickup">Pickup soonest</option>
+              <option value="oldest-active">Oldest active</option>
+              <option value="balance">Highest balance due</option>
+            </select>
+          </label>
+        </div>
+        <div class="orders-work-filters">
+          <div id="orders-status-quick-filters" class="orders-quick-group" role="group" aria-label="Filter by order status">
+            <button class="order-quick-filter on" type="button" data-quick-status="" aria-pressed="true">All <span id="orders-count-all">0</span></button>
+            <button class="order-quick-filter" type="button" data-quick-status="new" aria-pressed="false">New <span id="orders-count-new">0</span></button>
+            <button class="order-quick-filter" type="button" data-quick-status="preparing" aria-pressed="false">Preparing <span id="orders-count-preparing">0</span></button>
+            <button class="order-quick-filter" type="button" data-quick-status="ready" aria-pressed="false">Ready <span id="orders-count-ready">0</span></button>
+          </div>
+          <div id="orders-payment-quick-filters" class="orders-quick-group" role="group" aria-label="Filter by payment state">
+            <button class="order-quick-filter" type="button" data-quick-payment="unpaid" aria-pressed="false">Unpaid <span id="orders-count-unpaid">0</span></button>
+            <button class="order-quick-filter" type="button" data-quick-payment="partial" aria-pressed="false">Partial <span id="orders-count-partial">0</span></button>
+            <button class="order-quick-filter" type="button" data-quick-payment="paid" aria-pressed="false">Paid <span id="orders-count-paid">0</span></button>
+          </div>
         </div>
         <p id="orders-summary" class="summary-line orders-summary"></p>
         <section class="card orders-card">
@@ -326,16 +459,42 @@
       <!-- ===== Catalog (data-screen "products") ===== -->
       <section id="screen-products" class="screen page" hidden>
         <div class="page-head screen-heading">
-          <div><h1>Catalog</h1><p>What the till sells: bakery products and add-ons, with prices</p></div>
-          <button id="catalog-add-button" class="btn btn-primary" type="button" data-open-dialog="product-drawer">+ Add product</button>
+          <div><h1>Catalog</h1></div>
+          <div class="head-acts">
+            <div class="view-switch switch-indicator" role="group" aria-label="Catalog view" data-view-page="catalog">
+              <button type="button" data-view-choice="cards" aria-pressed="false" aria-label="Cards view" title="Cards view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
+              <button type="button" class="on" data-view-choice="list" aria-pressed="true" aria-label="List view" title="List view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3" cy="6" r=".8"/><circle cx="3" cy="12" r=".8"/><circle cx="3" cy="18" r=".8"/></svg></button>
+            </div>
+            <button id="catalog-add-button" class="btn btn-primary" type="button" data-open-dialog="product-drawer">+ Add product</button>
+          </div>
         </div>
-        <div class="tabs" role="tablist" data-tabs="catalog">
+        <div class="tabs switch-indicator" role="tablist" data-tabs="catalog">
           <button class="tab on" type="button" role="tab" data-tab="catalog-products" data-add-label="+ Add product" data-add-dialog="product-drawer">Products<span class="n" id="catalog-products-count"></span></button>
           <button class="tab" type="button" role="tab" data-tab="catalog-addons" data-add-label="+ Add add-on" data-add-dialog="addon-drawer">Add-ons<span class="n" id="catalog-addons-count"></span></button>
         </div>
-        <div class="bar"><span id="catalog-rate-hint" class="rate-hint"></span></div>
-        <section class="card tab-panel" id="catalog-products"><div id="products-table" class="table-wrap"></div></section>
-        <section class="card tab-panel" id="catalog-addons" hidden><div id="addons-table" class="table-wrap"></div></section>
+        <div class="panel-bar catalog-category-actions">
+          <span class="muted small-text">Product categories</span>
+          <button class="btn btn-ghost" type="button" data-open-dialog="product-category-drawer">+ New category</button>
+        </div>
+        <div class="management-tools" id="catalog-tools">
+          <label class="search"><span class="sr-only">Search catalog by name or SKU</span><input class="input" id="catalog-search" type="search" placeholder="Search name or SKU"></label>
+          <label><span class="sr-only">Filter catalog</span><select class="input" id="catalog-filter"></select></label>
+          <label id="catalog-status-filter-wrap"><span class="sr-only">Filter catalog item status</span><select class="input" id="catalog-status-filter">
+            <option value="visible">Active and disabled</option><option value="active">Active</option><option value="disabled">Disabled</option><option value="removed">Removed</option>
+          </select></label>
+          <label><span class="sr-only">Sort catalog</span><select class="input" id="catalog-sort">
+            <option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option>
+            <option value="sku">SKU</option><option value="price-asc">Price low to high</option><option value="price-desc">Price high to low</option>
+          </select></label>
+        </div>
+        <section class="card tab-panel" id="catalog-products">
+          <div id="products-cards" class="view-card-grid card-pad" data-view-page="catalog" data-view-mode="cards" aria-label="Products card view" hidden></div>
+          <div id="products-table" class="table-wrap" data-view-page="catalog" data-view-mode="list"></div>
+        </section>
+        <section class="card tab-panel" id="catalog-addons" hidden>
+          <div id="addons-cards" class="view-card-grid card-pad" data-view-page="catalog" data-view-mode="cards" aria-label="Add-ons card view" hidden></div>
+          <div id="addons-table" class="table-wrap" data-view-page="catalog" data-view-mode="list"></div>
+        </section>
         <p class="muted small-text page-note">Different sizes are separate products. KHR is calculated from USD when an exchange rate is set in Settings.</p>
 
         <dialog class="drawer" id="product-drawer" aria-labelledby="product-drawer-title">
@@ -343,8 +502,11 @@
             <header><div><p class="muted small-text">Catalog · Products</p><h2 id="product-drawer-title">Add bakery product</h2></div><button class="btn btn-ghost btn-sm" type="button" data-close-dialog aria-label="Close">✕</button></header>
             <div class="body">
               <label class="field">Name<input class="input" name="name" required maxlength="120"></label>
+              <p class="muted small-text">SKU is assigned automatically when you save (CAK-101).</p>
               <div class="two">
-                <label class="field">Category<input class="input" name="category" maxlength="80" placeholder="Cake, bread, pastry…"></label>
+                <label class="field">Category
+                  <select class="input" id="product-category-select" name="category" required></select>
+                </label>
                 <label class="field">Size / option<input class="input" name="size" maxlength="80" placeholder="6 inch, 1 kg…"></label>
               </div>
               <div class="two">
@@ -357,7 +519,16 @@
               </label>
               <label class="field">Photo (optional)<input class="input" name="image" maxlength="500" placeholder="chocolate-cake.jpg or https://…"><span class="help">File in web/products/, shown on the New order card.</span></label>
             </div>
-            <footer><button class="btn btn-secondary" type="button" data-close-dialog>Cancel</button><button class="btn btn-primary" type="submit">Save product</button></footer>
+            <footer><button class="btn btn-secondary" type="button" data-close-dialog>Cancel</button><button id="product-save-button" class="btn btn-primary" type="submit">Save product</button></footer>
+          </form>
+        </dialog>
+        <dialog class="drawer" id="product-category-drawer" aria-labelledby="product-category-drawer-title">
+          <form id="product-category-form" class="drawer-form">
+            <header><div><p class="muted small-text">Catalog · Products</p><h2 id="product-category-drawer-title">New product category</h2></div><button class="btn btn-ghost btn-sm" type="button" data-close-dialog aria-label="Close">✕</button></header>
+            <div class="body">
+              <label class="field">Category name<input class="input" name="name" required maxlength="80" placeholder="Cake"></label>
+            </div>
+            <footer><button class="btn btn-secondary" type="button" data-close-dialog>Cancel</button><button class="btn btn-primary" type="submit">Save category</button></footer>
           </form>
         </dialog>
         <dialog class="drawer" id="addon-drawer" aria-labelledby="addon-drawer-title">
@@ -365,6 +536,7 @@
             <header><div><p class="muted small-text">Catalog · Add-ons</p><h2 id="addon-drawer-title">Add bakery add-on</h2></div><button class="btn btn-ghost btn-sm" type="button" data-close-dialog aria-label="Close">✕</button></header>
             <div class="body">
               <label class="field">Name<input class="input" name="name" required maxlength="120" placeholder="Candles, gift box…"></label>
+              <p class="muted small-text">SKU is assigned automatically when you save (ADD-101).</p>
               <div class="two">
                 <label class="field">Price (USD)<input class="input" name="price_usd" type="number" min="0" step="0.01"></label>
                 <label class="field">Price (KHR)<input class="input" name="price_khr" type="number" min="0" step="1"><span class="help">Used only when no exchange rate is set.</span></label>
@@ -374,20 +546,56 @@
               </label>
               <label class="field">Photo (optional)<input class="input" name="image" maxlength="500" placeholder="gift-box.jpg or https://…"></label>
             </div>
-            <footer><button class="btn btn-secondary" type="button" data-close-dialog>Cancel</button><button class="btn btn-primary" type="submit">Save add-on</button></footer>
+            <footer><button class="btn btn-secondary" type="button" data-close-dialog>Cancel</button><button id="addon-save-button" class="btn btn-primary" type="submit">Save add-on</button></footer>
           </form>
+        </dialog>
+        <dialog class="drawer catalog-item-detail-dialog" id="catalog-item-detail-dialog" aria-labelledby="catalog-item-detail-title">
+          <div class="drawer-form">
+            <header><div><p class="muted small-text">Catalog item</p><h2 id="catalog-item-detail-title">Item details</h2></div><button class="btn btn-ghost btn-sm" type="button" data-close-dialog aria-label="Close">✕</button></header>
+            <div class="body" id="catalog-item-detail-content"></div>
+            <footer><button class="btn btn-primary" type="button" data-close-dialog>Close</button></footer>
+          </div>
+        </dialog>
+        <dialog class="catalog-actions-dialog" id="catalog-item-actions-dialog" aria-labelledby="catalog-item-actions-title">
+          <h2 class="sr-only" id="catalog-item-actions-title">Item actions</h2>
+          <div class="catalog-actions-content">
+            <button id="catalog-action-edit" class="catalog-icon-action" type="button" aria-label="Edit" title="Edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4 4 16.5Z"/><path d="m14.8 5.7 3.5 3.5"/></svg></button>
+            <button id="catalog-action-toggle" class="catalog-icon-action" type="button" aria-label="Disable" title="Disable"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m6 18 12-12"/></svg></button>
+            <button id="catalog-action-remove" class="catalog-icon-action danger-action" type="button" aria-label="Remove" title="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m3 3v7m6-7v7"/></svg></button>
+            <button id="catalog-action-restore" class="catalog-icon-action restore-action" type="button" aria-label="Restore" title="Restore" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4"/><path d="M3 4v7h7"/></svg></button>
+          </div>
         </dialog>
       </section>
 
       <!-- ===== Suppliers (own page and permission) ===== -->
       <section id="screen-suppliers" class="screen page" hidden>
-        <div class="page-head screen-heading"><div><h1>Suppliers</h1><p>Who you buy ingredients and packaging from</p></div></div>
+        <div class="page-head screen-heading">
+          <div><h1>Suppliers</h1></div>
+          <div class="head-acts"><div class="view-switch switch-indicator" role="group" aria-label="Suppliers view" data-view-page="suppliers">
+            <button type="button" data-view-choice="cards" aria-pressed="false" aria-label="Cards view" title="Cards view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
+            <button type="button" class="on" data-view-choice="list" aria-pressed="true" aria-label="List view" title="List view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3" cy="6" r=".8"/><circle cx="3" cy="12" r=".8"/><circle cx="3" cy="18" r=".8"/></svg></button>
+          </div></div>
+        </div>
         <div class="cols">
-          <section class="card"><div class="card-head"><h2>Supplier list</h2></div><div id="suppliers-table" class="table-wrap"></div></section>
+          <section class="card">
+            <div class="card-head"><h2>Supplier list</h2></div>
+            <div class="management-tools card-pad supplier-tools">
+              <label class="search"><span class="sr-only">Search suppliers by name, code or contact</span><input class="input" id="supplier-search" type="search" placeholder="Search name, code or contact"></label>
+              <label><span class="sr-only">Filter suppliers by contact details</span><select class="input" id="supplier-filter">
+                <option value="all">All suppliers</option><option value="phone">Phone listed</option><option value="email">Email listed</option><option value="both">Phone and email listed</option>
+              </select></label>
+              <label><span class="sr-only">Sort suppliers</span><select class="input" id="supplier-sort">
+                <option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="code">Supplier code</option><option value="newest">Recently added</option><option value="oldest">Oldest added</option>
+              </select></label>
+            </div>
+            <div id="suppliers-cards" class="view-card-grid card-pad" data-view-page="suppliers" data-view-mode="cards" aria-label="Supplier card view" hidden></div>
+            <div id="suppliers-table" class="table-wrap" data-view-page="suppliers" data-view-mode="list"></div>
+          </section>
           <form id="supplier-form" class="card">
             <div class="card-head"><h2>Add supplier</h2></div>
             <div class="card-pad form-stack">
               <label class="field">Name<input class="input" name="name" required maxlength="120"></label>
+              <p class="muted small-text">Supplier code is assigned automatically when you save (SUP-101).</p>
               <div class="two">
                 <label class="field">Phone<input class="input" name="phone" maxlength="40"></label>
                 <label class="field">Email<input class="input" name="email" type="email" maxlength="160"></label>
@@ -402,19 +610,41 @@
       <!-- ===== Stock ===== -->
       <section id="screen-stock" class="screen page" hidden>
         <div class="page-head screen-heading">
-          <div><h1>Stock</h1><p>On hand, deliveries, waste and supplier prices</p></div>
+          <div><h1>Stock</h1></div>
           <div class="head-acts">
             <button class="btn btn-secondary" type="button" data-open-dialog="adjust-drawer">Adjust / waste</button>
             <button class="btn btn-primary" type="button" data-open-dialog="receive-drawer">+ Receive delivery</button>
+            <div class="view-switch switch-indicator" role="group" aria-label="Stock on hand view" data-view-page="stock">
+              <button type="button" data-view-choice="cards" aria-pressed="false" aria-label="Cards view" title="Cards view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
+              <button type="button" class="on" data-view-choice="list" aria-pressed="true" aria-label="List view" title="List view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3" cy="6" r=".8"/><circle cx="3" cy="12" r=".8"/><circle cx="3" cy="18" r=".8"/></svg></button>
+            </div>
           </div>
         </div>
-        <div class="tabs" role="tablist" data-tabs="stock">
+        <div class="tabs switch-indicator" role="tablist" data-tabs="stock">
           <button class="tab on" type="button" role="tab" data-tab="stock-onhand">On hand</button>
           <button class="tab" type="button" role="tab" data-tab="stock-history" id="tab-stock-history">Price history</button>
         </div>
         <section class="tab-panel" id="stock-onhand">
-          <div class="panel-bar"><span id="stock-low-summary" class="muted small-text"></span><button class="btn btn-ghost" type="button" data-open-dialog="inventory-drawer">+ New stock item</button></div>
-          <section class="card"><div id="stock-table" class="table-wrap"></div></section>
+          <div class="panel-bar">
+            <span id="stock-low-summary" class="muted small-text"></span>
+            <button class="btn btn-ghost" type="button" data-open-dialog="inventory-drawer">+ New stock item</button>
+          </div>
+          <div class="management-tools stock-tools">
+            <label class="search"><span class="sr-only">Search stock by name, SKU or category</span><input class="input" id="stock-search" type="search" placeholder="Search name, SKU or category"></label>
+            <label><span class="sr-only">Filter stock category</span><select class="input" id="stock-category-filter">
+              <option value="">All categories</option><option value="ingredient">Ingredients</option><option value="packaging">Packaging</option><option value="finished_product">Finished products</option><option value="accessory">Accessories</option>
+            </select></label>
+            <label><span class="sr-only">Filter stock level</span><select class="input" id="stock-level-filter">
+              <option value="all">All stock levels</option><option value="low">Low stock</option><option value="in-stock">In stock</option><option value="out">Out of stock</option>
+            </select></label>
+            <label><span class="sr-only">Sort stock items</span><select class="input" id="stock-sort">
+              <option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="sku">SKU</option><option value="quantity-asc">Quantity low to high</option><option value="quantity-desc">Quantity high to low</option><option value="low-first">Low stock first</option>
+            </select></label>
+          </div>
+          <section class="card">
+            <div id="stock-cards" class="view-card-grid card-pad" data-view-page="stock" data-view-mode="cards" aria-label="Stock card view" hidden></div>
+            <div id="stock-table" class="table-wrap" data-view-page="stock" data-view-mode="list"></div>
+          </section>
           <p class="muted small-text page-note">Ingredient usage in recipes is not deducted automatically yet. Record production, waste and corrections as stock movements.</p>
         </section>
         <section class="tab-panel" id="stock-history" hidden>
@@ -466,6 +696,7 @@
             <header><div><p class="muted small-text">Stock</p><h2 id="inventory-drawer-title">New stock item</h2></div><button class="btn btn-ghost btn-sm" type="button" data-close-dialog aria-label="Close">✕</button></header>
             <div class="body">
               <label class="field">Name<input class="input" name="name" required maxlength="120"></label>
+              <p class="muted small-text">SKU is assigned automatically when you save (ING-101).</p>
               <div class="two">
                 <label class="field">Category
                   <select class="input" name="category">
@@ -514,6 +745,48 @@
         <section class="card">
           <div class="card-head"><h2>Staff activity</h2><span class="muted small-text">Admins only</span></div>
           <div id="report-activity" class="table-wrap"></div>
+        </section>
+      </section>
+
+      <!-- ===== Finance inputs: cashier entry, owner reporting stays in the separate statement ===== -->
+      <section id="screen-expenses" class="screen page" hidden>
+        <div class="page-head screen-heading"><div><h1>Expenses &amp; delivery</h1><p>Record shop costs and courier payouts as they happen. Pass-through courier money stays outside profit.</p></div></div>
+        <div class="finance-guidance card card-pad">
+          <strong>Quick guide</strong>
+          <span>Log rent, wages, utilities, marketing, and general packaging here. Ingredient and direct product-pack purchases stay in Stock. For courier payouts, enter the full courier fee; the order's delivery fee fills the customer pass-through and the shop-covered amount is calculated.</span>
+        </div>
+        <div class="cols finance-entry-grid">
+          <form id="expense-form" class="card finance-form">
+            <div class="card-head"><div><h2>Log a shop expense</h2><p class="muted small-text">Unpaid bills still count on the expense date.</p></div></div>
+            <div class="card-pad finance-fields">
+              <label class="field">Date<input class="input" name="date" type="date" required></label>
+              <label class="field">Category<select class="input" name="category" required><option value="rent">Rent</option><option value="utilities">Utilities</option><option value="staff_wages">Staff wages</option><option value="general_packaging_supplies">Packaging &amp; supplies (general)</option><option value="marketing">Marketing</option><option value="equipment_maintenance">Equipment / maintenance</option><option value="other">Other</option></select></label>
+              <label class="field">What was it for?<input class="input" name="description" required maxlength="180" placeholder="e.g. Facebook ad for weekend cake offer"></label>
+              <div class="two"><label class="field">Amount<input class="input" name="amount" type="number" min="0.01" step="0.01" required></label><label class="field">Currency<select class="input" name="currency" data-seg><option value="USD">USD</option><option value="KHR">KHR</option></select></label></div>
+              <div class="two"><label class="field">Payment status<select class="input" name="payment_status" data-seg><option value="paid">Paid</option><option value="unpaid">Unpaid</option></select></label><label class="field">Paid by<select class="input" name="paid_by" data-seg><option>Business Cash</option><option>Bank/ABA</option><option>Owner 1</option><option>Owner 2</option></select></label></div>
+              <label class="field">Receipt reference<input class="input" name="receipt_ref" maxlength="120" placeholder="Receipt / transfer reference (optional)"></label>
+              <label class="field">Notes<textarea class="input" name="notes" rows="2" maxlength="500"></textarea></label>
+              <button class="btn btn-primary" type="submit">Save expense</button>
+            </div>
+          </form>
+          <form id="courier-settlement-form" class="card finance-form">
+            <div class="card-head"><div><h2>Record courier payout</h2><p class="muted small-text">Customer pass-through is not bakery income.</p></div></div>
+            <div class="card-pad finance-fields">
+              <label class="field">Delivery date<input class="input" name="date" type="date" required></label>
+              <label class="field">Order<select class="input" name="order_id" id="courier-order"><option value="">No linked order · shop covers full fee</option></select></label>
+              <label class="field">Courier / driver<input class="input" name="courier_name" required maxlength="120" placeholder="Name or courier service"></label>
+              <div class="two"><label class="field">Courier fee<input class="input" name="courier_fee" id="courier-fee" type="number" min="0.01" step="0.01" required></label><label class="field">Currency<select class="input" name="currency" id="courier-currency" data-seg><option value="USD">USD</option><option value="KHR">KHR</option></select></label></div>
+              <div class="finance-split-preview"><div><span>Customer fee passed to courier</span><strong id="courier-customer-part">$0.00</strong></div><div><span>Shop covers · goes to P&amp;L</span><strong id="courier-shop-part">$0.00</strong></div></div>
+              <div class="two"><label class="field">Payout status<select class="input" name="payout_status" data-seg><option value="paid">Paid</option><option value="unpaid">Unpaid</option></select></label><label class="field">Paid by<select class="input" name="payment_method" data-seg><option value="cash">Cash</option><option value="bank">Bank / ABA</option><option value="qr">QR</option><option value="other">Other</option></select></label></div>
+              <label class="field">Receipt / payout reference<input class="input" name="receipt_ref" maxlength="120"></label>
+              <label class="field">Notes<textarea class="input" name="notes" rows="2" maxlength="500"></textarea></label>
+              <button class="btn btn-primary" type="submit">Save courier payout</button>
+            </div>
+          </form>
+        </div>
+        <section class="card finance-records"><div class="card-head"><div><h2>Recent entries</h2><p class="muted small-text">Courier pass-through and shop-covered amounts are shown separately.</p></div><button class="btn btn-sm btn-secondary" id="finance-refresh" type="button">Refresh</button></div>
+          <div class="finance-list-block"><h3>Shop expenses</h3><div id="finance-expenses-list" class="table-wrap"></div></div>
+          <div class="finance-list-block"><h3>Courier payouts</h3><div id="finance-courier-list" class="table-wrap"></div></div>
         </section>
       </section>
 
@@ -573,6 +846,7 @@
               <label class="check-chip"><input type="checkbox" name="allowed_pages" value="suppliers">Suppliers</label>
               <label class="check-chip"><input type="checkbox" name="allowed_pages" value="stock">Stock</label>
               <label class="check-chip"><input type="checkbox" name="allowed_pages" value="reports">Reports</label>
+              <label class="check-chip"><input type="checkbox" name="allowed_pages" value="expenses">Expenses &amp; delivery</label>
             </fieldset>
             <div class="staff-foot">
               <label class="staff-active-control"><input name="active" type="checkbox" checked>Account enabled</label>

@@ -12,11 +12,13 @@ OUTPUT = ROOT / "site"
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build the static Bakery POS GitHub Pages site.")
-    parser.add_argument("--require-config", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--require-config", action="store_true")
+    mode.add_argument("--local-demo", action="store_true")
     args = parser.parse_args()
 
-    client_id = os.environ.get("POS_GOOGLE_OAUTH_CLIENT_ID", "").strip()
-    deployment_id = os.environ.get("POS_API_EXECUTION_DEPLOYMENT_ID", "").strip()
+    client_id = "" if args.local_demo else os.environ.get("POS_GOOGLE_OAUTH_CLIENT_ID", "").strip()
+    deployment_id = "" if args.local_demo else os.environ.get("POS_API_EXECUTION_DEPLOYMENT_ID", "").strip()
     if args.require_config and (not client_id or not deployment_id):
         parser.error(
             "Set POS_GOOGLE_OAUTH_CLIENT_ID and POS_API_EXECUTION_DEPLOYMENT_ID before building."
@@ -26,7 +28,18 @@ def main() -> None:
     styles = (SOURCE / "Styles.html").read_text(encoding="utf-8")
     client = (SOURCE / "Client.html").read_text(encoding="utf-8")
     page = page.replace('<?!= include("Styles"); ?>', styles)
-    page = page.replace('<?!= include("Client"); ?>', client)
+    if args.local_demo:
+        local_demo = (SOURCE / "LocalDemo.html").read_text(encoding="utf-8")
+        page = page.replace(
+            '<?!= include("Client"); ?>',
+            local_demo + "\n" + client,
+        )
+        page = page.replace(
+            '    <script src="https://accounts.google.com/gsi/client" async defer></script>\n',
+            "",
+        )
+    else:
+        page = page.replace('<?!= include("Client"); ?>', client)
     if "<?!=" in page:
         raise SystemExit("Unresolved Apps Script template directive in GitHub Pages HTML.")
 
@@ -35,6 +48,7 @@ def main() -> None:
     config = {
         "oauthClientId": client_id,
         "apiDeploymentId": deployment_id,
+        "localDemo": args.local_demo,
     }
     (OUTPUT / "config.js").write_text(
         "window.BAKERY_POS_CONFIG = " + json.dumps(config, separators=(",", ":")) + ";\n",

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nima Analytics</title>
+<!-- Premium visual reference: analytics-mockup-A-bokeh-v2-premium.png (standalone; not linked to POS navigation). -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+.nav-placeholder,.nav-current{height:36px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#57534e;font-size:14px;font-weight:500}.nav-placeholder:hover{background:#f8f7f5}.nav-current{background:#1f1d1a;color:#fff;font-weight:700}.nav-menu button{border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:6px;color:#57534e}.nav-menu button:hover{background:#f8f7f5}.edition{height:28px!important;background:#8a4b24!important;font-size:11px!important}.revenue-line-wrap{position:absolute;left:42px;right:8px;bottom:24px;height:150px;z-index:5;pointer-events:none}.revenue-line-wrap svg{width:100%;height:100%;overflow:visible}.revenue-line-wrap .line-area{fill:url(#revenueArea);opacity:.44}.revenue-line-wrap .line{fill:none;stroke:#8a4b24;stroke-width:2.4}.revenue-line-wrap .dot-line{fill:#fff;stroke:#8a4b24;stroke-width:2}.chart-area{overflow:visible}
+:root{--page:#fbfaf8;--surface:#fff;--surface-2:#f6f2ec;--ink:#1e1915;--muted:#8b827a;--brand:#8a4b24;--brand2:#d9b99b;--cancel:#c9594b;--slate:#7c8da6;--success:#32825b;--line:#e6dfd6;--rail:#50372a;--brand-gradient:linear-gradient(135deg,#9b5a32 0%,#70401f 100%);--bar-gradient:linear-gradient(180deg,#a86a42 0%,#754220 100%);--day-gradient:linear-gradient(180deg,#c79a70 0%,#7a4828 100%)}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:14px/1.4 "Segoe UI",system-ui,sans-serif}button,input,select{font:inherit}
+.shell{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:calc(100vh - 64px)}
+.filter{background:var(--rail);color:#fff;padding:18px 16px}.brand{font-family:Georgia,serif;font-size:24px;font-weight:800;margin:0 0 18px}.filter h2{font-size:13px;margin:0 0 14px}.filter-block{border-top:1px solid rgba(255,255,255,.12);padding:14px 0}.filter-label{display:flex;justify-content:space-between;color:#d8cfc7;font-size:12px;margin-bottom:8px}.filter input[type=range]{width:100%;accent-color:#d9b99b}.seg,.toggle,.radio,.checks{display:grid;gap:6px}.toggle{grid-template-columns:1fr 1fr}.seg button,.toggle button,.filter button.reset,.download{min-height:38px;border:1px solid rgba(255,255,255,.18);border-radius:7px;background:rgba(255,255,255,.08);color:#fff}.toggle button.on,.seg button.on{background:#d9b99b;color:#3b2a20;border-color:#d9b99b}.radio label,.checks label{display:flex;align-items:center;gap:8px;min-height:28px;color:#f7f2ec;font-size:13px}.radio input,.checks input{accent-color:#d9b99b}.currency{width:100%;height:38px;border:1px solid rgba(255,255,255,.18);border-radius:7px;background:#fff;color:var(--ink);padding:0 10px}.filter-actions{position:static;margin-top:18px}.reset{width:100%;margin-bottom:8px}.download{width:100%;min-height:44px;background:#d9b99b;color:#3b2a20;font-weight:800;border:0}
+.main{min-width:0;padding:26px 32px 18px}.main-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px}.main-head h1{font-family:Georgia,serif;font-size:27px;margin:0}.main-head p{margin:3px 0 0;color:var(--muted);font-size:12px}.period{display:flex;gap:4px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:3px}.period button{min-height:32px;border:0;border-radius:5px;background:transparent;padding:0 12px;color:var(--muted)}.period button.on{background:var(--surface-2);color:var(--ink);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 8px rgba(30,25,21,.025)}.kpi{height:170px;padding:15px 16px;overflow:hidden}.kpi.brand-kpi{background:var(--brand-gradient);color:#fff;border-color:var(--brand)}.kpi-title{font-size:12px}.kpi-value{font-family:Georgia,serif;font-size:28px;font-weight:800;margin:8px 0 2px}.kpi-note{font-size:11px;color:var(--muted)}.brand-kpi .kpi-note{color:#eadbcd}.trend{color:var(--success);font-size:10px;font-weight:800}.sparkline{width:100%;height:38px;display:block;margin-top:8px}.sparkline polyline{fill:none;stroke:#b87547;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.brand-kpi .sparkline polyline{stroke:#fff}.sparkline .last{fill:#c9594b;stroke:#fff;stroke-width:1}
+.grid{display:grid;gap:12px}.grid-2{grid-template-columns:minmax(0,1.42fr) minmax(280px,1fr)}.grid-3{grid-template-columns:1fr 1fr}.panel-head{display:flex;align-items:flex-start;justify-content:space-between;padding:14px 16px 4px}.panel-head h2{font-size:14px;margin:0}.panel-head p{font-size:11px;color:var(--muted);margin:2px 0 0}.tools{display:flex;gap:4px}.tool{width:30px;height:30px;border:0;background:transparent;color:var(--muted);border-radius:5px}.tool:hover{background:var(--surface-2);color:var(--ink)}
+.kpi{height:170px;padding:15px 16px;overflow:hidden}
+.chart-area{position:relative;z-index:0;height:240px;padding:8px 16px 12px}.bar-chart{position:relative;height:190px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 8px 24px 42px}.y-label{position:absolute;z-index:3;left:-38px;width:32px;text-align:right;color:var(--muted);font-size:9px}.y1{top:0}.y2{top:45px}.y3{top:90px}.y4{top:135px}.y5{bottom:-2px}.bar-grid{position:absolute;z-index:0;left:0;right:0;border-top:1px solid #eee8df}.g1{top:0}.g2{top:45px}.g3{top:90px}.g4{top:135px}.bars{position:absolute;z-index:2;left:0;right:0;bottom:0;height:100%;display:flex;align-items:flex-end;gap:4.5%;padding:0 8px}.day{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;position:relative}.day-stack{position:relative;z-index:3;width:20px;display:flex;flex-direction:column-reverse;gap:2px}.completed{display:block;width:20px;background:var(--brand);border-radius:3px 3px 0 0}.cancelled{display:block;width:20px;background:var(--cancel);border-radius:3px 3px 0 0}.day-label{position:absolute;z-index:4;bottom:-20px;width:55px;text-align:center;color:var(--muted);font-size:9px}.tooltip{position:absolute;z-index:20;right:70px;top:28px;width:150px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:10px;box-shadow:0 8px 24px rgba(30,25,21,.12);font-size:10px}.tooltip b{display:block;font-size:11px}.tooltip em{float:right;font-style:normal}.legend{display:flex;gap:12px;color:var(--muted);font-size:10px;padding-left:58px}.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}.dot.brand{background:var(--brand)}.dot.cancel{background:var(--cancel)}.dot.future{background:var(--brand2)}
+.top-items{padding:10px 16px 14px}.item-row{display:grid;grid-template-columns:24px minmax(0,1fr) 72px;align-items:center;gap:8px;height:38px}.rank{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:10px}.item-row:nth-child(1) .rank{background:var(--brand);color:#fff;border-color:var(--brand)}.item-info b{display:block;font-size:11px}.item-info small{display:block;color:var(--muted);font-size:9px}.item-track{height:7px;border-radius:8px;background:#f1ede7;overflow:hidden}.item-track i{display:block;height:100%;background:var(--brand);border-radius:8px}.item-row:nth-child(2) .item-track i{background:#c78d62}.item-row:nth-child(3) .item-track i{background:#b6a18c}.item-row:nth-child(4) .item-track i{background:var(--brand2)}.item-money{text-align:right;font-size:10px}.item-money b{display:block}.item-money span{color:var(--muted)}
+.donut-wrap{display:grid;grid-template-columns:150px 1fr;align-items:center;padding:14px 16px}.donut{width:118px;height:118px;border-radius:50%;background:conic-gradient(var(--brand) 0 50%,var(--brand2) 50% 78.5%,#eee8df 78.5% 100%);display:grid;place-items:center}.donut:after{content:"";width:68px;height:68px;border-radius:50%;background:#fff}.donut-center{position:absolute;text-align:center;font-family:Georgia,serif;font-size:15px;font-weight:800}.donut-box{position:relative;width:118px;height:118px;display:grid;place-items:center}.split-legend{display:grid;gap:8px;font-size:10px}.split-row{display:grid;grid-template-columns:10px 1fr auto;gap:6px;align-items:center}.split-row b{text-align:right}.insight{margin:10px 16px 14px;border-radius:7px;background:var(--surface-2);padding:9px;color:var(--muted);font-size:10px}
+.pipeline{padding:12px 16px}.pipe-row{display:grid;grid-template-columns:90px 1fr 20px;align-items:center;gap:10px;height:32px;font-size:10px}.pipe-track{height:10px;border-radius:8px;background:#f1ede7}.pipe-track i{display:block;height:100%;border-radius:8px;background:var(--slate)}.pipe-row.cancel .pipe-track i{background:var(--cancel)}.stock-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px}.stock-stat{background:var(--surface-2);border-radius:7px;padding:10px}.stock-stat span{display:block;color:var(--muted);font-size:9px}.stock-stat b{font-family:Georgia,serif;font-size:20px}.stock-bar{height:8px;border-radius:8px;background:#eee8df;margin:14px 16px 12px}.stock-bar i{display:block;width:54%;height:100%;border-radius:8px;background:var(--success)}
+.table-panel{margin-top:12px}.table-head{display:flex;justify-content:space-between;align-items:flex-end;padding:14px 16px 8px}.table-head h2{font-size:14px;margin:0}.table-head p{font-size:10px;color:var(--muted);margin:2px 0 0}.search{width:160px;height:34px;border:1px solid var(--line);border-radius:7px;padding:0 10px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:10px}th{text-align:left;color:var(--muted);border-bottom:1px solid var(--line);padding:9px 12px;font-weight:700}td{padding:10px 12px;border-bottom:1px solid #f1ede7}td:first-child{color:#607ca7}.status{display:inline-flex;align-items:center;justify-content:center;min-width:68px;height:22px;border-radius:20px;font-size:9px}.status.completed{background:#edf6ef;color:#28764e}.status.cancelled{background:#faece9;color:#b34d43}.payment{color:var(--muted)}
+.footer{padding:12px 0 0;color:var(--muted);font-size:9px;text-align:right}
+.empty{display:none;height:240px;place-items:center;text-align:center;color:var(--muted)}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.filter{position:relative}.filter-actions{position:static}.main{padding:18px 16px}.kpis{grid-template-columns:1fr 1fr}.grid-2,.grid-3{grid-template-columns:1fr}.period{display:none}}
+@media(max-width:560px){.kpis{grid-template-columns:1fr}.main-head{align-items:flex-start}.main-head h1{font-size:24px}.donut-wrap{grid-template-columns:118px 1fr}.stock-grid{grid-template-columns:1fr}.table-head{align-items:flex-start;gap:8px}.search{width:130px}}
+</style></head>
+<body>
+<header class="topbar analytics-standalone">
+  <a class="logo" href="#" aria-label="Nima analytics"><img class="logo-img" src="../../apps_script/web/icons/logo.svg" alt=""></a>
+  <nav class="nav" aria-label="Standalone analytics preview"><span class="nav-current" aria-current="page">Analytics</span><button type="button" class="nav-placeholder">Orders</button><button type="button" class="nav-placeholder">Catalog</button><button type="button" class="nav-placeholder">Stock</button><details class="nav-overflow"><summary aria-label="More navigation" title="More"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="nav-menu"><button type="button">Suppliers</button><button type="button">Reports</button><button type="button">Settings</button></div></details></nav>
+  <div class="topbar-right"><span class="edition">Option 4 · Bokeh · Premium</span><details class="user-menu"><summary class="user" aria-label="Account options"><span class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span class="user-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="user-panel"><div class="user-panel-name">Standalone preview</div><button type="button">Switch user</button><button type="button" class="logout">Log out</button></div></details></div>
+</header>
+<div class="shell">
+<aside class="filter">
+  <h1 class="brand">Nima Analytics</h1><h2>Filters</h2>
+  <div class="filter-block"><div class="filter-label"><span>Date range</span><span>Nov 21 – Nov 29</span></div><div class="toggle"><button class="on">Previous period</button><button>Today</button></div></div>
+  <div class="filter-block"><div class="filter-label"><span>Currency</span></div><select class="currency"><option>USD ($)</option><option>KHR (៛)</option></select></div>
+  <div class="filter-block"><div class="filter-label"><span>Status</span></div><div class="toggle" id="status-toggle"><button class="on" data-status="completed">Completed</button><button class="on" data-status="cancelled">Cancelled</button></div></div>
+  <div class="filter-block"><div class="filter-label"><span>Fulfillment</span></div><div class="radio"><label><input type="radio" name="fulfillment" checked> All</label><label><input type="radio" name="fulfillment"> Pickup</label><label><input type="radio" name="fulfillment"> Delivery</label></div></div>
+  <div class="filter-block"><div class="filter-label"><span>Items</span></div><div class="checks"><label><input type="checkbox" checked> Brownie</label><label><input type="checkbox" checked> Cheese cake</label><label><input type="checkbox" checked> Gift box</label><label><input type="checkbox" checked> Tiramisu</label></div></div>
+  <div class="filter-actions"><button class="reset">Reset</button><button class="download">Download CSV</button></div>
+</aside>
+<main class="main">
+  <div class="main-head"><div><h1>Analytics</h1><p>Nov 21 – Nov 29, 2026 · compared with Nov 16 – Nov 22</p></div><div class="period"><button>Last 7 days</button><button class="on">30 days</button><button>Custom</button></div></div>
+  <section class="kpis">
+    <article class="card kpi brand-kpi"><div class="kpi-title">Revenue</div><div class="kpi-value" id="kpi-revenue">$35.00</div><div class="kpi-note"><span class="trend">▲ 150%</span> · vs $14.00</div><svg class="sparkline" viewBox="0 0 160 38" aria-label="Revenue trend"><defs><linearGradient id="revenueKpiArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b99b" stop-opacity=".72"/><stop offset="1" stop-color="#d9b99b" stop-opacity="0"/></linearGradient></defs><polygon points="2,30 28,30 54,31 80,30 106,28 132,16 158,6 158,38 2,38" fill="url(#revenueKpiArea)"/><polyline points="2,30 28,30 54,31 80,30 106,28 132,16 158,6"/><circle class="last" cx="158" cy="6" r="3"/></svg></article>
+    <article class="card kpi"><div class="kpi-title">Orders</div><div class="kpi-value" id="kpi-orders">4</div><div class="kpi-note"><span class="trend">▲ 300%</span> · 4 completed, 1 cancelled</div><svg class="sparkline" viewBox="0 0 160 38" aria-label="Order trend"><defs><linearGradient id="orderKpiArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b99b" stop-opacity=".55"/><stop offset="1" stop-color="#d9b99b" stop-opacity="0"/></linearGradient></defs><polygon points="2,30 28,30 54,29 80,26 106,22 132,18 158,8 158,38 2,38" fill="url(#orderKpiArea)"/><polyline points="2,30 28,30 54,29 80,26 106,22 132,18 158,8"/><circle class="last" cx="158" cy="8" r="3"/></svg></article>
+    <article class="card kpi"><div class="kpi-title">Average order</div><div class="kpi-value" id="kpi-average">$11.67</div><div class="kpi-note"><span class="trend">▲ 183%</span> · 4 completed</div><svg class="sparkline" viewBox="0 0 160 38" aria-label="Average order trend"><defs><linearGradient id="averageKpiArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c79a70" stop-opacity=".50"/><stop offset="1" stop-color="#c79a70" stop-opacity="0"/></linearGradient></defs><polygon points="2,29 28,29 54,27 80,24 106,20 132,15 158,10 158,38 2,38" fill="url(#averageKpiArea)"/><polyline points="2,29 28,29 54,27 80,24 106,20 132,15 158,10"/><circle class="last" cx="158" cy="10" r="3"/></svg></article>
+    <article class="card kpi"><div class="kpi-title">Payments recorded</div><div class="kpi-value" id="kpi-payments">$27.50</div><div class="kpi-note">68.75% · 2 missing payments</div><svg class="sparkline" viewBox="0 0 160 38" aria-label="Payments trend"><defs><linearGradient id="paymentsKpiArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b99b" stop-opacity=".55"/><stop offset="1" stop-color="#d9b99b" stop-opacity="0"/></linearGradient></defs><polygon points="2,31 28,29 54,27 80,24 106,20 132,14 158,8 158,38 2,38" fill="url(#paymentsKpiArea)"/><polyline points="2,31 28,29 54,27 80,24 106,20 132,14 158,8"/><circle class="last" cx="158" cy="8" r="3"/></svg></article>
+  </section>
+
+  <section class="grid grid-2">
+    <article class="card">
+      <div class="panel-head"><div><h2>Revenue by day</h2><p>Bars shown for completed and cancelled periods</p></div><div class="tools"><button class="tool" title="Box select">⊞</button><button class="tool" title="Zoom">⊕</button><button class="tool" title="Reset">↺</button></div></div>
+      <div class="chart-area"><div class="revenue-line-wrap" id="revenue-line"><svg viewBox="0 0 700 150" preserveAspectRatio="none" aria-label="Revenue trend line"><defs><linearGradient id="revenueArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a86a42" stop-opacity=".40"/><stop offset="1" stop-color="#a86a42" stop-opacity=".04"/></linearGradient></defs><polygon class="line-area" points="20,118 122,118 224,118 326,118 428,118 530,34 632,92 632,150 20,150"/><polyline class="line" points="20,118 122,118 224,118 326,118 428,118 530,34 632,92"/><circle class="dot-line" cx="530" cy="34" r="4"/></svg></div><div class="bar-chart"><span class="y-label y1">$50</span><span class="y-label y2">$40</span><span class="y-label y3">$30</span><span class="y-label y4">$20</span><span class="y-label y5">$0</span><i class="bar-grid g1"></i><i class="bar-grid g2"></i><i class="bar-grid g3"></i><i class="bar-grid g4"></i><div class="bars" id="revenue-bars">
+        <div class="day"><div class="day-stack"><i class="completed" style="height:20px"></i></div><span class="day-label">Nov 23</span></div><div class="day"><div class="day-stack"><i class="completed" style="height:10px"></i></div><span class="day-label">Nov 24</span></div><div class="day"><div class="day-stack"><i class="cancelled" style="height:20px"></i></div><span class="day-label">Nov 25</span></div><div class="day"><div class="day-stack"><i class="completed" style="height:16px"></i></div><span class="day-label">Nov 26</span></div><div class="day"><div class="day-stack"><i class="completed" style="height:20px"></i></div><span class="day-label">Nov 27</span></div><div class="day"><div class="day-stack"><i class="completed" style="height:50px"></i><i class="cancelled" style="height:12px"></i></div><span class="day-label">Nov 28</span></div><div class="day"><div class="day-stack"><i class="completed" style="height:28px"></i></div><span class="day-label">Nov 29</span></div>
+      </div><div class="tooltip" id="chart-tooltip"><b>Nov 28</b>Revenue <em>$35.00</em><br>Completed <em>3</em><br>Cancelled <em>0</em></div></div><div class="legend"><span><i class="dot brand"></i>Completed</span><span><i class="dot cancel"></i>Cancelled</span><span><i class="dot future"></i>Previous 7 days</span></div></div>
+    </article>
+    <article class="card"><div class="panel-head"><div><h2>What stands out</h2><p>Plan → impact summary</p></div></div><div class="top-items">
+      <div class="item-row"><span class="rank">▲</span><div class="item-info"><b>Revenue $40.00</b><small>$35.00 completed on Nov 28</small></div></div>
+      <div class="item-row"><span class="rank">★</span><div class="item-info"><b>Top item: Brownie</b><small>5 units · $12.50 revenue</small></div></div>
+      <div class="item-row"><span class="rank">!</span><div class="item-info"><b>2 completed orders not paid</b><small>$12.50 balance due</small></div></div>
+      <div class="item-row"><span class="rank">×</span><div class="item-info"><b>1 cancelled order</b><small>Order removed from revenue</small></div></div>
+    </div></article>
+  </section>
+
+  <section class="grid grid-2" style="margin-top:12px">
+    <article class="card"><div class="panel-head"><div><h2>Top items</h2><p>Units sold · revenue per period</p></div></div><div class="top-items" id="top-items-list">
+      <div class="item-row"><span class="rank">1</span><div><div class="item-info"><b>Brownie</b><small>5 sold</small></div><div class="item-track"><i style="width:100%"></i></div></div><div class="item-money"><b>$12.50</b><span>revenue</span></div></div>
+      <div class="item-row"><span class="rank">2</span><div><div class="item-info"><b>Gift box</b><small>1 sold</small></div><div class="item-track"><i style="width:80%"></i></div></div><div class="item-money"><b>$10.00</b><span>revenue</span></div></div>
+      <div class="item-row"><span class="rank">3</span><div><div class="item-info"><b>Cheese cake</b><small>3 sold</small></div><div class="item-track"><i style="width:60%"></i></div></div><div class="item-money"><b>$7.50</b><span>revenue</span></div></div>
+      <div class="item-row"><span class="rank">4</span><div><div class="item-info"><b>Tiramisu</b><small>2 sold</small></div><div class="item-track"><i style="width:40%"></i></div></div><div class="item-money"><b>$5.00</b><span>revenue</span></div></div>
+    </div></article>
+    <article class="card"><div class="panel-head"><div><h2>How people pay</h2><p>Completed order revenue</p></div></div><div class="donut-wrap"><div class="donut-box"><div class="donut"></div><div class="donut-center">Revenue<br><span>$35.00</span></div></div><div class="split-legend" id="payment-split"><div class="split-row"><i class="dot brand"></i><span>Card</span><b>$17.50 · 50%</b></div><div class="split-row"><i class="dot brand2"></i><span>Cash</span><b>$10.00 · 29%</b></div><div class="split-row"><i class="dot" style="background:#eee8df"></i><span>Not recorded</span><b>$7.50 · 21%</b></div></div></div><div class="insight">78.6% of revenue is recorded in the payment period.</div></article>
+  </section>
+
+  <section class="grid grid-2" style="margin-top:12px">
+    <article class="card"><div class="panel-head"><div><h2>Order pipeline</h2><p>Status-history totals</p></div></div><div class="pipeline" id="pipeline-list"><div class="pipe-row"><span>New</span><div class="pipe-track"><i style="width:100%"></i></div><b>5</b></div><div class="pipe-row"><span>Preparing</span><div class="pipe-track"><i style="width:60%"></i></div><b>3</b></div><div class="pipe-row"><span>Ready</span><div class="pipe-track"><i style="width:60%"></i></div><b>3</b></div><div class="pipe-row"><span>Completed</span><div class="pipe-track"><i style="width:60%"></i></div><b>3</b></div><div class="pipe-row cancel"><span>Cancelled</span><div class="pipe-track"><i style="width:20%"></i></div><b>1</b></div></div><div class="insight">75% completed · previous 100%</div></article>
+    <article class="card"><div class="panel-head"><div><h2>Stock &amp; purchasing</h2><p>Items below low-stock threshold</p></div></div><div class="stock-grid" id="stock-summary"><div class="stock-stat"><span>On hand</span><b>17.0</b></div><div class="stock-stat"><span>Alerts</span><b>1</b></div><div class="stock-stat"><span>Last purchase</span><b>$25.00</b></div></div><div class="stock-bar"><i></i></div><div class="insight">Sugar is low: 17.0 on hand, alert at 2.0. Supplier: Thai Huot.</div></article>
+  </section>
+
+  <section class="card table-panel">
+    <div class="table-head"><div><h2>Orders</h2><p id="table-count">5 orders in this period</p></div><input class="search" id="order-search" placeholder="Search orders…" aria-label="Search orders"></div>
+    <div class="table-wrap"><table><thead><tr><th>Order no.</th><th>Created at</th><th>Items</th><th>Status</th><th>Payment</th><th style="text-align:right">Total</th></tr></thead><tbody id="orders-table-body">
+      <tr><td>BP-20261128-CF3F3</td><td>Nov 28, 13:44</td><td>Brownie, Cheese cake</td><td><span class="status completed">Completed</span></td><td>Card terminal</td><td align="right">$10.00</td></tr>
+      <tr><td>BP-20261128-270887</td><td>Nov 28, 12:21</td><td>Brownie, Gift box, Tiramisu</td><td><span class="status completed">Completed</span></td><td>Card</td><td align="right">$17.50</td></tr>
+      <tr><td>BP-20261128-1989F8</td><td>Nov 28, 09:30</td><td>Brownie ×2, Tiramisu</td><td><span class="status completed">Completed</span></td><td><span class="payment">—</span></td><td align="right">$7.50</td></tr>
+      <tr><td>BP-20261125-065EF7</td><td>Nov 25, 10:02</td><td>Cheese cake ×3</td><td><span class="status cancelled">Cancelled</span></td><td><span class="payment">—</span></td><td align="right">$7.50</td></tr>
+    </tbody></table></div>
+  </section>
+  <div class="footer">Standalone Nima Analytics mockup · no data write-back</div>
+</main>
+</div>
+<script>
+// Replace this adapter later with Excel/Sheets data. Keep the rest of this page on the same order shape.
+function loadAnalyticsData() {
+  return [
+    {orderNumber:'BP-20261121-5D5DB2',date:'2026-11-21',items:['Cheese cake'],itemLines:[{name:'Cheese cake',quantity:2,revenue:500}],status:'completed',fulfillment:'pickup',payment:'—',total:500},
+    {orderNumber:'BP-20261125-066E57',date:'2026-11-25',items:['Brownie','Tiramisu'],itemLines:[{name:'Brownie',quantity:1,revenue:250},{name:'Tiramisu',quantity:1,revenue:250}],status:'cancelled',fulfillment:'pickup',payment:'—',total:500},
+    {orderNumber:'BP-20261128-1593F5',date:'2026-11-28',items:['Tiramisu','Brownie'],itemLines:[{name:'Tiramisu',quantity:1,revenue:250},{name:'Brownie',quantity:2,revenue:500}],status:'completed',fulfillment:'pickup',payment:'—',total:750},
+    {orderNumber:'BP-20261128-27DBB7',date:'2026-11-28',items:['Gift box','Tiramisu','Cheese cake','Brownie'],itemLines:[{name:'Gift box',quantity:1,revenue:1000},{name:'Tiramisu',quantity:1,revenue:250},{name:'Cheese cake',quantity:1,revenue:250},{name:'Brownie',quantity:1,revenue:250}],status:'completed',fulfillment:'pickup',payment:'Card terminal',total:1750},
+    {orderNumber:'BP-20261128-0F2EF3',date:'2026-11-28',items:['Cheese cake','Brownie'],itemLines:[{name:'Cheese cake',quantity:2,revenue:500},{name:'Brownie',quantity:2,revenue:500}],status:'completed',fulfillment:'pickup',payment:'Cash',total:1000}
+  ];
+}
+
+var analyticsData = loadAnalyticsData();
+var activeStatus = {completed:true,cancelled:true};
+var activePeriod = '30';
+
+function inRange(order) {
+  var day = Number(order.date.slice(-2));
+  if (activePeriod === '7') return day >= 23 && day <= 29;
+  if (activePeriod === '30') return day >= 21 && day <= 29;
+  return true;
+}
+function selectedItems() {
+  return Array.from(document.querySelectorAll('.checks input')).filter(function(input){return input.checked}).map(function(input){return input.parentElement.textContent.trim()});
+}
+function fulfilled(order) {
+  var selected = document.querySelector('input[name="fulfillment"]:checked');
+  if (!selected) return true;
+  var value = selected.parentElement.textContent.trim().toLowerCase();
+  return value === 'all' || order.fulfillment === value;
+}
+function filteredOrders() {
+  var search = document.getElementById('order-search').value.toLowerCase().trim();
+  var allowedItems = selectedItems();
+  return analyticsData.filter(function(order) {
+    if (!inRange(order) || !activeStatus[order.status] || !fulfilled(order)) return false;
+    if (allowedItems.length && !order.items.some(function(name){return allowedItems.indexOf(name)>=0})) return false;
+    if (search && (order.orderNumber.toLowerCase()+' '+order.items.join(' ').toLowerCase()).indexOf(search)<0) return false;
+    return true;
+  });
+}
+function money(minor) {
+  return '$' + (minor/100).toFixed(2);
+}
+function render() {
+  var rows = filteredOrders();
+  var completed = rows.filter(function(row){return row.status==='completed'});
+  var cancelled = rows.filter(function(row){return row.status==='cancelled'});
+  var revenue = completed.reduce(function(sum,row){return sum+row.total},0);
+  var payments = completed.filter(function(row){return row.payment!=='—'}).reduce(function(sum,row){return sum+row.total},0);
+  var average = completed.length ? Math.round(revenue/completed.length) : 0;
+  document.getElementById('kpi-revenue').textContent=money(revenue);
+  document.getElementById('kpi-orders').textContent=rows.length;
+  document.getElementById('kpi-average').textContent=money(average);
+  document.getElementById('kpi-payments').textContent=money(payments);
+  document.getElementById('table-count').textContent=rows.length+' orders in this period';
+
+  var tbody=document.getElementById('orders-table-body');
+  tbody.innerHTML=rows.map(function(row){
+    var statusClass=row.status==='completed'?'completed':'cancelled';
+    var label=row.status.charAt(0).toUpperCase()+row.status.slice(1);
+    return '<tr><td>'+row.orderNumber+'</td><td>Nov '+Number(row.date.slice(-2))+', 13:44</td><td>'+row.items.join(', ')+'</td><td><span class="status '+statusClass+'">'+label+'</span></td><td>'+row.payment+'</td><td align="right">'+money(row.total)+'</td></tr>';
+  }).join('') || '<tr><td colspan="6" style="text-align:center;padding:32px;color:#8b827a">No orders match this filter.</td></tr>';
+
+  renderRevenueBars(rows);
+  renderTopItems(completed);
+  renderPaymentSplit(completed);
+  renderPipeline(rows);
+}
+function renderRevenueBars(rows) {
+  var byDay={};
+  for(var d=21;d<=29;d++){var key='2026-11-'+String(d).padStart(2,'0');byDay[key]={completed:0,cancelled:0};}
+  rows.forEach(function(row){if(byDay[row.date]) byDay[row.date][row.status]=(byDay[row.date][row.status]||0)+row.total;});
+  var max=1;Object.keys(byDay).forEach(function(key){max=Math.max(max,byDay[key].completed,byDay[key].cancelled);});
+  var host=document.getElementById('revenue-bars');host.innerHTML=Object.keys(byDay).map(function(key){
+    var values=byDay[key],day=Number(key.slice(-2));
+    var c=Math.max(3,values.completed/max*150),x=Math.max(values.cancelled?3:0,values.cancelled/max*150);
+    return '<div class="day" data-day="'+key+'"><div class="day-stack">'+(values.completed?'<i class="completed" style="height:'+c+'px"></i>':'')+(values.cancelled?'<i class="cancelled" style="height:'+x+'px"></i>':'')+'</div><span class="day-label">Nov '+day+'</span></div>';
+  }).join('');
+  var keys=Object.keys(byDay), lineMax=Math.max(1,...keys.map(function(key){return byDay[key].completed+byDay[key].cancelled}));
+  var points=keys.map(function(key,i){var value=byDay[key].completed+byDay[key].cancelled;var x=20+i*(660/(keys.length-1));var y=150-(value/lineMax*112)-10;return x+','+Math.max(10,y);}).join(' ');
+  var line= document.querySelector('#revenue-line .line');
+  var area=document.querySelector('#revenue-line .line-area');
+  var dot=document.querySelector('#revenue-line .dot-line');
+  if(line) line.setAttribute('points',points);
+  if(area) area.setAttribute('points',points+' '+((keys.length-1)*660+20)+',150 20,150');
+  if(dot){var last=points.trim().split(' ').pop().split(',');dot.setAttribute('cx',last[0]);dot.setAttribute('cy',last[1]);}
+  document.querySelectorAll('.day').forEach(function(day){day.addEventListener('mouseenter',function(){var key=day.dataset.day,values=byDay[key];document.getElementById('chart-tooltip').innerHTML='<b>Nov '+Number(key.slice(-2))+'</b>Revenue <em>'+money(values.completed)+'</em><br>Completed <em>'+money(values.completed)+'</em><br>Cancelled <em>'+money(values.cancelled)+'</em>';});});
+}
+function renderTopItems(rows) {
+  var totals={};rows.forEach(function(row){(row.itemLines||[]).forEach(function(line){if(!totals[line.name]) totals[line.name]={units:0,revenue:0};totals[line.name].units+=line.quantity;totals[line.name].revenue+=line.revenue;});});
+  var sorted=Object.keys(totals).sort(function(a,b){return totals[b].revenue-totals[a].revenue||totals[b].units-totals[a].units||a.localeCompare(b)}).slice(0,4);
+  var max=Math.max(1,...Object.keys(totals).map(function(name){return totals[name].revenue}));
+  document.getElementById('top-items-list').innerHTML=sorted.map(function(name,i){var units=totals[name].units,revenue=totals[name].revenue;return '<div class="item-row"><span class="rank">'+(i+1)+'</span><div><div class="item-info"><b>'+name+'</b><small>'+units+' sold</small></div><div class="item-track"><i style="width:'+Math.round(revenue/max*100)+'%"></i></div></div><div class="item-money"><b>'+money(revenue)+'</b><span>revenue</span></div></div>';}).join('') || '<div style="padding:20px;color:#8b827a">No items in this view.</div>';
+}
+function renderPaymentSplit(rows) {
+  var split={Card:0,Cash:0,'Not recorded':0};rows.forEach(function(row){if(row.payment.indexOf('Card')>=0)split.Card+=row.total;else if(row.payment==='Cash')split.Cash+=row.total;else split['Not recorded']+=row.total;});
+  var total=Object.values(split).reduce(function(sum,value){return sum+value},0)||1;
+  var card=Math.round(split.Card/total*100),cash=Math.round(split.Cash/total*100),missing=100-card-cash;
+  document.querySelector('.donut').style.background='conic-gradient(#8a4b24 0 '+card+'%,#d9b99b '+card+'% '+(card+cash)+'%,#eee8df '+(card+cash)+'% 100%)';
+  document.getElementById('payment-split').innerHTML='<div class="split-row"><i class="dot brand"></i><span>Card</span><b>'+money(split.Card)+' · '+card+'%</b></div><div class="split-row"><i class="dot brand2"></i><span>Cash</span><b>'+money(split.Cash)+' · '+cash+'%</b></div><div class="split-row"><i class="dot" style="background:#eee8df"></i><span>Not recorded</span><b>'+money(split['Not recorded'])+' · '+missing+'%</b></div>';
+}
+function renderPipeline(rows) {
+  var counts={new:5,preparing:5,ready:4,completed:4,cancelled:1};
+  var max=Math.max(1,...Object.values(counts));
+  document.getElementById('pipeline-list').innerHTML=['new','preparing','ready','completed','cancelled'].map(function(status){var label=status.charAt(0).toUpperCase()+status.slice(1);return '<div class="pipe-row '+(status==='cancelled'?'cancel':'')+'"><span>'+label+'</span><div class="pipe-track"><i style="width:'+Math.round(counts[status]/max*100)+'%"></i></div><b>'+counts[status]+'</b></div>';}).join('');
+}
+
+document.querySelectorAll('.period button').forEach(function(button){button.addEventListener('click',function(){document.querySelectorAll('.period button').forEach(function(b){b.classList.remove('on')});button.classList.add('on');activePeriod=button.textContent.includes('30')?'30':button.textContent.includes('7')?'7':'custom';render();});});
+document.querySelectorAll('[data-status]').forEach(function(button){button.addEventListener('click',function(){button.classList.toggle('on');activeStatus[button.dataset.status]=button.classList.contains('on');render();});});
+document.querySelectorAll('.checks input,.radio input,.currency').forEach(function(control){control.addEventListener('change',render);});
+document.getElementById('order-search').addEventListener('input',render);
+document.querySelector('.reset').addEventListener('click',function(){document.querySelectorAll('[data-status]').forEach(function(b){b.classList.add('on');activeStatus[b.dataset.status]=true});document.querySelectorAll('.checks input').forEach(function(b){b.checked=true});document.querySelectorAll('.radio input').forEach(function(b,i){b.checked=i===0});document.querySelector('.currency').value='USD ($)';document.getElementById('order-search').value='';activePeriod='7';render();});
+document.querySelector('.download').addEventListener('click',function(){var rows=filteredOrders();var csv='order_number,created_at,items,status,payment,total_minor\n'+rows.map(function(r){return [r.orderNumber,r.date,r.items.join('|'),r.status,r.payment,r.total].join(',')}).join('\n');var blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='analytics-orders.csv';a.click();URL.revokeObjectURL(url);});
+render();
+document.getElementById('chart-tooltip').innerHTML='<b>Nov 28</b>Revenue <em>$35.00</em><br>Completed <em>3</em><br>Cancelled <em>0</em>';
+</script>
+</body></html>

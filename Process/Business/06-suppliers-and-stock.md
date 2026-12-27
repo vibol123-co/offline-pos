@@ -12,6 +12,10 @@ flowchart LR
 
 Stock categories: **ingredient** (flour, butter), **packaging** (boxes), **finished product** (cakes for sale, which can be linked to a product), **accessory** (candles, which can be linked to an add-on).
 
+## Choosing a view
+
+Admin or staff with the relevant page access can switch **Suppliers** and Stock **On hand** between **Cards** and **List**. Each page remembers its own choice in this browser; List is the initial view when no preference is saved. The Stock switch applies only to On hand; Price history remains unchanged. This is display-only and does not change supplier records, stock quantities, receipts, quotes, or movement history. If browser storage is unavailable, the current choice still applies until reload; List is shown again on the next load.
+
 ## Day-to-day stock tasks
 
 ```mermaid

@@ -1,0 +1,79 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Suppliers</title>
+<!-- List is the initial default; the Cards/List choice is remembered in this browser. Deferred: search by ID as well as name, phone or email. -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .supplier-layout { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(300px,.8fr); gap:var(--s5); align-items:start; }
+  .supplier-form { display:grid; gap:var(--s4); }
+  .supplier-table b { display:block; }
+  .supplier-table small { color:var(--ink-3); }
+  @media (max-width:760px) { .supplier-layout { grid-template-columns:1fr; } }
+</style></head>
+<body>
+<header class="topbar">
+  <a class="logo" href="dashboard.html" aria-label="Nemo Bakes dashboard"><img class="logo-img" src="../../apps_script/web/icons/logo.svg" alt=""></a>
+  <nav class="nav" aria-label="Main navigation">
+    <a href="dashboard.html">Dashboard</a><a href="orders.html">Orders</a><a href="catalog.html">Catalog</a><a href="stock.html">Stock</a><details class="nav-overflow"><summary aria-label="More navigation" title="More"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="nav-menu"><a href="suppliers.html" class="active">Suppliers</a><a href="reports.html">Reports</a><a href="settings.html">Settings</a></div></details>
+  </nav>
+  <div class="topbar-right"><button class="sync ok" disabled>Synced <span class="sync-time">· 1 min ago</span></button><details class="user-menu"><summary class="user" aria-label="Account options for Sreypov"><span class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span class="user-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="user-panel"><div class="user-panel-name">Signed in as Sreypov</div><button type="button">Switch user</button><button type="button" class="logout">Log out</button></div></details></div>
+</header>
+<main class="page">
+  <div class="page-head"><div><h1>Suppliers</h1><p>Who you buy ingredients and packaging from</p></div><div class="view-switch" role="group" aria-label="Suppliers view"><button type="button" id="supplier-card-view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Cards</button><button type="button" id="supplier-list-view" class="on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3" cy="6" r=".8"/><circle cx="3" cy="12" r=".8"/><circle cx="3" cy="18" r=".8"/></svg>List</button></div></div>
+  <div class="supplier-layout">
+    <section id="supplier-card-panel" class="view-card-grid is-hidden" aria-label="Supplier card view">
+      <article class="view-card"><h3>Lucky Dairy</h3><p>012 345 678<br>sales@luckydairy.com</p><div class="view-card-foot"><span class="muted small-text">Dairy and cream</span></div></article>
+      <article class="view-card"><h3>Green Farm</h3><p>010 888 221<br>orders@greenfarm.com</p><div class="view-card-foot"><span class="muted small-text">Fruit and eggs</span></div></article>
+      <article class="view-card"><h3>Paper &amp; Pack</h3><p>023 999 116<br>No email</p><div class="view-card-foot"><span class="muted small-text">Boxes and bags</span></div></article>
+      <article class="view-card"><h3>Golden Flour</h3><p>096 555 820<br>sales@goldenflour.com</p><div class="view-card-foot"><span class="muted small-text">Flour and sugar</span></div></article>
+    </section>
+    <section id="supplier-list-panel" class="card">
+      <div class="card-head"><h2>Supplier list</h2><span class="muted small-text">4 suppliers</span></div>
+      <div class="table-scroll supplier-table"><table class="table"><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Notes</th></tr></thead><tbody>
+        <tr><td><b>Lucky Dairy</b></td><td>012 345 678</td><td>sales@luckydairy.com</td><td><small>Dairy and cream</small></td></tr>
+        <tr><td><b>Green Farm</b></td><td>010 888 221</td><td>orders@greenfarm.com</td><td><small>Fruit and eggs</small></td></tr>
+        <tr><td><b>Paper &amp; Pack</b></td><td>023 999 116</td><td>—</td><td><small>Boxes and bags</small></td></tr>
+        <tr><td><b>Golden Flour</b></td><td>096 555 820</td><td>sales@goldenflour.com</td><td><small>Flour and sugar</small></td></tr>
+      </tbody></table></div>
+    </section>
+    <form class="card" onsubmit="return false">
+      <div class="card-head"><h2>Add supplier</h2></div>
+      <div class="card-pad supplier-form">
+        <label class="field">Name<span class="input focus">Fresh Ingredients Co.</span></label>
+        <div class="two"><label class="field">Phone<span class="input">012 000 222</span></label><label class="field">Email<span class="input">supplier@example.com</span></label></div>
+        <label class="field">Notes<span class="input" style="min-height:64px;padding-top:10px">Regular weekly delivery</span></label>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">Save supplier</button></div>
+      </div>
+    </form>
+  </div>
+</main>
+<script>
+function setSupplierView(view, persist) {
+  var list = view !== "cards";
+  document.getElementById("supplier-card-panel").classList.toggle("is-hidden", list);
+  document.getElementById("supplier-list-panel").classList.toggle("is-hidden", !list);
+  var cardsButton = document.getElementById("supplier-card-view");
+  var listButton = document.getElementById("supplier-list-view");
+  cardsButton.classList.toggle("on", !list);
+  listButton.classList.toggle("on", list);
+  cardsButton.setAttribute("aria-pressed", String(!list));
+  listButton.setAttribute("aria-pressed", String(list));
+  if (persist !== false) {
+    try {
+      localStorage.setItem("bakeryPos.view.suppliers", list ? "list" : "cards");
+    } catch (error) {
+      console.warn("Could not save the Suppliers view.", error);
+    }
+  }
+}
+document.getElementById("supplier-card-view").addEventListener("click", function(){setSupplierView("cards");});
+document.getElementById("supplier-list-view").addEventListener("click", function(){setSupplierView("list");});
+var supplierView = "list";
+try {
+  supplierView = localStorage.getItem("bakeryPos.view.suppliers") === "cards" ? "cards" : "list";
+} catch (error) {
+  console.warn("Could not read the saved Suppliers view.", error);
+}
+setSupplierView(location.hash === "#list" ? "list" : supplierView, false);
+</script>
+<script src="notes.js"></script>
+</body></html>

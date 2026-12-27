@@ -39,6 +39,10 @@ sequenceDiagram
     end
 ```
 
+## Local UI demo
+
+For local interface testing, the developer may build with `python scripts/build_github_pages.py --local-demo`. This separate build uses synthetic data held in browser memory, starts as a demo admin without either sign-in layer, and resets its changes on reload. The client enables this mode only on loopback hosts and routes its API methods to the local demo adapter; it does not request Google tokens or call Apps Script. This is not authentication and grants no access to shop data. Never publish the demo build. Authenticated integration tests must use a separate test spreadsheet and API deployment.
+
 ## Check on every protected call
 
 ```mermaid

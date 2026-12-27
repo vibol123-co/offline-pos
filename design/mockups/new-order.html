@@ -3,19 +3,19 @@
 <link rel="stylesheet" href="tokens.css">
 <!--
   BUILD NOTES (open new-order.html?notes for the overlay)
-  States: # = default   #exact = paid exact in KHR   #details = order details expanded   #percent = percentage discount
+  States: # = default   #exact = paid exact in KHR   #details = order details expanded   #percent = 10% discount
   Restyle of <section id="screen-new-order"> / <form id="order-form">. Keep every id and name.
-  - Design proposal: repeated taps on the same catalog item appear as one line with combined quantity.
-  - Quantity can be adjusted per cart row; unit prices are not editable.
-  - Deferred production behavior: merge repeated cart items; recalculate subtotal, tax, total, change and balance after quantity changes; calculate/validate percentage discounts.
-  - Discount supports fixed amount or percentage in this design; production currently accepts a fixed amount only.
-  - Delivery fee remains a fixed amount; moving its control to checkout is visual only.
-  - Later UI implementation: when "+ Add" is clicked beside Delivery or Discount, show the input directly next to that row label.
-  - Discount mode selection will support fixed Amount or Percentage; percentage calculation and validation remain deferred.
+  - Repeated taps of the same catalog item and variant increase its existing cart row; distinct variants stay separate.
+    Card badges show the combined cart quantity.
+  - Quantity can be adjusted per cart row; unit prices are not editable. Totals and payment feedback recalculate.
+  - Discount supports a fixed amount or a percentage of item subtotal; discount is capped at subtotal.
+  - Delivery fee remains a fixed amount. "+ Add" reveals its input inline beside the row label.
+  - On phones, the item list scrolls independently; the compact total stays pinned while collapsed. Opening checkout
+    places payment controls in the page flow and scrolls them into view, keeping cart rows accessible.
   - Order details (order_type, order_channel, pickup_at, location, delivery_fee, notes, #cake-details) open in an
     overlay over the cart column ("Order details ▾" opens, "Done" closes). The one-line summary is presentation only.
     The fields stay inside #order-form so submit and validation are unchanged.
-  - amount_received pre-fills to the exact total in the chosen currency (existing behaviour).
+  - amount_received is a static $30.00 example, or matches the total in the #exact state.
 -->
 <style>
   .layout { display: grid; grid-template-columns: minmax(0,1fr) 440px; min-height: calc(100vh - 64px - 45px); }
@@ -23,6 +23,7 @@
   .toolbar { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; margin-bottom: var(--s3); }
   .qty { display: inline-flex; align-items: center; gap: var(--s2); margin-left: auto; font-size: 13px; color: var(--ink-2); font-weight: 600; }
   .qty .stepper { height: 44px; background: #fff; }
+  .qty .stepper button { width: 34px; height: 100%; display: grid; place-items: center; border: 0; background: transparent; color: var(--ink-2); font-size: 18px; font-weight: 600; cursor: pointer; }
   .hint { font-size: 13px; color: var(--ink-3); margin-bottom: var(--s4); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--s4); }
   .item-card { position: relative; border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s4); min-height: 132px; display: flex; flex-direction: column; justify-content: space-between; background: var(--surface); text-align: left; }
@@ -55,6 +56,7 @@
   .subpanel h3 { font-size: 13px; color: var(--brand); }
   .items-sec { flex: none; overflow: visible; }
   .items-heading { display:flex; align-items:center; justify-content:space-between; gap:var(--s3); }
+  .items-heading h2 { gap: 5px; }
   .copy-order { width:34px; height:34px; display:grid; place-items:center; border:1px solid var(--line); border-radius:var(--r-sm); background:#fff; color:var(--ink-2); }
   .copy-order:hover { background:var(--surface-2); color:var(--ink); }
   .copy-order svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
@@ -70,11 +72,24 @@
   .link { color: var(--brand); font-size: 13px; font-weight: 600; }
 
   .checkout { padding: var(--s4) var(--s5); background: var(--surface); margin-top: auto; border-top: 1px solid var(--line); flex: none; box-shadow: 0 -8px 20px rgba(31,29,26,.06); }
+  .checkout > summary { display: none; }
+  .checkout-compact { list-style: none; }
+  .checkout-compact::-webkit-details-marker { display: none; }
+  .checkout-compact-total { display: grid; gap: 2px; }
+  .checkout-compact-total small { color: var(--ink-3); font-size: 11px; font-weight: 600; }
+  .checkout-compact-total strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .checkout-compact-action { color: var(--brand); font-size: 14px; font-weight: 700; }
+  .checkout-details { display: grid; gap: var(--s3); }
   .checkout-summary { display: block; }
   .checkout-payment { display: grid; gap: var(--s3); margin-top: var(--s3); }
   .payment-inputs { display: grid; gap: var(--s3); }
   .payment-field { display: grid; gap: 4px; }
   .checkout-summary .row { min-width: 0; gap: 8px; font-size: 13px; }
+  .checkout-row-control { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .checkout-row-control .link { padding: 0; border: 0; background: none; color: var(--brand); cursor: pointer; white-space: nowrap; }
+  .checkout-row-control .input { width: 88px; min-width: 0; min-height: 32px; padding: 4px 7px; }
+  .discount-controls { display: flex; align-items: center; gap: 5px; }
+  .checkout-row-control [hidden] { display: none !important; }
   .checkout-summary .grand { display: grid; gap: 2px; margin: var(--s2) 0 var(--s3); padding: var(--s2) 0; }
   .checkout-summary .money-total span { font-size: 13px; }
   .checkout-summary .money-total strong, .checkout-summary #order-total-usd-row strong { font-size: 24px; }
@@ -108,12 +123,8 @@
   .checkout-field[hidden] { display: none; }
   #delivery-fee-field { display: grid; grid-template-columns: minmax(0,1fr) 120px; align-items: center; gap: 8px; }
   #delivery-fee-field .input { min-height: 36px; }
-  .discount-entry { gap: 3px; }
-  .discount-entry-controls { display: flex; align-items: center; gap: 8px; }
-  .discount-entry-controls input { flex: 1; min-width: 0; min-height: 36px; }
-  .discount-entry-controls .discount-mode { flex: none; }
   .discount-mode { display: inline-flex; padding: 2px; background: var(--surface-2); border-radius: var(--r-sm); }
-  .discount-mode button { min-height: 28px; padding: 0 9px; border: 0; border-radius: 5px; background: transparent; color: var(--ink-2); font-size: 12px; font-weight: 600; }
+  .discount-mode button { min-height: 28px; padding: 0 7px; border: 0; border-radius: 5px; background: transparent; color: var(--ink-2); font-size: 12px; font-weight: 600; }
   .discount-mode button.on { background: #fff; color: var(--ink); box-shadow: var(--shadow-1); }
 
   @media (max-width: 1100px) {
@@ -124,12 +135,22 @@
   }
   @media (max-width: 640px) {
     .layout { grid-template-columns: minmax(0,1fr); min-height: 0; }
-    .details { position: fixed; }
+    .layout { padding-bottom: 76px; }
+    .details { position: fixed; z-index: 70; }
     .catalog { padding: var(--s4); }
     .grid { grid-template-columns: 1fr 1fr; gap: var(--s3); }
     .item-card { min-height: 116px; padding: var(--s3); }
-    .cart { border-left: 0; border-top: 1px solid var(--line); position: static; height: auto; overflow: visible; }
-    .checkout { position: sticky; bottom: 0; box-shadow: 0 -8px 24px rgba(31,29,26,.08); }
+    .cart { border-left: 0; border-top: 1px solid var(--line); position: static; height: auto; max-height: none; overflow: visible; }
+    #cart-lines { max-height: 34vh; overflow-y: auto; overscroll-behavior: contain; }
+    .checkout { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; max-height: min(80vh, 680px); overflow-y: auto; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: 0 -8px 24px rgba(31,29,26,.12); }
+    .checkout > summary { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s4); background: var(--surface); cursor: pointer; }
+    .checkout[open] > summary { border-bottom: 1px solid var(--line); }
+    .checkout[open] { position: static; max-height: none; overflow: visible; border-radius: var(--r-lg); box-shadow: var(--shadow-1); }
+    .checkout[open] > summary { position: static; }
+    .checkout:not([open]) .checkout-details { display: none; }
+    .checkout-details { padding: var(--s3) var(--s4) var(--s4); }
+    .checkout-summary .money-total strong, .checkout-summary #order-total-usd-row strong { font-size: 20px; }
+    .checkout-details > .btn { min-height: 44px; }
     .money-total strong { font-size: 26px; }
   }
 </style></head>
@@ -149,20 +170,20 @@
       <span class="seg" data-map="#order-currency"><span class="on">USD</span><span>KHR</span></span></div>
     <div class="toolbar">
       <span class="seg" data-map="#line-type"><span class="on">Bakery products</span><span>Add-ons</span><span>Custom item</span></span>
-      <span class="qty">Qty for next tap <span class="stepper" data-map="#line-quantity"><b>−</b><span>1</span><b>+</b></span></span>
+      <span class="qty">Qty for next tap <span class="stepper" data-map="#line-quantity"><button type="button" data-next-quantity-step="-1" aria-label="Decrease quantity for next item">−</button><span id="next-item-quantity">1</span><button type="button" data-next-quantity-step="1" aria-label="Increase quantity for next item">+</button></span></span>
     </div>
-    <p class="hint">Each tap adds one line. Different sizes are separate catalog items.</p>
+    <p class="hint">Set a quantity, then tap an item. Repeated picks increase the same item's cart quantity; card badges show combined quantities.</p>
     <div class="grid" data-map="#item-card-grid">
-      <button class="item-card in-cart" type="button"><span class="qty-badge" data-build="optional">2</span><span class="item-card-icon">🥐</span><span><span class="item-card-name">Butter croissant</span><span class="item-card-size">Single</span><span class="item-card-price">$1.80</span></span></button>
-      <button class="item-card in-cart" type="button"><span class="qty-badge" data-build="optional">1</span><span class="item-card-icon">🍰</span><span><span class="item-card-name">Chocolate cake</span><span class="item-card-size">6"</span><span class="item-card-price">$18.00</span></span></button>
-      <button class="item-card" type="button"><span class="item-card-icon">🍰</span><span><span class="item-card-name">Strawberry shortcake</span><span class="item-card-size">Slice</span><span class="item-card-price">$4.50</span></span></button>
-      <button class="item-card" type="button"><span class="item-card-icon">🍞</span><span><span class="item-card-name">Sourdough loaf</span><span class="item-card-size">800 g</span><span class="item-card-price">$5.00</span></span></button>
-      <button class="item-card" type="button"><span class="item-card-icon">🍞</span><span><span class="item-card-name">Baguette</span><span class="item-card-size">Regular</span><span class="item-card-price">$2.20</span></span></button>
+      <button class="item-card in-cart" type="button" data-item-id="croissant"><span class="qty-badge">2</span><span class="item-card-icon">🥐</span><span><span class="item-card-name">Butter croissant</span><span class="item-card-size">Single</span><span class="item-card-price">$1.80</span></span></button>
+      <button class="item-card in-cart" type="button" data-item-id="chocolate-cake"><span class="qty-badge">1</span><span class="item-card-icon">🍰</span><span><span class="item-card-name">Chocolate cake</span><span class="item-card-size">6"</span><span class="item-card-price">$18.00</span></span></button>
+      <button class="item-card" type="button" data-item-id="strawberry"><span class="item-card-icon">🍰</span><span><span class="item-card-name">Strawberry shortcake</span><span class="item-card-size">Slice</span><span class="item-card-price">$4.50</span></span></button>
+      <button class="item-card" type="button" data-item-id="sourdough"><span class="item-card-icon">🍞</span><span><span class="item-card-name">Sourdough loaf</span><span class="item-card-size">800 g</span><span class="item-card-price">$5.00</span></span></button>
+      <button class="item-card" type="button" data-item-id="baguette"><span class="item-card-icon">🍞</span><span><span class="item-card-name">Baguette</span><span class="item-card-size">Regular</span><span class="item-card-price">$2.20</span></span></button>
       <button class="item-card is-disabled" type="button" disabled><span class="item-card-icon">🍰</span><span><span class="item-card-name">Pandan chiffon</span><span class="item-card-size">8"</span><span class="item-card-price">Price unavailable</span></span></button>
-      <button class="item-card" type="button"><span class="item-card-icon">🍪</span><span><span class="item-card-name">Cookie box</span><span class="item-card-size">6 pcs</span><span class="item-card-price">$6.00</span></span></button>
-      <button class="item-card" type="button"><span class="item-card-icon">🥐</span><span><span class="item-card-name">Egg tart</span><span class="item-card-size">Single</span><span class="item-card-price">$1.50</span></span></button>
-      <button class="item-card" type="button"><span class="item-card-icon">🧁</span><span><span class="item-card-name">Cupcake</span><span class="item-card-size">Vanilla</span><span class="item-card-price">$2.50</span></span></button>
-      <button class="item-card" type="button"><span class="item-card-icon">🍞</span><span><span class="item-card-name">Milk bread</span><span class="item-card-size">Loaf</span><span class="item-card-price">$3.20</span></span></button>
+      <button class="item-card" type="button" data-item-id="cookie-box"><span class="item-card-icon">🍪</span><span><span class="item-card-name">Cookie box</span><span class="item-card-size">6 pcs</span><span class="item-card-price">$6.00</span></span></button>
+      <button class="item-card" type="button" data-item-id="egg-tart"><span class="item-card-icon">🥐</span><span><span class="item-card-name">Egg tart</span><span class="item-card-size">Single</span><span class="item-card-price">$1.50</span></span></button>
+      <button class="item-card" type="button" data-item-id="cupcake"><span class="item-card-icon">🧁</span><span><span class="item-card-name">Cupcake</span><span class="item-card-size">Vanilla</span><span class="item-card-price">$2.50</span></span></button>
+      <button class="item-card" type="button" data-item-id="milk-bread"><span class="item-card-icon">🍞</span><span><span class="item-card-name">Milk bread</span><span class="item-card-size">Loaf</span><span class="item-card-price">$3.20</span></span></button>
     </div>
   </section>
 
@@ -196,97 +217,267 @@
       </div>
     </div>
     <div class="cart-sec items-sec">
-      <div class="items-heading"><h2>Items <span class="muted" style="font-size:12px;font-weight:500" data-map="#cart-item-count">3 line(s) · 4 item(s)</span></h2><span style="display:flex;align-items:center;gap:8px"><span class="copy-status" id="copy-status" aria-live="polite"></span><button class="copy-order" id="copy-order-summary" type="button" title="Copy order summary" aria-label="Copy order summary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></span></div>
+      <div class="items-heading"><h2>Items <span class="muted" style="font-size:12px;font-weight:500" id="cart-item-count" data-map="#cart-item-count">3 line(s) · 4 item(s)</span></h2><span style="display:flex;align-items:center;gap:8px"><span class="copy-status" id="copy-status" aria-live="polite"></span><button class="copy-order" id="copy-order-summary" type="button" title="Copy order summary" aria-label="Copy order summary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button></span></div>
       <div id="cart-lines" data-map="#cart-lines">
-        <div class="line" data-unit-price="1.80"><span>Butter croissant<small>Single · $1.80 each</small></span><span class="quantity-control"><button type="button" data-quantity-step="-1" aria-label="Decrease Butter croissant quantity">−</button><span class="q">2</span><button type="button" data-quantity-step="1" aria-label="Increase Butter croissant quantity">+</button></span><span class="amt" data-line-total>$3.60</span><button type="button" class="remove-item-button" aria-label="Remove Butter croissant">×</button></div>
-        <div class="line" data-unit-price="18.00"><span>Chocolate cake<small>6" · $18.00 each</small></span><span class="quantity-control"><button type="button" data-quantity-step="-1" aria-label="Decrease Chocolate cake quantity">−</button><span class="q">1</span><button type="button" data-quantity-step="1" aria-label="Increase Chocolate cake quantity">+</button></span><span class="amt" data-line-total>$18.00</span><button type="button" class="remove-item-button" aria-label="Remove Chocolate cake">×</button></div>
-        <div class="line" data-unit-price="0.50"><span>Candles<small>Add-on · $0.50 each</small></span><span class="quantity-control"><button type="button" data-quantity-step="-1" aria-label="Decrease Candles quantity">−</button><span class="q">1</span><button type="button" data-quantity-step="1" aria-label="Increase Candles quantity">+</button></span><span class="amt" data-line-total>$0.50</span><button type="button" class="remove-item-button" aria-label="Remove Candles">×</button></div>
+        <div class="line" data-item-id="croissant" data-unit-price="1.80"><span>Butter croissant<small>Single · $1.80 each</small></span><span class="quantity-control"><button type="button" data-quantity-step="-1" aria-label="Decrease Butter croissant quantity">−</button><span class="q">2</span><button type="button" data-quantity-step="1" aria-label="Increase Butter croissant quantity">+</button></span><span class="amt" data-line-total>$3.60</span><button type="button" class="remove-item-button" aria-label="Remove Butter croissant">×</button></div>
+        <div class="line" data-item-id="chocolate-cake" data-unit-price="18.00"><span>Chocolate cake<small>6" · $18.00 each</small></span><span class="quantity-control"><button type="button" data-quantity-step="-1" aria-label="Decrease Chocolate cake quantity">−</button><span class="q">1</span><button type="button" data-quantity-step="1" aria-label="Increase Chocolate cake quantity">+</button></span><span class="amt" data-line-total>$18.00</span><button type="button" class="remove-item-button" aria-label="Remove Chocolate cake">×</button></div>
+        <div class="line" data-item-id="candles" data-unit-price="0.50"><span>Candles<small>Add-on · $0.50 each</small></span><span class="quantity-control"><button type="button" data-quantity-step="-1" aria-label="Decrease Candles quantity">−</button><span class="q">1</span><button type="button" data-quantity-step="1" aria-label="Increase Candles quantity">+</button></span><span class="amt" data-line-total>$0.50</span><button type="button" class="remove-item-button" aria-label="Remove Candles">×</button></div>
       </div>
     </div>
 
-    <div class="checkout">
-      <div class="checkout-summary">
-        <div class="row"><span>Subtotal</span><span data-map="#order-subtotal-preview">$22.10</span></div>
-        <div class="row"><span>Tax</span><span data-map="#order-tax-preview">$2.21</span></div>
-        <div class="row" id="delivery-fee-row"><span>Delivery <button class="link" id="delivery-fee-toggle" type="button">+ Add</button></span><span>$0.00</span></div>
-        <div class="row"><span>Discount <button class="link" id="discount-toggle" type="button" data-map="discount">+ Add</button></span><span>$2.21</span></div>
-        <label class="field checkout-field" id="delivery-fee-field" hidden>Delivery fee<input class="input" type="number" min="0" step="0.01" value="5.00" data-map="delivery_fee"></label>
-        <div class="checkout-field" id="discount-field" hidden><label class="field discount-entry"><span>Discount</span><span class="discount-entry-controls"><span class="discount-mode"><button type="button" data-discount-mode="amount" class="on">Amt</button><button type="button" data-discount-mode="percent">%</button></span><input class="input" id="discount-input" type="number" min="0" step="0.01" value="2.21" data-map="discount"></span><span class="help" id="discount-help">Fixed amount</span></label></div>
-        <div class="grand">
-          <div class="money-total" id="order-total-khr-row" data-map="#order-total-khr-row"><span>Total KHR</span><strong>៛99,700</strong></div>
-          <div class="money-total" id="order-total-usd-row" data-map="#order-total-usd-row"><span>Total USD</span><strong>$24.31</strong></div>
+    <details class="checkout" id="checkout-panel" open>
+      <summary class="checkout-compact">
+        <span class="checkout-compact-total"><small>Order total · USD</small><strong id="compact-total">$24.31</strong></span>
+        <span class="checkout-compact-action">Checkout <span aria-hidden="true">⌃</span></span>
+      </summary>
+      <div class="checkout-details">
+        <div class="checkout-summary">
+          <div class="row"><span>Items subtotal</span><span id="order-subtotal-preview" data-map="#order-subtotal-preview">$22.10</span></div>
+          <div class="row"><span>Tax</span><span id="order-tax-preview" data-map="#order-tax-preview">$2.21</span></div>
+          <div class="row" id="delivery-fee-row">
+            <span class="checkout-row-control"><span>Delivery fee</span><button class="link" id="delivery-fee-toggle" type="button">+ Add</button><input class="input" id="delivery-fee-input" type="number" min="0" step="0.01" value="0" aria-label="Delivery fee amount" data-map="delivery_fee" hidden></span>
+            <span id="delivery-fee-preview">$0.00</span>
+          </div>
+          <div class="row" id="discount-row">
+            <span class="checkout-row-control"><span>Discount</span><button class="link" id="discount-toggle" type="button" data-map="discount">+ Add</button><span class="discount-controls" id="discount-controls" hidden><span class="discount-mode"><button type="button" data-discount-mode="amount" class="on">Amount</button><button type="button" data-discount-mode="percent">%</button></span><input class="input" id="discount-input" type="number" min="0" step="0.01" value="0" aria-label="Discount amount" data-map="discount"></span></span>
+            <span id="discount-preview">$0.00</span>
+          </div>
+          <div class="grand">
+            <div class="money-total" id="order-total-khr-row" data-map="#order-total-khr-row"><span>Total KHR</span><strong id="total-khr">៛99,700</strong></div>
+            <div class="money-total" id="order-total-usd-row" data-map="#order-total-usd-row"><span>Total USD</span><strong id="total-usd">$24.31</strong></div>
+          </div>
+          <p class="rate-note" data-map="#order-rate-note">1 USD = ៛4,100 · rounded to ៛100</p>
         </div>
-        <p class="rate-note" data-map="#order-rate-note">1 USD = ៛4,100 · rounded to ៛100</p>
-      </div>
-      <div class="checkout-payment">
-        <div class="payment-inputs">
-          <div class="payment-field"><span class="field">Amount received</span>
-            <div class="received">
-              <span class="amount" id="amount-display" data-map="amount_received">$30.00</span>
-              <span class="cur" data-map="received_currency"><span id="cur-usd" class="on">USD</span><span id="cur-khr">KHR</span></span>
+        <div class="checkout-payment">
+          <div class="payment-inputs">
+            <div class="payment-field"><span class="field">Amount received</span>
+              <div class="received">
+                <span class="amount" id="amount-display" data-map="amount_received">$30.00</span>
+                <span class="cur" data-map="received_currency"><span id="cur-usd" class="on">USD</span><span id="cur-khr">KHR</span></span>
+              </div>
+            </div>
+            <div class="payment-field"><span class="field">Payment method</span>
+              <span class="seg" data-map="payment_method"><span class="on">Cash</span><span>Card terminal</span><span>Other</span></span>
             </div>
           </div>
-          <div class="payment-field"><span class="field">Payment method</span>
-            <span class="seg" data-map="payment_method"><span class="on">Cash</span><span>Card terminal</span><span>Other</span></span>
+          <div class="payment-results">
+            <div class="change" id="change-box" data-map="#order-change-usd-row + #order-change-khr-row">
+              <span class="label">Change</span>
+              <span class="vals"><strong id="change-usd">$5.69</strong><small id="change-khr">or ៛23,300</small></span>
+            </div>
+            <div class="balance" id="balance" data-map="#order-balance-preview"><span>Balance due</span><span id="balance-due">$0.00</span></div>
           </div>
         </div>
-        <div class="payment-results">
-          <div class="change" id="change-box" data-map="#order-change-usd-row + #order-change-khr-row">
-            <span class="label">Change</span>
-            <span class="vals"><strong>$5.69</strong><small>or ៛23,300</small></span>
-          </div>
-          <div class="balance" id="balance" data-map="#order-balance-preview"><span>Balance due</span><span>$0.00</span></div>
-        </div>
+        <button class="btn btn-primary btn-block" style="grid-column:1/-1" type="submit">Save order &amp; show receipt</button>
       </div>
-      <button class="btn btn-primary btn-block" style="grid-column:1/-1" type="submit">Save order &amp; show receipt</button>
-    </div>
+    </details>
   </aside>
 </form>
 <script>
-// Mockup state switches only.
-if (location.hash === "#exact") {
-  document.getElementById("amount-display").textContent = "៛99,700";
+var checkoutPanel = document.getElementById("checkout-panel");
+var discountMode = "amount";
+var exactPayment = location.hash === "#exact";
+var mobileCheckout = window.matchMedia("(max-width: 640px)");
+if (mobileCheckout.matches) checkoutPanel.open = false;
+var updateCheckoutForViewport = function(event) { checkoutPanel.open = !event.matches; };
+if (mobileCheckout.addEventListener) mobileCheckout.addEventListener("change", updateCheckoutForViewport);
+else mobileCheckout.addListener(updateCheckoutForViewport);
+var checkoutCaret = document.querySelector(".checkout-compact-action span");
+var updateCheckoutCaret = function() { checkoutCaret.textContent = checkoutPanel.open ? "⌃" : "⌄"; };
+checkoutPanel.addEventListener("toggle", function() {
+  updateCheckoutCaret();
+  if (mobileCheckout.matches && checkoutPanel.open) {
+    checkoutPanel.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+});
+updateCheckoutCaret();
+if (exactPayment) {
   document.getElementById("cur-usd").className = "";
   document.getElementById("cur-khr").className = "on";
-  var box = document.getElementById("change-box");
-  box.className = "change zero";
-  box.innerHTML = '<span class="label">Change</span><span class="vals"><strong>No change due</strong></span>';
 }
 if (location.hash === "#details") {
   document.getElementById("details-panel").hidden = false;
   document.getElementById("details-sum").innerHTML = '<span><b>Custom cake</b> · pickup 29/11 10:00</span><span class="link">Hide ▴</span>';
 }
 if (location.hash === "#percent") {
-  document.getElementById("discount-field").hidden = false;
+  document.getElementById("discount-controls").hidden = false;
+  document.getElementById("discount-toggle").textContent = "Hide";
   document.querySelector('[data-discount-mode="amount"]').classList.remove("on");
   document.querySelector('[data-discount-mode="percent"]').classList.add("on");
   document.getElementById("discount-input").value = "10";
   document.getElementById("discount-input").step = "1";
-  document.getElementById("discount-help").textContent = "10% of items subtotal · $2.21 discount";
+  document.getElementById("discount-input").max = "100";
+  discountMode = "percent";
 }
+
+function formatUsd(amount) {
+  return "$" + amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function formatKhr(amount) {
+  return "៛" + Math.round(amount).toLocaleString("en-US");
+}
+function toKhr(amountUsd) {
+  return Math.round(amountUsd * 4100 / 100) * 100;
+}
+function getDiscount(subtotal) {
+  var input = Number(document.getElementById("discount-input").value) || 0;
+  if (discountMode === "percent") return subtotal * Math.min(100, Math.max(0, input)) / 100;
+  return Math.min(subtotal, Math.max(0, input));
+}
+function updateCart() {
+  var subtotal = 0;
+  var itemCount = 0;
+  var lineCount = 0;
+  document.querySelectorAll("#cart-lines .line").forEach(function(row) {
+    var quantity = Number(row.querySelector(".q").textContent);
+    var lineTotal = Number(row.dataset.unitPrice) * quantity;
+    row.querySelector("[data-line-total]").textContent = formatUsd(lineTotal);
+    subtotal += lineTotal;
+    itemCount += quantity;
+    lineCount += 1;
+  });
+  document.querySelectorAll(".item-card[data-item-id]").forEach(function(card) {
+    var quantity = Array.from(document.querySelectorAll('#cart-lines .line[data-item-id="' + card.dataset.itemId + '"]'))
+      .reduce(function(sum, row) { return sum + Number(row.querySelector(".q").textContent); }, 0);
+    card.classList.toggle("in-cart", quantity > 0);
+    var badge = card.querySelector(".qty-badge");
+    if (quantity > 0) {
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.className = "qty-badge";
+        card.insertBefore(badge, card.firstChild);
+      }
+      badge.textContent = String(quantity);
+    } else if (badge) badge.remove();
+  });
+
+  var tax = subtotal * 0.1;
+  var deliveryFee = Math.max(0, Number(document.getElementById("delivery-fee-input").value) || 0);
+  var discount = getDiscount(subtotal);
+  var total = Math.max(0, subtotal + tax + deliveryFee - discount);
+  document.getElementById("cart-item-count").textContent = lineCount + " line(s) · " + itemCount + " item(s)";
+  document.getElementById("order-subtotal-preview").textContent = formatUsd(subtotal);
+  document.getElementById("order-tax-preview").textContent = formatUsd(tax);
+  document.getElementById("delivery-fee-preview").textContent = formatUsd(deliveryFee);
+  document.getElementById("discount-preview").textContent = discount > 0 ? "−" + formatUsd(discount) : formatUsd(0);
+  document.getElementById("total-usd").textContent = formatUsd(total);
+  document.getElementById("compact-total").textContent = formatUsd(total);
+  document.getElementById("total-khr").textContent = formatKhr(toKhr(total));
+
+  var received = exactPayment ? total : 30;
+  var change = Math.max(0, received - total);
+  var due = Math.max(0, total - received);
+  document.getElementById("amount-display").textContent = exactPayment ? formatKhr(toKhr(total)) : formatUsd(received);
+  var changeBox = document.getElementById("change-box");
+  var balance = document.getElementById("balance");
+  if (change > 0) {
+    changeBox.className = "change";
+    document.getElementById("change-usd").textContent = formatUsd(change);
+    document.getElementById("change-khr").textContent = "or " + formatKhr(toKhr(change));
+  } else {
+    changeBox.className = "change zero";
+    document.getElementById("change-usd").textContent = due > 0 ? "No change due" : "No change due";
+    document.getElementById("change-khr").textContent = "";
+  }
+  balance.classList.toggle("due", due > 0);
+  document.getElementById("balance-due").textContent = formatUsd(due);
+}
+function makeCartLine(card, initialQuantity) {
+  var name = card.querySelector(".item-card-name").textContent.trim();
+  var size = card.querySelector(".item-card-size").textContent.trim();
+  var price = Number(card.querySelector(".item-card-price").textContent.replace(/[^0-9.]/g, ""));
+  var row = document.createElement("div");
+  row.className = "line";
+  row.dataset.itemId = card.dataset.itemId;
+  row.dataset.unitPrice = String(price);
+  var description = document.createElement("span");
+  description.appendChild(document.createTextNode(name));
+  var detail = document.createElement("small");
+  detail.textContent = size + " · " + formatUsd(price) + " each";
+  description.appendChild(detail);
+  var quantityControl = document.createElement("span");
+  quantityControl.className = "quantity-control";
+  var decrease = document.createElement("button");
+  decrease.type = "button";
+  decrease.dataset.quantityStep = "-1";
+  decrease.setAttribute("aria-label", "Decrease " + name + " quantity");
+  decrease.textContent = "−";
+  var quantity = document.createElement("span");
+  quantity.className = "q";
+  quantity.textContent = String(initialQuantity);
+  var increase = document.createElement("button");
+  increase.type = "button";
+  increase.dataset.quantityStep = "1";
+  increase.setAttribute("aria-label", "Increase " + name + " quantity");
+  increase.textContent = "+";
+  quantityControl.append(decrease, quantity, increase);
+  var amount = document.createElement("span");
+  amount.className = "amt";
+  amount.dataset.lineTotal = "";
+  var remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "remove-item-button";
+  remove.setAttribute("aria-label", "Remove " + name);
+  remove.textContent = "×";
+  row.append(description, quantityControl, amount, remove);
+  return row;
+}
+document.querySelectorAll(".item-card[data-item-id]").forEach(function(card) {
+  card.addEventListener("click", function() {
+    var amountToAdd = Number(document.getElementById("next-item-quantity").textContent);
+    var price = Number(card.querySelector(".item-card-price").textContent.replace(/[^0-9.]/g, ""));
+    var existing = Array.from(document.querySelectorAll("#cart-lines .line")).find(function(row) {
+      return row.dataset.itemId === card.dataset.itemId && Number(row.dataset.unitPrice) === price;
+    });
+    if (existing) {
+      var quantity = existing.querySelector(".q");
+      quantity.textContent = String(Number(quantity.textContent) + amountToAdd);
+    } else {
+      document.getElementById("cart-lines").appendChild(makeCartLine(card, amountToAdd));
+    }
+    updateCart();
+  });
+});
+document.querySelectorAll("[data-next-quantity-step]").forEach(function(button) {
+  button.addEventListener("click", function() {
+    var quantity = document.getElementById("next-item-quantity");
+    quantity.textContent = String(Math.max(1, Number(quantity.textContent) + Number(button.dataset.nextQuantityStep)));
+  });
+});
+document.getElementById("cart-lines").addEventListener("click", function(event) {
+  var button = event.target.closest("button");
+  if (!button) return;
+  var row = button.closest(".line");
+  if (button.classList.contains("remove-item-button")) row.remove();
+  else if (button.hasAttribute("data-quantity-step")) {
+    row.querySelector(".q").textContent = String(Math.max(1, Number(row.querySelector(".q").textContent) + Number(button.dataset.quantityStep)));
+  }
+  updateCart();
+});
 document.getElementById("delivery-fee-toggle").addEventListener("click", function() {
-  document.getElementById("delivery-fee-field").hidden = !document.getElementById("delivery-fee-field").hidden;
+  var input = document.getElementById("delivery-fee-input");
+  input.hidden = !input.hidden;
+  this.textContent = input.hidden ? "+ Add" : "Hide";
+  if (!input.hidden) input.focus();
 });
 document.getElementById("discount-toggle").addEventListener("click", function() {
-  document.getElementById("discount-field").hidden = !document.getElementById("discount-field").hidden;
+  var controls = document.getElementById("discount-controls");
+  controls.hidden = !controls.hidden;
+  this.textContent = controls.hidden ? "+ Add" : "Hide";
+  if (!controls.hidden) document.getElementById("discount-input").focus();
 });
 document.querySelectorAll("[data-discount-mode]").forEach(function(button) {
   button.addEventListener("click", function() {
     document.querySelectorAll("[data-discount-mode]").forEach(function(mode) { mode.classList.toggle("on", mode === button); });
-    var percent = button.dataset.discountMode === "percent";
-    document.getElementById("discount-input").step = percent ? "1" : "0.01";
-    document.getElementById("discount-help").textContent = percent ? "Percentage of items subtotal" : "Fixed amount";
+    discountMode = button.dataset.discountMode;
+    document.getElementById("discount-input").step = discountMode === "percent" ? "1" : "0.01";
+    document.getElementById("discount-input").max = discountMode === "percent" ? "100" : "";
+    updateCart();
   });
 });
-document.querySelectorAll("[data-quantity-step]").forEach(function(button) {
-  button.addEventListener("click", function() {
-    var row = button.closest(".line");
-    var quantity = Number(row.querySelector(".q").textContent);
-    quantity = Math.max(1, quantity + Number(button.dataset.quantityStep));
-    row.querySelector(".q").textContent = String(quantity);
-    row.querySelector("[data-line-total]").textContent = "$" + (Number(row.dataset.unitPrice) * quantity).toFixed(2);
-  });
-});
+document.getElementById("delivery-fee-input").addEventListener("input", updateCart);
+document.getElementById("discount-input").addEventListener("input", updateCart);
+updateCart();
 document.getElementById("copy-order-summary").addEventListener("click", async function() {
   var lines = Array.from(document.querySelectorAll("#cart-lines .line")).map(function(row) {
     var name = row.querySelector(":scope > span:first-child").childNodes[0].textContent.trim();

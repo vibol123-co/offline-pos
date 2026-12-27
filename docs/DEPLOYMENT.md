@@ -52,6 +52,17 @@ python scripts\build_github_pages.py --require-config
 
 The output is generated in `site/` and is intentionally ignored by Git. It contains only the static page and public runtime configuration.
 
+### Local demo without Google sign-in
+
+For UI and interaction testing without connecting to Google or the shop spreadsheet, build the local-only demo:
+
+```powershell
+python scripts\build_github_pages.py --local-demo
+python -m http.server 8765 --bind 127.0.0.1 --directory site
+```
+
+Open `http://127.0.0.1:8765/`. The demo starts as a local admin with synthetic sample data. Changes exist only in browser memory and reset on reload. This build omits Google Identity Services and sends no API requests. The demo is enabled only on `localhost`, `127.0.0.1`, or `::1`; do not publish the generated `site/` directory. Use the normal `--require-config` build and a separate test backend for authenticated end-to-end testing.
+
 ## Rollback
 
 Keep the existing Apps Script deployment and spreadsheet intact while validating the new setup. If the Pages client or API deployment fails, disable or revert the Pages workflow and continue using the old deployment. Do not remove the verified backup trigger or backup files while rolling back the UI/API.

@@ -23,4 +23,8 @@ flowchart TB
 - To track a product's stock, first create the matching stock item on the **Stock** page with the right category.
 - Order lines keep a **snapshot** of the name and price. Changing the catalog later does not alter past orders.
 
+## Choosing a view
+
+Admin or staff with the `products` page can switch Products and Add-ons between **Cards** and **List**. List is the initial view when no preference is saved; the Catalog choice is remembered in this browser and shared by both tabs. Changing the view only changes presentation and does not change catalog data, prices, stock links, or existing orders. If browser storage is unavailable, the current choice still applies until reload; List is shown again on the next load.
+
 > Not in the app yet: editing or deactivating items. Today that is done by editing the `Products` / `AddOns` tab in the Sheet (set `active` to FALSE), then pressing **Refresh**.

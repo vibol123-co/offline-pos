@@ -11,9 +11,13 @@ flowchart LR
     BUILD --> SITE["site/index.html (inlined)<br/>site/config.js (public config)"]
     SITE --> PAGES["Deploy to GitHub Pages"]
     PAGES --> USERS["Shop browsers open the Pages URL"]
+    DEV --> DEMO_BUILD["Local-only demo<br/>python scripts/build_github_pages.py --local-demo"]
+    DEMO_BUILD --> DEMO_SITE["Synthetic data, in-memory changes<br/>served on loopback only"]
 ```
 
 The OAuth client ID and the deployment ID are public configuration, not secrets. Never put access tokens, client secrets or service-account keys into repo variables or the browser bundle.
+
+The local demo build is for UI and interaction checks only. It bypasses sign-in only for synthetic in-memory data, rejects non-loopback hosts, and must never be published. See [GitHub Pages and Apps Script setup](../../docs/DEPLOYMENT.md#local-demo-without-google-sign-in).
 
 ## API deployment (Apps Script)
 
