@@ -73,7 +73,10 @@ def create_app(
 
     @app.get("/")
     def index() -> Any:
-        return send_from_directory(PROJECT_ROOT, "index.html")
+        return send_from_directory(
+            Path(PROJECT_ROOT) / "archive" / "prototypes" / "sqlite-pos",
+            "index.html",
+        )
 
     @app.get("/assets/<path:asset_path>")
     def assets(asset_path: str) -> Any:

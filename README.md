@@ -14,11 +14,14 @@ Responsive bakery POS for a small team. The approved target architecture is GitH
 ├── docs/DEPLOYMENT.md             Required Google and GitHub setup
 ├── docs/ANALYTICS_BUILD_PLAN.md  Standalone Nima analytics implementation plan
 ├── src/bakery_pos/                Separate local Python/SQLite prototype
+├── archive/prototypes/sqlite-pos/ Archived local prototype page (kept for Flask)
 ├── tests/                          Tests for the local prototype
 └── data/                           Local SQLite file; not connected to Sheets
 ```
 
 The browser uses `DataService` to call the Apps Script Execution API directly. The POS API project does not host the interface and does not have Drive or trigger scopes. The separate backup project owns the daily trigger and Drive access. The Python/SQLite prototype is not synchronized with the cloud POS.
+
+The older SQLite prototype page is archived at `archive/prototypes/sqlite-pos/index.html`; it is no longer a repository-root homepage. The local Flask prototype continues to serve that archived file at `/`. GitHub Pages deploys only the generated `site/` directory from the Apps Script POS source.
 
 ## Deploy
 
