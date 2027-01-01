@@ -814,6 +814,7 @@ function prepareOrderItem_(item, index, currency, products, addOns, orderId, set
       if (!Number.isSafeInteger(unitCostUsdMinor) || unitCostUsdMinor < 0) {
         throw new Error("The saved unit cost for " + name + " is invalid.");
       }
+    }
   } else {
     name = requiredText_(item.name, "item name", 160);
     unitPrice = parseMoneyMinor_(item.unit_price, currency);
