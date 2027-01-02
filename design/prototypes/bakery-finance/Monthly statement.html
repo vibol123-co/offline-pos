@@ -5,87 +5,3622 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Monthly statement · bakery finance</title>
   <style>
-    :root{font-family:"DM Sans",Inter,"Segoe UI",Arial,sans-serif;color:#253047;background:#f3f4f8;--navy:#17264a;--blue:#3450b0;--blue2:#6683e0;--muted:#778096;--line:#e4e7ef;--green:#237e59;--red:#be4f59;--paper:#fff;--amber:#b97824}*{box-sizing:border-box}body{margin:0;min-width:320px}button,input{font:inherit}button{cursor:pointer}.shell{max-width:1400px;margin:auto;padding:20px clamp(14px,3vw,40px) 45px}.top{display:flex;align-items:center;gap:14px;margin-bottom:20px}.brand{font-size:13px;font-weight:800;color:#26365e;display:flex;align-items:center;gap:9px}.brand-mark{height:30px;width:30px;border-radius:9px;background:#2e457d;color:#fff;display:grid;place-items:center}.brand-mark svg{width:19px;stroke:currentColor;fill:none;stroke-width:1.5}.crumb{font-size:11px;color:#8992a3}.top-spacer{flex:1}.mode{font-size:9px;letter-spacing:.08em;font-weight:800;color:#5269ae;background:#e8edfc;border-radius:5px;padding:6px 8px}.help{border:1px solid var(--line);background:#fff;color:#60708e;border-radius:50%;width:29px;height:29px;font-weight:700}.title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:15px}.title-row h1{font-size:clamp(23px,3vw,31px);letter-spacing:-.035em;color:#1f2c47;margin:0 0 4px}.title-row p{font-size:11px;color:var(--muted);margin:0}.month{display:flex;align-items:center;padding:4px;border:1px solid var(--line);background:#fff;border-radius:8px;gap:5px}.month button{height:27px;width:27px;border:0;border-radius:5px;background:#fff;color:#566887}.month button:hover{background:#f0f2f8}.month strong{font-size:11px;min-width:90px;text-align:center}.notice{background:#f8f7f2;border:1px solid #eee9dd;border-radius:7px;padding:8px 11px;color:#7b725d;font-size:9px;margin-bottom:12px}.notice b{color:#685b3b}
-    .backlink{font-size:9px;color:#5d70a8;text-decoration:none}.backlink:hover{text-decoration:underline}.rate-edit{width:32px;text-align:right;border:0;border-bottom:1px dashed #b9c5e1;background:transparent;color:#586b99;font-size:9px;padding:2px 0;outline:none}.rate-edit:focus{border-bottom-color:var(--blue);background:#fff}
-    .kitchen{background:linear-gradient(110deg,#e8edfa,#f5f6fb 60%,#f0eee7);border:1px solid #dfe4ef;border-radius:12px;overflow:hidden;position:relative;height:330px;margin-bottom:15px}.kitchen-head{position:absolute;z-index:2;left:17px;top:14px}.kitchen-head strong{display:block;font-size:11px;color:#3a4c74}.kitchen-head span{font-size:9px;color:#78849a}.world{width:100%;height:100%;display:block}.world text{font-family:inherit}.world .ground{fill:#edf0f6;stroke:#dfe4ee}.world .top{fill:#d8e1f8}.world .left{fill:#9eb0dc}.world .right{fill:#7187be}.world .top2{fill:#eee4d2}.world .left2{fill:#c3ae8e}.world .right2{fill:#a28a6b}.world .oven-top{fill:#b9ccfa}.world .oven-left{fill:#758dce}.world .oven-right{fill:#516ba9}.world .hot{fill:#344b85}.world .warm{fill:#efb767}.world .bakery-line{fill:none;stroke:#9aa9c9;stroke-width:1.3;stroke-dasharray:3 5}.world .hotspot{cursor:pointer;outline:none}.world .hotspot .hit{fill:transparent;stroke:transparent}.world .hotspot:hover .hit,.world .hotspot:focus .hit,.world .hotspot.selected .hit{fill:#fff;fill-opacity:.28;stroke:#fff;stroke-width:2}.world .station-label{fill:#314267;font-size:10px;font-weight:800;text-anchor:middle}.world .station-value{fill:#566985;font-size:9px;font-weight:600;text-anchor:middle}.world .person{stroke:#fff;stroke-width:1.2}.world .coin{fill:#ffe3a5;stroke:#c99a4b;stroke-width:1}.world .money{fill:#936918;font-size:10px;font-weight:800;text-anchor:middle}.world .steam{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;opacity:.72;animation:steam 2.4s ease-out infinite}.world .steam.s2{animation-delay:.8s}.world .steam.s3{animation-delay:1.6s}@keyframes steam{0%{opacity:0;transform:translateY(5px)}30%{opacity:.8}100%{opacity:0;transform:translateY(-13px)}}.world-caption{position:absolute;bottom:9px;right:13px;color:#8993a6;font-size:8px}
-    .workbench{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.75fr);gap:14px;align-items:start}.statement,.detail{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}.statement-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:15px 18px 12px;border-bottom:1px solid var(--line)}.statement-head h2{font-size:14px;color:#283650;margin:0 0 4px}.statement-head p{font-size:9px;color:#8791a3;margin:0}.currency{background:#f4f6fb;border:1px solid #e5e9f2;border-radius:5px;color:#5d6f94;font-size:9px;padding:5px 7px}.statement-table{width:100%;border-collapse:collapse}.statement-table th{text-align:left;color:#8490a4;font-size:8px;text-transform:uppercase;letter-spacing:.07em;padding:8px 17px;border-bottom:1px solid #eef0f5}.statement-table th.amount{text-align:right}.statement-table td{padding:9px 17px;border-bottom:1px solid #f0f2f5;font-size:10px;color:#556178}.statement-table td.amount{text-align:right;font-variant-numeric:tabular-nums;color:#3e4a61;white-space:nowrap}.statement-table tr.section td{background:#fafbfe;color:#364767;font-size:9px;font-weight:800;padding-top:10px;padding-bottom:8px}.statement-table tr.line{cursor:pointer}.statement-table tr.line:hover td{background:#f7f9fe}.statement-table tr.line.selected td{background:#edf2ff}.statement-table tr.line .item{padding-left:31px}.statement-table tr.total td{background:#f8f9fc;font-weight:750;color:#2b3852;border-top:1px solid #e8ebf2}.statement-table tr.gross td{background:#f1f4fc;font-weight:800;color:#314a86}.statement-table tr.net td{background:#eaf1fb;font-weight:850;color:#253f78;border-top:1px solid #d8e1f6;padding-top:11px;padding-bottom:11px}.statement-table tr.net td.amount{font-size:14px}.statement-table .muted-cell{color:#939bad;font-size:8px}.statement-foot{padding:10px 17px;color:#8992a3;font-size:8px;line-height:1.5}.formula{color:#71809a}.editable{border:0;border-bottom:1px dashed #b9c5e1;background:transparent;color:inherit;width:86px;text-align:right;font-size:10px;padding:2px 1px;outline:none}.editable:focus{border-bottom:1px solid var(--blue);background:#fff}.edit-mark{color:#96a2b9;font-size:8px;margin-left:4px}
-    .detail{position:sticky;top:12px;min-height:310px}.detail-top{padding:15px 15px 12px;border-bottom:1px solid #eef0f5}.detail-kicker{font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:#7888b4;font-weight:800}.detail h3{font-size:14px;color:#2e3e61;margin:5px 0}.detail-top p{font-size:9px;color:#7f899d;line-height:1.5;margin:0}.detail-body{padding:13px 15px}.detail-amount{font-size:25px;letter-spacing:-.03em;font-weight:800;color:#2d477f;margin-bottom:3px}.detail-label{font-size:9px;color:#818b9e}.detail-list{display:grid;gap:8px;margin:13px 0}.detail-row{display:flex;justify-content:space-between;gap:8px;font-size:9px;color:#68748a}.detail-row b{font-weight:700;color:#41506b}.detail-note{background:#f4f6fb;border-radius:6px;padding:9px;color:#748099;font-size:8px;line-height:1.5}.ingredient-breakdown{margin:13px 0}.ingredient-heading{display:flex;justify-content:space-between;gap:6px;align-items:center;color:#52617b;font-size:8px;margin-bottom:5px}.ingredient-heading span{font-size:7px;color:#929bad}.ingredient-table{width:100%;border-collapse:collapse}.ingredient-table th{text-align:left;font-size:7px;color:#8a94a6;padding:5px 3px;border-bottom:1px solid #e9edf4}.ingredient-table td{font-size:8px;color:#5e6b83;padding:5px 3px;border-bottom:1px solid #f0f2f6}.ingredient-table td:last-child{text-align:right;font-weight:700;color:#405276}.ingredient-table input{width:45px;border:0;border-bottom:1px dashed #bdc8de;background:#fbfcff;padding:2px;color:#52658f;text-align:right;font-size:8px}.ingredient-table input:focus{outline:1px solid #a8b7e3}.ingredient-unit-note{font-size:7px;color:#929bad;margin-top:5px}.detail-actions{display:flex;gap:7px;margin-top:11px}.detail-actions button{border:1px solid #dfe4ef;background:#fff;color:#566caa;padding:7px 9px;border-radius:6px;font-size:9px;font-weight:700}.detail-actions button:hover{background:#f2f5ff}.detail-actions .quiet{color:#758096}.detail-empty{padding:22px 15px;color:#818ba0;font-size:10px;line-height:1.5}.detail-empty b{display:block;color:#485a80;margin-bottom:5px}.close-detail{display:none}
-    .cash-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:13px;background:#fff;border:1px solid var(--line);border-radius:9px}.cash-cell{padding:11px 14px;border-right:1px solid #eef0f5}.cash-cell:last-child{border:0}.cash-cell span{display:block;font-size:8px;color:#818ca0;margin-bottom:5px}.cash-cell b{font-size:13px;color:#34415d}.cash-cell .cash-note{font-size:8px;color:#929bad;margin-top:3px}.source{margin:11px 0 0;color:#99a0ae;font-size:8px;line-height:1.5}.modal-shade{position:fixed;inset:0;background:rgba(21,30,49,.22);display:none;z-index:5}.modal-shade.open{display:block}
-    @media(max-width:800px){.shell{padding-left:12px;padding-right:12px}.title-row{align-items:flex-start;flex-direction:column}.kitchen{height:275px}.world{width:840px;max-width:none;position:absolute;left:50%;transform:translateX(-50%)}.kitchen-head{left:12px;top:10px}.workbench{grid-template-columns:1fr}.detail{position:fixed;z-index:6;right:10px;left:10px;bottom:10px;top:auto;max-height:78vh;overflow:auto;box-shadow:0 12px 45px rgba(23,38,74,.2);display:none}.detail.open{display:block}.close-detail{display:inline-block;float:right;border:0;background:transparent;color:#67748e;font-size:18px}.statement-table th,.statement-table td{padding-left:10px;padding-right:10px}.statement-table tr.line .item{padding-left:18px}.cash-strip{grid-template-columns:repeat(2,1fr)}.cash-cell:nth-child(2){border-right:0}.cash-cell:nth-child(-n+2){border-bottom:1px solid #eef0f5}}
-    @media(prefers-reduced-motion:reduce){.world .steam{animation:none;opacity:.45}}
+    :root {
+      /* Prototype palette aligned with design/mockups/tokens.css semantics */
+      --font: "DM Sans", "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      --bg: #f3f4f8;
+      --paper: #ffffff;
+      --surface-2: #f8f7f5;
+      --surface-tint: #fafbfe;
+      --navy: #17264a;
+      --ink: #253047;
+      --ink-2: #526079;
+      --muted: #727d93;
+      --line: #e4e7ef;
+      --line-strong: #d3d9e6;
+
+      --blue: #2459b3;
+      --blue-deep: #2b4588;
+      --blue-soft: #eaf1fc;
+      --blue-line: #bfd3f3;
+
+      --brand: #8a4f24;
+      --brand-soft: #f6eee7;
+      --brand-line: #e5d1be;
+
+      --success: #1f7a45;
+      --success-soft: #e8f5ee;
+      --success-line: #b8e0c8;
+
+      --warning: #a35f00;
+      --warning-soft: #fff4e0;
+      --warning-line: #f6d79d;
+
+      --danger: #c0352b;
+      --danger-soft: #fdecea;
+      --danger-line: #f5c2bd;
+
+      /* Spacing & radii (aligned to tokens.css 4/8 grid) */
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+      --r-sm: 6px; --r-md: 10px; --r-lg: 12px; --r-pill: 999px;
+      --shadow-1: 0 1px 2px rgba(23, 38, 74, .06);
+      --shadow-2: 0 12px 32px rgba(23, 38, 74, .14);
+      --tap: 44px;
+
+      /* Motion curves */
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; }
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      min-width: 320px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+    }
+
+    /* App shell */
+    .shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px clamp(14px, 3vw, 36px) 48px;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 14px;
+      font-weight: 800;
+      color: #26365e;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      white-space: nowrap;
+    }
+    .brand-mark {
+      height: 30px;
+      width: 30px;
+      border-radius: 9px;
+      background: #2e457d;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .brand-mark svg { width: 18px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+    .crumb { font-size: 12px; color: var(--muted); }
+    .top-spacer { flex: 1; }
+    .backlink {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue);
+      text-decoration: none;
+      padding: 6px 8px;
+      border-radius: var(--r-sm);
+    }
+    .backlink:hover { text-decoration: underline; }
+    .mode {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      letter-spacing: .06em;
+      font-weight: 800;
+      color: var(--warning);
+      background: var(--warning-soft);
+      border: 1px solid var(--warning-line);
+      border-radius: var(--r-pill);
+      padding: 5px 10px;
+      white-space: nowrap;
+    }
+    .mode::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .help {
+      border: 1px solid var(--line-strong);
+      background: var(--paper);
+      color: var(--ink-2);
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      transition: background-color 160ms ease, transform 140ms var(--ease-out);
+    }
+    .help:active { transform: scale(0.95); }
+
+    .title-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .title-row h1 {
+      font-size: clamp(23px, 3vw, 30px);
+      letter-spacing: -.03em;
+      color: var(--navy);
+      margin: 0 0 4px;
+      line-height: 1.15;
+    }
+    .title-row p {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .month-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .month {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border: 1px solid var(--line-strong);
+      background: var(--paper);
+      border-radius: var(--r-md);
+      gap: 4px;
+      box-shadow: var(--shadow-1);
+    }
+    .month button {
+      height: 32px;
+      width: 32px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      transition: background-color 140ms ease, transform 120ms var(--ease-out);
+    }
+    .month button:active { transform: scale(0.94); }
+    .month strong {
+      font-size: 13px;
+      min-width: 118px;
+      text-align: center;
+      color: var(--navy);
+    }
+    .reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--warning-line);
+      background: var(--warning-soft);
+      color: var(--warning);
+      border-radius: var(--r-md);
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform 140ms var(--ease-out), background-color 140ms ease;
+    }
+    .reset-btn:active { transform: scale(0.97); }
+
+    .notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid #e7e1d5;
+      border-radius: var(--r-md);
+      padding: 10px 14px;
+      color: #6b614b;
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+    .notice b { color: #4e442e; }
+    .notice .notice-badge {
+      flex: none;
+      margin-top: 1px;
+      padding: 2px 7px;
+      border-radius: var(--r-pill);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-line);
+      color: var(--brand);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    /* Voxel kitchen scene (preserved & refined) */
+    .kitchen {
+      background: linear-gradient(110deg, #e8edfa, #f5f6fb 60%, #f0eee7);
+      border: 1px solid #dfe4ef;
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      position: relative;
+      height: 300px;
+      margin-bottom: 16px;
+    }
+    .kitchen-head {
+      position: absolute;
+      z-index: 2;
+      left: 18px;
+      top: 14px;
+      pointer-events: none;
+    }
+    .kitchen-head strong { display: block; font-size: 13px; color: #2f426b; }
+    .kitchen-head span { font-size: 11px; color: #67748d; }
+    .world { width: 100%; height: 100%; display: block; }
+    .world text { font-family: inherit; }
+    .world .ground { fill: #edf0f6; stroke: #dfe4ee; }
+    .world .top { fill: #d8e1f8; }
+    .world .left { fill: #9eb0dc; }
+    .world .right { fill: #7187be; }
+    .world .top2 { fill: #eee4d2; }
+    .world .left2 { fill: #c3ae8e; }
+    .world .right2 { fill: #a28a6b; }
+    .world .oven-top { fill: #b9ccfa; }
+    .world .oven-left { fill: #758dce; }
+    .world .oven-right { fill: #516ba9; }
+    .world .hot { fill: #344b85; }
+    .world .warm { fill: #efb767; }
+    .world .bakery-line { fill: none; stroke: #9aa9c9; stroke-width: 1.3; stroke-dasharray: 3 5; }
+    .world .hotspot { cursor: pointer; outline: none; }
+    .world .hotspot .hit { fill: transparent; stroke: transparent; transition: fill-opacity 160ms ease, stroke 160ms ease; }
+    .world .hotspot:focus-visible .hit,
+    .world .hotspot.selected .hit {
+      fill: #ffffff;
+      fill-opacity: .34;
+      stroke: #2459b3;
+      stroke-width: 2;
+    }
+    .world .station-label { fill: #2c3e65; font-size: 10px; font-weight: 800; text-anchor: middle; }
+    .world .station-value { fill: #4a5e80; font-size: 11px; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
+    .world .station-sub { fill: #6c7a94; font-size: 8.5px; font-weight: 600; text-anchor: middle; }
+    .world .person { stroke: #fff; stroke-width: 1.2; }
+    .world .coin { fill: #ffe3a5; stroke: #c99a4b; stroke-width: 1; }
+    .world .money { fill: #936918; font-size: 10px; font-weight: 800; text-anchor: middle; }
+    .world .steam {
+      fill: none;
+      stroke: #fff;
+      stroke-width: 2;
+      stroke-linecap: round;
+      opacity: .72;
+      animation: steam 2.4s ease-out infinite;
+    }
+    .world .steam.s2 { animation-delay: .8s; }
+    .world .steam.s3 { animation-delay: 1.6s; }
+    @keyframes steam {
+      0% { opacity: 0; transform: translateY(5px); }
+      30% { opacity: .8; }
+      100% { opacity: 0; transform: translateY(-13px); }
+    }
+    .world-caption {
+      position: absolute;
+      bottom: 9px;
+      right: 13px;
+      color: #6b768c;
+      font-size: 10.5px;
+      pointer-events: none;
+    }
+
+    /* Main tabbed workbench card */
+    .main-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-1);
+      overflow: hidden;
+    }
+    .tabbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-tint);
+      flex-wrap: wrap;
+    }
+    .tablist {
+      display: inline-flex;
+      padding: 4px;
+      background: #eceff6;
+      border-radius: var(--r-md);
+      gap: 3px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-out), color 160ms ease, box-shadow 160ms ease, transform 120ms var(--ease-out);
+    }
+    .tab-btn:active { transform: scale(0.98); }
+    .tab-btn[aria-selected="true"] {
+      background: var(--paper);
+      color: var(--navy);
+      box-shadow: var(--shadow-1);
+      font-weight: 700;
+    }
+    .tab-pill {
+      padding: 1px 7px;
+      border-radius: var(--r-pill);
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: #e1e6f2;
+      color: #415278;
+    }
+    .tab-btn[aria-selected="true"] .tab-pill {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .tab-pill.warn {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+    .tabbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .currency {
+      background: #f0f3fa;
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      color: #495a7e;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+    }
+
+    /* Tab panel transition */
+    .tabpanel { padding: 0; }
+    .tabpanel.panel-enter {
+      animation: panelFade 200ms var(--ease-out);
+    }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Level 1: P&L Statement layout */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(290px, .82fr);
+      gap: 0;
+      align-items: start;
+    }
+    .statement-col {
+      border-right: 1px solid var(--line);
+      min-width: 0;
+    }
+    .statement-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .statement-head h2 {
+      font-size: 16px;
+      color: var(--navy);
+      margin: 0 0 3px;
+    }
+    .statement-head p {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .mini-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: 1px solid var(--line);
+      background: #fcfdff;
+    }
+    .mini-kpi {
+      padding: 12px 18px;
+      border-right: 1px solid var(--line);
+    }
+    .mini-kpi:last-child { border-right: 0; }
+    .mini-kpi span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .mini-kpi strong {
+      font-size: 18px;
+      letter-spacing: -.02em;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+    .mini-kpi small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .statement-table { width: 100%; border-collapse: collapse; min-width: 480px; }
+    .statement-table th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      padding: 9px 20px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+    .statement-table th.amount { text-align: right; }
+    .statement-table td {
+      padding: 10px 20px;
+      border-bottom: 1px solid #f0f2f7;
+      font-size: 13px;
+      color: var(--ink-2);
+      vertical-align: middle;
+    }
+    .statement-table td.amount {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #2f3c55;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .statement-table tr.section td {
+      background: var(--surface-tint);
+      color: #364767;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      padding-top: 11px;
+      padding-bottom: 8px;
+      border-top: 1px solid var(--line);
+    }
+    .statement-table tr.line { cursor: pointer; transition: background-color 120ms ease; }
+    .statement-table tr.line.selected td { background: var(--blue-soft); }
+    .statement-table tr.line .item { padding-left: 34px; color: var(--ink); }
+    .statement-table tr.line .item-sub { padding-left: 46px; font-size: 12px; color: var(--muted); }
+    .statement-table tr.total td {
+      background: #f8f9fc;
+      font-weight: 700;
+      color: var(--navy);
+      border-top: 1px solid var(--line-strong);
+      cursor: pointer;
+    }
+    .statement-table tr.gross td {
+      background: #f1f4fc;
+      font-weight: 800;
+      color: var(--blue-deep);
+      border-top: 1px solid #d5e0f5;
+      cursor: pointer;
+    }
+    .statement-table tr.net td {
+      background: #eaf1fc;
+      font-weight: 800;
+      color: var(--navy);
+      border-top: 2px solid #c5d4f1;
+      padding-top: 13px;
+      padding-bottom: 13px;
+      cursor: pointer;
+    }
+    .statement-table tr.net td.amount { font-size: 16px; }
+    .statement-table .muted-cell { color: var(--muted); font-size: 11.5px; }
+    .statement-table .link-inline {
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      margin-left: 6px;
+    }
+    .statement-table .link-inline:hover { background: var(--blue-soft); }
+    .statement-foot {
+      padding: 12px 20px;
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.5;
+      background: #fcfdff;
+    }
+    .editable {
+      border: 1px solid transparent;
+      border-bottom: 1.5px dashed #9ab0dc;
+      background: transparent;
+      color: var(--navy);
+      width: 96px;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 6px;
+      border-radius: 5px 5px 0 0;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+    .editable:focus {
+      outline: none;
+      border-color: var(--blue);
+      background: #fff;
+      box-shadow: 0 0 0 3px var(--blue-soft);
+      border-radius: 5px;
+    }
+
+    /* Chips / badges */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .chip.ok { background: var(--success-soft); color: var(--success); border-color: var(--success-line); }
+    .chip.warn { background: var(--warning-soft); color: var(--warning); border-color: var(--warning-line); }
+    .chip.danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-line); }
+    .chip.info { background: var(--blue-soft); color: var(--blue); border-color: var(--blue-line); }
+    .chip.brand { background: var(--brand-soft); color: var(--brand); border-color: var(--brand-line); }
+    .chip.neutral { background: #f1f3f7; color: var(--ink-2); border-color: var(--line); }
+
+    /* Sticky right-hand P&L detail inspector */
+    .detail {
+      position: sticky;
+      top: 12px;
+      background: #fcfdff;
+      min-height: 360px;
+    }
+    .detail-top { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
+    .detail-kicker {
+      font-size: 10px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--blue);
+      font-weight: 800;
+    }
+    .detail h3 { font-size: 16px; color: var(--navy); margin: 5px 0 4px; }
+    .detail-top p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 0; }
+    .detail-body { padding: 14px 18px 18px; }
+    .detail-amount {
+      font-size: 26px;
+      letter-spacing: -.03em;
+      font-weight: 800;
+      color: var(--blue-deep);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 2px;
+    }
+    .detail-label { font-size: 11px; color: var(--muted); }
+    .detail-list { display: grid; gap: 7px; margin: 14px 0; }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .detail-row b { font-weight: 700; color: var(--ink); text-align: right; }
+    .detail-note {
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-line);
+      border-radius: var(--r-sm);
+      padding: 9px 10px;
+      color: #294575;
+      font-size: 11.5px;
+      line-height: 1.45;
+      margin-top: 12px;
+    }
+    .detail-note.warn {
+      background: var(--warning-soft);
+      border-color: var(--warning-line);
+      color: #7c4a03;
+    }
+    .ingredient-breakdown { margin: 14px 0; }
+    .ingredient-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      color: var(--navy);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .ingredient-heading span { font-size: 10.5px; color: var(--muted); }
+    .ingredient-table { width: 100%; border-collapse: collapse; }
+    .ingredient-table th {
+      text-align: left;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--line);
+    }
+    .ingredient-table th:last-child,
+    .ingredient-table td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+    .ingredient-table td {
+      font-size: 11.5px;
+      color: var(--ink-2);
+      padding: 6px 4px;
+      border-bottom: 1px solid #f0f2f7;
+    }
+    .ingredient-table td:last-child { font-weight: 700; color: var(--navy); }
+    .ingredient-table input {
+      width: 66px;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      background: #fff;
+      padding: 3px 5px;
+      color: var(--navy);
+      text-align: right;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ingredient-unit-note { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+    .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+      transition: background-color 140ms ease, transform 120ms var(--ease-out);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-quiet { color: var(--muted); }
+    .detail-empty { padding: 24px 18px; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+    .detail-empty b { display: block; color: var(--navy); font-size: 14px; margin-bottom: 6px; }
+    .close-detail { display: none; }
+
+    /* ================= LEVEL 2 & 3: COGS BREAKDOWN TAB ================= */
+    .cogs-view { padding: 20px; display: grid; gap: 20px; }
+    .section-head-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .section-head-row h2 { font-size: 17px; color: var(--navy); margin: 0 0 3px; }
+    .section-head-row p { font-size: 12.5px; color: var(--muted); margin: 0; }
+    .level-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--blue);
+      background: var(--blue-soft);
+      border-radius: 4px;
+      padding: 2px 6px;
+      margin-right: 6px;
+      vertical-align: 1px;
+    }
+
+    /* Level 2: 4-line COGS split grid */
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .split-card {
+      text-align: left;
+      width: 100%;
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-md);
+      padding: 14px 15px;
+      display: grid;
+      gap: 6px;
+      align-content: start;
+      transition: border-color 150ms ease, box-shadow 150ms ease, transform 120ms var(--ease-out);
+      position: relative;
+    }
+    .split-card:active { transform: scale(0.99); }
+    .split-card.is-active { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+    .split-card.is-uncosted { border-color: var(--warning-line); background: #fffdf8; }
+    .split-card.is-waste { border-color: #eed6d3; background: #fffbfb; }
+    .split-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .split-letter {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex: none;
+    }
+    .split-letter.ing { background: var(--blue-soft); color: var(--blue); }
+    .split-letter.pkg { background: var(--brand-soft); color: var(--brand); }
+    .split-letter.unc { background: var(--warning-soft); color: var(--warning); }
+    .split-letter.wst { background: var(--danger-soft); color: var(--danger); }
+    .split-label { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+    .split-value {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .split-card.is-uncosted .split-value { color: var(--warning); font-size: 19px; }
+    .split-sub { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+    .split-cta {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-top: 2px;
+    }
+    .split-card.is-uncosted .split-cta { color: var(--warning); }
+    .split-card.is-waste .split-cta { color: var(--danger); }
+
+    /* Proportional stacked bar */
+    .mix-bar-card {
+      background: var(--surface-tint);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 13px 16px;
+    }
+    .mix-bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .mix-bar-head strong { color: var(--navy); }
+    .mix-bar-track {
+      height: 12px;
+      border-radius: var(--r-pill);
+      overflow: hidden;
+      display: flex;
+      background: #e6eaf2;
+    }
+    .mix-seg { height: 100%; transition: flex-grow 260ms var(--ease-out); }
+    .mix-seg.ing { background: #3458b8; }
+    .mix-seg.pkg { background: #a86b3a; }
+    .mix-seg.wst { background: #c85249; }
+    .mix-seg.var { background: #d99026; }
+    .mix-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 9px;
+      font-size: 11.5px;
+      color: var(--ink-2);
+    }
+    .mix-legend-item { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+    .dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; flex: none; }
+    .dot.ing { background: #3458b8; }
+    .dot.pkg { background: #a86b3a; }
+    .dot.wst { background: #c85249; }
+    .dot.var { background: #d99026; }
+
+    /* Level 3 toolbar & table */
+    .sku-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .search-input {
+      height: 38px;
+      min-width: 210px;
+      padding: 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-md);
+      background: #fff;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .seg {
+      display: inline-flex;
+      padding: 3px;
+      background: #eceff6;
+      border-radius: var(--r-md);
+      gap: 2px;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .seg button.on {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: var(--shadow-1);
+      font-weight: 700;
+    }
+    .sku-table-shell {
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      background: #fff;
+    }
+    .sku-table { width: 100%; border-collapse: collapse; min-width: 920px; }
+    .sku-table th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-tint);
+      white-space: nowrap;
+    }
+    .sku-table th.num { text-align: right; }
+    .sku-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #f0f2f7;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      vertical-align: middle;
+    }
+    .sku-table tbody tr {
+      cursor: pointer;
+      transition: background-color 120ms ease;
+    }
+    .sku-table tbody tr.is-uncosted td { background: #fffdf6; }
+    .sku-table tbody tr.is-selected td { background: var(--blue-soft); }
+    .sku-table tfoot td {
+      background: #f5f7fc;
+      border-top: 2px solid var(--line-strong);
+      border-bottom: 0;
+      font-weight: 700;
+      color: var(--navy);
+      padding: 11px 12px;
+      font-size: 12.5px;
+    }
+    .sku-name { font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sku-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .unit-sub { display: block; font-size: 10.5px; color: var(--muted); font-weight: 500; }
+    .share-cell { min-width: 124px; }
+    .share-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+    .share-bar { height: 7px; border-radius: var(--r-pill); background: #edf0f6; overflow: hidden; display: flex; }
+    .share-bar-ing { background: #3458b8; height: 100%; }
+    .share-bar-pkg { background: #a86b3a; height: 100%; }
+    .sku-empty {
+      padding: 36px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .sku-empty strong { display: block; color: var(--navy); margin-bottom: 4px; }
+    .sku-open-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    /* ================= LEVEL 6: CASH & VARIANCE TAB ================= */
+    .cv-grid {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .panel-box {
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      background: #fff;
+      overflow: hidden;
+    }
+    .panel-box-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-tint);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .panel-box-head h3 { font-size: 15px; color: var(--navy); margin: 0 0 2px; }
+    .panel-box-head p { font-size: 11.5px; color: var(--muted); margin: 0; }
+    .recon-table { width: 100%; border-collapse: collapse; }
+    .recon-table td {
+      padding: 10px 16px;
+      border-bottom: 1px solid #f0f2f7;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .recon-table td small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .recon-table td.num { font-weight: 700; color: var(--navy); }
+    .recon-table tr.sub td { background: #fafbfe; font-weight: 700; color: var(--navy); }
+    .recon-table tr.final td {
+      background: var(--blue-soft);
+      border-top: 2px solid var(--blue-line);
+      font-weight: 800;
+      color: var(--navy);
+      padding-top: 12px;
+      padding-bottom: 12px;
+    }
+    .recon-table tr.final.unfav td {
+      background: var(--warning-soft);
+      border-top-color: var(--warning-line);
+      color: #6f3f00;
+    }
+    .recon-table tr.final td.num { font-size: 15px; }
+    .sub-table-wrap { padding: 12px 16px 16px; border-top: 1px solid var(--line); background: #fcfdff; }
+    .sub-table-wrap h4 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 8px; }
+    .mini-table { width: 100%; border-collapse: collapse; }
+    .mini-table th {
+      text-align: left;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--line);
+    }
+    .mini-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid #f0f2f7;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .mini-table th.num, .mini-table td.num { text-align: right; }
+
+    /* Persistent Cash Strip */
+    .cash-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 14px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-1);
+      overflow: hidden;
+    }
+    .cash-cell {
+      padding: 13px 16px;
+      border-right: 1px solid var(--line);
+    }
+    .cash-cell:last-child { border-right: 0; }
+    .cash-cell span { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .cash-cell b { font-size: 18px; color: var(--navy); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+    .cash-cell .cash-note { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .cash-cell b.pos { color: var(--success); }
+    .source {
+      margin: 12px 2px 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    /* ================= LEVEL 4–5 SLIDE-OVER DRAWER (<dialog>) ================= */
+    dialog.drill-drawer {
+      margin: 0 0 0 auto;
+      padding: 0;
+      border: 0;
+      border-left: 1px solid var(--line-strong);
+      width: min(680px, 100vw);
+      max-width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: -12px 0 40px rgba(23, 38, 74, .18);
+      transform: translateX(100%);
+      opacity: 0.92;
+      transition: transform 320ms var(--ease-drawer), opacity 220ms var(--ease-out);
+      overflow: hidden;
+    }
+    dialog.drill-drawer[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    dialog.drill-drawer.is-open {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    dialog.drill-drawer::backdrop {
+      background: rgba(23, 38, 74, .28);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      transition: opacity 260ms var(--ease-out);
+    }
+    dialog.drill-drawer.is-open::backdrop { opacity: 1; }
+
+    .drawer-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-tint);
+      flex: none;
+    }
+    .drawer-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .drawer-crumbs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .drawer-crumbs button {
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .drawer-crumbs button:hover { background: var(--blue-soft); }
+    .drawer-crumbs .crumb-cur { color: var(--navy); font-weight: 700; }
+    .drawer-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink-2);
+      font-size: 20px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .drawer-title { font-size: 20px; font-weight: 800; color: var(--navy); margin: 0 0 4px; letter-spacing: -.02em; }
+    .drawer-sub { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+
+    .drawer-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 18px 20px 26px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+    .drawer-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .drawer-stat {
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 10px 11px;
+      background: #fcfdff;
+    }
+    .drawer-stat span { display: block; font-size: 10.5px; color: var(--muted); margin-bottom: 3px; }
+    .drawer-stat strong { font-size: 15px; color: var(--navy); font-variant-numeric: tabular-nums; }
+    .drawer-stat small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    .drawer-editor {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      padding: 11px 14px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-line);
+      border-radius: var(--r-md);
+      font-size: 12px;
+      color: #264374;
+    }
+    .drawer-editor label { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
+    .drawer-editor input {
+      width: 84px;
+      height: 34px;
+      border: 1px solid #9ab4e3;
+      border-radius: 6px;
+      background: #fff;
+      padding: 0 8px;
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy);
+    }
+
+    .drawer-tabs {
+      display: inline-flex;
+      padding: 3px;
+      background: #eceff6;
+      border-radius: var(--r-md);
+      gap: 2px;
+      justify-self: start;
+    }
+    .drawer-tabs button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 7px;
+    }
+    .drawer-tabs button[aria-selected="true"] {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: var(--shadow-1);
+      font-weight: 700;
+    }
+
+    .drawer-table-box {
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      overflow-x: auto;
+    }
+    .drawer-table { width: 100%; border-collapse: collapse; min-width: 520px; }
+    .drawer-table th {
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+      background: var(--surface-tint);
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-table td {
+      padding: 9px 10px;
+      font-size: 12px;
+      color: var(--ink-2);
+      border-bottom: 1px solid #f0f2f7;
+      vertical-align: middle;
+    }
+    .drawer-table tr.order-row { cursor: pointer; transition: background-color 120ms ease; }
+    .drawer-table th.num, .drawer-table td.num { text-align: right; }
+    .drawer-table tfoot td {
+      background: #f5f7fc;
+      border-top: 2px solid var(--line-strong);
+      border-bottom: 0;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .pct-bar-wrap { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
+    .pct-bar { width: 44px; height: 6px; border-radius: var(--r-pill); background: #edf0f6; overflow: hidden; }
+    .pct-bar i { display: block; height: 100%; background: #3458b8; }
+    .pct-bar i.pkg { background: #a86b3a; }
+    .callout {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+    .callout strong { color: var(--navy); }
+    .callout.warn { background: var(--warning-soft); border-color: var(--warning-line); color: #744400; }
+    .callout.warn strong { color: #5b3500; }
+    .callout.info { background: var(--blue-soft); border-color: var(--blue-line); color: #244070; }
+    .drawer-foot {
+      padding: 12px 20px;
+      border-top: 1px solid var(--line);
+      background: var(--surface-tint);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex: none;
+      flex-wrap: wrap;
+    }
+
+    /* Fine-pointer hover gating */
+    @media (hover: hover) and (pointer: fine) {
+      .help:hover { background: #f2f5fc; }
+      .month button:hover { background: #f0f2f8; }
+      .world .hotspot:hover .hit { fill: #fff; fill-opacity: .28; stroke: #fff; stroke-width: 2; }
+      .statement-table tr.line:hover td { background: #f7f9fe; }
+      .statement-table tr.total:hover td,
+      .statement-table tr.gross:hover td,
+      .statement-table tr.net:hover td { filter: brightness(0.985); }
+      .split-card:hover { border-color: var(--blue-line); box-shadow: 0 4px 12px rgba(23, 38, 74, .06); }
+      .sku-table tbody tr:hover td { background: #f4f7fe; }
+      .sku-table tbody tr.is-uncosted:hover td { background: #fff7e2; }
+      .drawer-table tr.order-row:hover td { background: #f4f7fe; }
+      .btn:hover { background: #f2f5fc; }
+      .btn-primary:hover { background: #1d4a96; }
+      .drawer-close:hover { background: #f2f5fc; }
+    }
+
+    /* Responsive: iPad (<= 1100px) */
+    @media (max-width: 1100px) {
+      .split-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cv-grid { grid-template-columns: 1fr; }
+      .mini-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mini-kpi:nth-child(2) { border-right: 0; }
+      .mini-kpi:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    }
+
+    /* Responsive: Tablet / Phone (<= 820px) */
+    @media (max-width: 820px) {
+      .shell { padding: 14px 12px 36px; }
+      .title-row { align-items: flex-start; flex-direction: column; }
+      .kitchen { height: 260px; }
+      .world { width: 840px; max-width: none; position: absolute; left: 50%; transform: translateX(-50%); }
+      .kitchen-head { left: 12px; top: 10px; }
+      .workbench { grid-template-columns: 1fr; }
+      .statement-col { border-right: 0; }
+      .detail {
+        position: fixed;
+        z-index: 40;
+        right: 10px;
+        left: 10px;
+        bottom: 10px;
+        top: auto;
+        max-height: 78vh;
+        overflow: auto;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--r-lg);
+        box-shadow: var(--shadow-2);
+        display: none;
+      }
+      .detail.open { display: block; }
+      .close-detail {
+        display: inline-grid;
+        place-items: center;
+        float: right;
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: #fff;
+        color: var(--ink-2);
+        font-size: 18px;
+      }
+      .statement-table th, .statement-table td { padding-left: 12px; padding-right: 12px; }
+      .statement-table tr.line .item { padding-left: 20px; }
+      .statement-table tr.line .item-sub { padding-left: 28px; }
+      .cash-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cash-cell:nth-child(2) { border-right: 0; }
+      .cash-cell:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .cogs-view, .cv-grid { padding: 14px; }
+      .drawer-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tab-btn { min-height: var(--tap); padding: 0 12px; }
+      dialog.drill-drawer {
+        width: 100vw;
+        border-left: 0;
+        margin: auto 0 0 0;
+        height: 92dvh;
+        max-height: 92dvh;
+        border-radius: 16px 16px 0 0;
+        transform: translateY(100%);
+      }
+      dialog.drill-drawer.is-open { transform: translateY(0); }
+    }
+
+    @media (max-width: 520px) {
+      .split-grid { grid-template-columns: 1fr; }
+      .cash-strip { grid-template-columns: 1fr; }
+      .cash-cell { border-right: 0 !important; border-bottom: 1px solid var(--line); }
+      .cash-cell:last-child { border-bottom: 0; }
+      .mini-kpi-row { grid-template-columns: 1fr; }
+      .mini-kpi { border-right: 0 !important; border-bottom: 1px solid var(--line); }
+      .mini-kpi:last-child { border-bottom: 0; }
+      .search-input { width: 100%; min-width: 0; }
+    }
+
+    /* Reduced motion: keep comprehension fades, remove positional transforms & continuous motion */
+    @media (prefers-reduced-motion: reduce) {
+      .world .steam { animation: none; opacity: .42; }
+      .tabpanel.panel-enter { animation: fadeOnly 140ms ease; }
+      @keyframes fadeOnly { from { opacity: 0; } to { opacity: 1; } }
+      dialog.drill-drawer {
+        transform: none !important;
+        opacity: 0;
+        transition: opacity 150ms ease;
+      }
+      dialog.drill-drawer.is-open { opacity: 1; }
+      dialog.drill-drawer::backdrop { transition: opacity 150ms ease; }
+      .mix-seg { transition: none; }
+    }
   </style>
 </head>
 <body>
   <main class="shell">
-    <div class="top"><div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 19V9l6-4 6 4v10M9 19v-5h6v5"/></svg></span>Butter &amp; Bloom</div><span class="crumb">/ Finance room / Monthly close</span><span class="top-spacer"></span><a class="backlink" href="Finance%20dashboard.html">Back to dashboard</a><span class="mode">INTERACTIVE STATEMENT DRAFT</span><button id="help" class="help" title="About this statement" aria-label="About this statement">?</button></div>
-    <header class="title-row"><div><h1>Monthly finance statement</h1><p>A working P&amp;L statement inside the bakery floor. Select a station to inspect its numbers.</p></div><div class="month"><button id="month-back" aria-label="Previous month">‹</button><strong id="month-label">November 2026</strong><button id="month-forward" aria-label="Next month">›</button></div></header>
-    <div class="notice"><b>Design model:</b> statement figures are illustrative. The workbook snapshot is too small and is missing per-product standard costs and expense records for an actual month close.</div>
+    <div class="top">
+      <div class="brand">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 19V9l6-4 6 4v10M9 19v-5h6v5"/></svg></span>
+        Butter &amp; Bloom
+      </div>
+      <span class="crumb">/ Finance room / Monthly close</span>
+      <span class="top-spacer"></span>
+      <a class="backlink" href="Finance%20dashboard.html">Back to dashboard</a>
+      <span class="mode">SAMPLE DATA · NOT CONNECTED TO POS</span>
+      <button id="help" class="help" title="About this statement" aria-label="About this statement">?</button>
+    </div>
+
+    <header class="title-row">
+      <div>
+        <h1>Monthly finance statement</h1>
+        <p>Interactive P&amp;L, 6-level COGS drill-down, and inventory variance reconciliation in one bakery close view.</p>
+      </div>
+      <div class="month-group">
+        <button id="reset-edits" class="reset-btn" type="button" hidden>↺ Reset edits</button>
+        <div class="month">
+          <button id="month-back" type="button" aria-label="Previous month">‹</button>
+          <strong id="month-label">December 2026</strong>
+          <button id="month-forward" type="button" aria-label="Next month">›</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="notice">
+      <span class="notice-badge">Sample data</span>
+      <div><b>Illustrative close snapshot (not connected to POS or Google Sheets):</b> Figures use exact cent-based math matching the <code>README.md</code> Brownie recipe ($15.40 / 20 pcs = $0.77 each with Dec 2026 chocolate at $10.00/kg). Edit expenses, quantities, or unit costs to watch P&amp;L and COGS Breakdown stay synchronized.</div>
+    </div>
+
+    <!-- Interactive Voxel Kitchen (preserved & dynamically synced) -->
     <section class="kitchen" aria-label="Interactive bakery finance world">
-      <div class="kitchen-head"><strong>Money moves through the kitchen</strong><span>Choose a station to see the statement lines</span></div>
-      <svg class="world" viewBox="0 0 1040 330" role="img" aria-labelledby="world-title"><title id="world-title">Interactive isometric bakery with sales, ingredient, operating cost and profit stations</title>
-        <polygon class="ground" points="105,226 481,48 930,182 544,316"/>
-        <path class="bakery-line" d="M210 210 395 124 586 181 766 102"/>
-        <g transform="translate(145 113)"><polygon class="top2" points="0,34 75,0 150,34 75,69"/><polygon class="left2" points="0,34 75,69 75,125 0,90"/><polygon class="right2" points="150,34 75,69 75,125 150,90"/><polygon fill="#d9c6a8" points="20,37 75,12 130,37 75,63"/><path d="M34 39 75 59l42-20M49 31l39 20M101 28 60 49" stroke="#a48d6c" stroke-width="2"/><g transform="translate(57 28)"><circle class="person" cx="18" cy="0" r="9" fill="#d8a27e"/><path d="M8 2q10-15 20 0" fill="#fff"/><path d="M10 12h16l6 30H4Z" fill="#5369a8"/><path d="m13 42-4 15m15-15 5 15" stroke="#34415e" stroke-width="4"/></g>
-          <g class="hotspot" data-section="sales" tabindex="0" role="button" aria-label="Open sales statement lines"><ellipse class="hit" cx="75" cy="39" rx="85" ry="64"/><circle class="coin" cx="111" cy="23" r="15"/><text class="money" x="111" y="27">$</text><text class="station-label" x="75" y="145">FRONT COUNTER · SALES</text><text class="station-value" id="world-sales" x="75" y="158">$8,420</text></g>
+      <div class="kitchen-head">
+        <strong>Money moves through the kitchen</strong>
+        <span>Click any station to inspect statement lines · Oven jumps to COGS Breakdown</span>
+      </div>
+      <svg class="world" viewBox="0 0 1040 310" role="img" aria-labelledby="world-title">
+        <title id="world-title">Interactive isometric bakery with sales, ingredient cost, operating cost and profit stations</title>
+        <polygon class="ground" points="105,216 481,42 930,174 544,302"/>
+        <path class="bakery-line" d="M210 202 395 118 586 173 766 96"/>
+        <g transform="translate(145 104)">
+          <polygon class="top2" points="0,34 75,0 150,34 75,69"/>
+          <polygon class="left2" points="0,34 75,69 75,125 0,90"/>
+          <polygon class="right2" points="150,34 75,69 75,125 150,90"/>
+          <polygon fill="#d9c6a8" points="20,37 75,12 130,37 75,63"/>
+          <path d="M34 39 75 59l42-20M49 31l39 20M101 28 60 49" stroke="#a48d6c" stroke-width="2"/>
+          <g transform="translate(57 28)">
+            <circle class="person" cx="18" cy="0" r="9" fill="#d8a27e"/>
+            <path d="M8 2q10-15 20 0" fill="#fff"/>
+            <path d="M10 12h16l6 30H4Z" fill="#5369a8"/>
+            <path d="m13 42-4 15m15-15 5 15" stroke="#34415e" stroke-width="4"/>
+          </g>
+          <g class="hotspot" data-section="sales" tabindex="0" role="button" aria-label="Inspect net sales statement line">
+            <ellipse class="hit" cx="75" cy="39" rx="85" ry="64"/>
+            <circle class="coin" cx="111" cy="23" r="15"/>
+            <text class="money" x="111" y="27">$</text>
+            <text class="station-label" x="75" y="145">FRONT COUNTER · NET SALES</text>
+            <text class="station-value" id="world-sales" x="75" y="159">$8,310</text>
+          </g>
         </g>
-        <g transform="translate(340 73)"><polygon class="oven-top" points="0,42 74,7 148,42 74,78"/><polygon class="oven-left" points="0,42 74,78 74,153 0,117"/><polygon class="oven-right" points="148,42 74,78 74,153 148,117"/><polygon class="hot" points="26,54 74,78 122,54 122,104 74,129 26,104"/><path class="warm" d="M54 90q5-17 10 0t10 0t10 0t10 0" fill="none" stroke="#f1b65b" stroke-width="4"/><path class="steam" d="M55 44q-9-10 0-20t0-19"/><path class="steam s2" d="M76 40q-9-10 0-20t0-19"/><path class="steam s3" d="M96 45q-9-10 0-20t0-19"/>
-          <g class="hotspot" data-section="cogs" tabindex="0" role="button" aria-label="Open cost of goods sold statement lines"><ellipse class="hit" cx="74" cy="86" rx="86" ry="91"/><text class="station-label" x="74" y="173">OVEN · PER-ITEM COST</text><text class="station-value" id="world-cogs" x="74" y="186">$2,610</text></g>
+        <g transform="translate(340 65)">
+          <polygon class="oven-top" points="0,42 74,7 148,42 74,78"/>
+          <polygon class="oven-left" points="0,42 74,78 74,153 0,117"/>
+          <polygon class="oven-right" points="148,42 74,78 74,153 148,117"/>
+          <polygon class="hot" points="26,54 74,78 122,54 122,104 74,129 26,104"/>
+          <path class="warm" d="M54 90q5-17 10 0t10 0t10 0t10 0" fill="none" stroke="#f1b65b" stroke-width="4"/>
+          <path class="steam" d="M55 44q-9-10 0-20t0-19"/>
+          <path class="steam s2" d="M76 40q-9-10 0-20t0-19"/>
+          <path class="steam s3" d="M96 45q-9-10 0-20t0-19"/>
+          <g class="hotspot" data-section="cogs" tabindex="0" role="button" aria-label="Open COGS Breakdown tab">
+            <ellipse class="hit" cx="74" cy="86" rx="86" ry="91"/>
+            <text class="station-label" x="74" y="173">OVEN · COGS BREAKDOWN</text>
+            <text class="station-value" id="world-cogs" x="74" y="187">$2,700</text>
+            <text class="station-sub" x="74" y="199">click to drill down</text>
+          </g>
         </g>
-        <g transform="translate(560 141)"><polygon class="top" points="0,31 72,0 144,31 72,65"/><polygon class="left" points="0,31 72,65 72,121 0,87"/><polygon class="right" points="144,31 72,65 72,121 144,87"/><path d="M35 31h74v34H35Z" fill="#eff2fb"/><path d="M46 47h51M46 56h34" stroke="#7184b8" stroke-width="2"/><path d="M18 88h108" stroke="#657cae" stroke-width="3"/><circle cx="38" cy="86" r="4" fill="#e9bd69"/><circle cx="70" cy="101" r="4" fill="#e9bd69"/><circle cx="103" cy="84" r="4" fill="#e9bd69"/>
-          <g class="hotspot" data-section="opex" tabindex="0" role="button" aria-label="Open operating expense statement lines"><ellipse class="hit" cx="72" cy="70" rx="85" ry="77"/><text class="station-label" x="72" y="139">PREP TABLE · OVERHEAD</text><text class="station-value" id="world-opex" x="72" y="152">$2,875</text></g>
+        <g transform="translate(560 133)">
+          <polygon class="top" points="0,31 72,0 144,31 72,65"/>
+          <polygon class="left" points="0,31 72,65 72,121 0,87"/>
+          <polygon class="right" points="144,31 72,65 72,121 144,87"/>
+          <path d="M35 31h74v34H35Z" fill="#eff2fb"/>
+          <path d="M46 47h51M46 56h34" stroke="#7184b8" stroke-width="2"/>
+          <path d="M18 88h108" stroke="#657cae" stroke-width="3"/>
+          <circle cx="38" cy="86" r="4" fill="#e9bd69"/>
+          <circle cx="70" cy="101" r="4" fill="#e9bd69"/>
+          <circle cx="103" cy="84" r="4" fill="#e9bd69"/>
+          <g class="hotspot" data-section="opex" tabindex="0" role="button" aria-label="Inspect operating expenses">
+            <ellipse class="hit" cx="72" cy="70" rx="85" ry="77"/>
+            <text class="station-label" x="72" y="139">PREP TABLE · OVERHEAD</text>
+            <text class="station-value" id="world-opex" x="72" y="153">$2,895</text>
+          </g>
         </g>
-        <g transform="translate(770 73)"><polygon class="top" points="0,43 72,9 144,43 72,78"/><polygon class="left" points="0,43 72,78 72,150 0,115"/><polygon class="right" points="144,43 72,78 72,150 144,115"/><path d="M24 91h96v32H24Z" fill="#eef2fb"/><circle class="coin" cx="72" cy="88" r="23"/><text class="money" x="72" y="93">$</text><path d="M37 110h70" stroke="#8498cb" stroke-width="3"/>
-          <g class="hotspot" data-section="net" tabindex="0" role="button" aria-label="Open net profit statement line"><ellipse class="hit" cx="72" cy="88" rx="88" ry="89"/><text class="station-label" x="72" y="170">PASS · BOTTOM LINE</text><text class="station-value" id="world-net" x="72" y="183">$2,915</text></g>
+        <g transform="translate(770 65)">
+          <polygon class="top" points="0,43 72,9 144,43 72,78"/>
+          <polygon class="left" points="0,43 72,78 72,150 0,115"/>
+          <polygon class="right" points="144,43 72,78 72,150 144,115"/>
+          <path d="M24 91h96v32H24Z" fill="#eef2fb"/>
+          <circle class="coin" cx="72" cy="88" r="23"/>
+          <text class="money" x="72" y="93">$</text>
+          <path d="M37 110h70" stroke="#8498cb" stroke-width="3"/>
+          <g class="hotspot" data-section="net" tabindex="0" role="button" aria-label="Inspect net profit statement line">
+            <ellipse class="hit" cx="72" cy="88" rx="88" ry="89"/>
+            <text class="station-label" x="72" y="170">PASS · BOTTOM LINE</text>
+            <text class="station-value" id="world-net" x="72" y="184">$2,715</text>
+          </g>
         </g>
-        <g transform="translate(922 214)"><circle class="person" cx="0" cy="-27" r="9" fill="#c98968"/><path d="M-10-27q10-15 20 0" fill="#fff"/><path d="M-9-17H9l6 32H-15Z" fill="#d28b67"/><path d="m-6 15-4 13m16-13 4 13" stroke="#35405b" stroke-width="4"/><path d="M-22 8h43" stroke="#5f74ae" stroke-width="2"/><text class="station-label" x="0" y="42">OWNER</text></g>
-      </svg><span class="world-caption">Refined voxel · click a station · values are a planning example</span>
+        <g transform="translate(922 206)">
+          <circle class="person" cx="0" cy="-27" r="9" fill="#c98968"/>
+          <path d="M-10-27q10-15 20 0" fill="#fff"/>
+          <path d="M-9-17H9l6 32H-15Z" fill="#d28b67"/>
+          <path d="m-6 15-4 13m16-13 4 13" stroke="#35405b" stroke-width="4"/>
+          <path d="M-22 8h43" stroke="#5f74ae" stroke-width="2"/>
+          <text class="station-label" x="0" y="42">OWNER</text>
+        </g>
+      </svg>
+      <span class="world-caption">Refined voxel · click a station · sample planning figures</span>
     </section>
 
-    <div class="workbench">
-      <section class="statement" aria-labelledby="statement-title"><div class="statement-head"><div><h2 id="statement-title">Profit &amp; loss statement</h2><p>For the month ended <span id="statement-date">November 30, 2026</span> · accrual view · planning example</p></div><span class="currency">USD</span></div>
-        <table class="statement-table"><thead><tr><th>Account</th><th>Basis</th><th class="amount">Amount</th></tr></thead><tbody>
-          <tr class="section" id="sec-sales"><td colspan="3">INCOME</td></tr>
-          <tr class="line" data-line="sales" tabindex="0"><td class="item">Net sales</td><td class="muted-cell">Sold quantity × selling price, less discounts</td><td class="amount" id="amount-sales">$8,420</td></tr>
-          <tr class="section" id="sec-cogs"><td colspan="3">COST OF GOODS SOLD</td></tr>
-          <tr class="line" data-line="cogs" tabindex="0"><td class="item">Item costs (COGS)</td><td class="muted-cell">Units sold × fixed cost per item</td><td class="amount" id="amount-cogs">$2,610</td></tr>
-          <tr class="total gross" data-line="gross" tabindex="0"><td>Gross profit</td><td class="muted-cell">Net sales − COGS</td><td class="amount" id="amount-gross">$5,810</td></tr>
-          <tr class="section" id="sec-opex"><td colspan="3">OPERATING EXPENSES</td></tr>
-          <tr class="line" data-line="rent" tabindex="0"><td class="item">Rent</td><td class="muted-cell">Monthly occupancy</td><td class="amount"><input class="editable expense" data-key="rent" aria-label="Rent amount" type="number" min="0" step="10" value="750"></td></tr>
-          <tr class="line" data-line="payroll" tabindex="0"><td class="item">Payroll</td><td class="muted-cell">Wages + benefits</td><td class="amount"><input class="editable expense" data-key="payroll" aria-label="Payroll amount" type="number" min="0" step="10" value="1800"></td></tr>
-          <tr class="line" data-line="utilities" tabindex="0"><td class="item">Utilities</td><td class="muted-cell">Power, water, internet</td><td class="amount"><input class="editable expense" data-key="utilities" aria-label="Utilities amount" type="number" min="0" step="10" value="125"></td></tr>
-          <tr class="line" data-line="delivery" tabindex="0"><td class="item">Delivery subsidy (shop-covered)</td><td class="muted-cell">Courier fee less customer pass-through</td><td class="amount"><input class="editable expense" data-key="delivery" aria-label="Shop-covered courier expense amount" type="number" min="0" step="10" value="90"></td></tr>
-          <tr class="line" data-line="marketing" tabindex="0"><td class="item">Marketing</td><td class="muted-cell">Facebook ads + promotion</td><td class="amount"><input class="editable expense" data-key="marketing" aria-label="Marketing expense amount" type="number" min="0" step="10" value="80"></td></tr>
-          <tr class="line" data-line="supplies" tabindex="0"><td class="item">Non-ingredient supplies</td><td class="muted-cell">Cleaning / office supplies</td><td class="amount"><input class="editable expense" data-key="supplies" aria-label="Non ingredient supplies expense amount" type="number" min="0" step="10" value="50"></td></tr>
-          <tr class="total" data-line="opex" tabindex="0"><td>Total operating expenses</td><td class="muted-cell">Listed expenses</td><td class="amount" id="amount-opex">$2,875</td></tr>
-          <tr class="net" data-line="net" tabindex="0"><td>Estimated net profit</td><td class="muted-cell">Before tax · owner draws separate</td><td class="amount" id="amount-net">$2,915</td></tr>
-        </tbody></table>
-        <div class="statement-foot"><span class="formula">Net profit = net sales − estimated COGS − operating expenses.</span> Tax, depreciation, debt interest, and partner distributions are not modeled in this draft.</div>
-      </section>
-      <aside class="detail" id="detail-panel" aria-live="polite"><div class="detail-empty"><b>Choose a station or statement line</b>Sales, ingredients, overhead, and the bottom line open a short explanation here. You can edit the blue-underlined statement amounts directly.</div></aside>
-    </div>
-    <section class="cash-strip" aria-label="Cash reconciliation, separate from profit"><div class="cash-cell"><span>CASH VIEW · recorded payments</span><b>$7,750</b><div class="cash-note">Collections, not sales</div></div><div class="cash-cell"><span>Inventory bought</span><b>−$1,140</b><div class="cash-note">Cash outflow; remains inventory until used</div></div><div class="cash-cell"><span>Operating bills paid</span><b>−$2,500</b><div class="cash-note">Illustrative paid amount</div></div><div class="cash-cell"><span>Net cash movement</span><b class="cash-total">+$4,110</b><div class="cash-note">Before opening balance / supplier debt</div></div></section>
-    <p class="source">Workbook model basis: Orders, OrderItems, Payments, PurchaseReceipts, PurchaseLines, StockMovements, InventoryItems, Settings. All statement amounts above are synthetic design figures. Cash view is illustrative and separate from profit.</p>
+    <!-- Main tabbed statement card -->
+    <section class="main-card" aria-label="Monthly statement views">
+      <div class="tabbar">
+        <div class="tablist" role="tablist" aria-label="Statement sections">
+          <button class="tab-btn" role="tab" id="tab-pnl" aria-selected="true" aria-controls="panel-pnl" data-tab="pnl" type="button">
+            P&amp;L Statement
+          </button>
+          <button class="tab-btn" role="tab" id="tab-cogs" aria-selected="false" aria-controls="panel-cogs" data-tab="cogs" type="button">
+            COGS Breakdown
+            <span class="tab-pill warn" id="tab-cogs-pill">1 uncosted</span>
+          </button>
+          <button class="tab-btn" role="tab" id="tab-variance" aria-selected="false" aria-controls="panel-variance" data-tab="variance" type="button">
+            Cash &amp; Variance
+            <span class="tab-pill" id="tab-var-pill">$35.00 var</span>
+          </button>
+        </div>
+        <div class="tabbar-meta">
+          <span id="period-meta">Period ended <strong id="statement-date">December 31, 2026</strong> · Asia/Phnom_Penh</span>
+          <span class="currency">USD · accrual view</span>
+        </div>
+      </div>
+
+      <!-- TAB 1: P&L STATEMENT (LEVEL 1) -->
+      <div class="tabpanel" id="panel-pnl" role="tabpanel" aria-labelledby="tab-pnl">
+        <div class="workbench">
+          <div class="statement-col">
+            <div class="statement-head">
+              <div>
+                <h2><span class="level-tag">Level 1</span>Profit &amp; loss statement</h2>
+                <p>Net sales = item subtotal − discounts (excludes tax &amp; pass-through delivery fees). Cash flow is tracked separately below.</p>
+              </div>
+              <button class="btn btn-primary" type="button" id="jump-cogs-btn">Inspect COGS Breakdown →</button>
+            </div>
+
+            <div class="mini-kpi-row">
+              <div class="mini-kpi">
+                <span>Net sales</span>
+                <strong id="kpi-sales">$8,310.00</strong>
+                <small id="kpi-sales-sub">$8,490.00 − $180.00 disc.</small>
+              </div>
+              <div class="mini-kpi">
+                <span>Gross profit</span>
+                <strong id="kpi-gross">$5,610.00</strong>
+                <small id="kpi-gross-sub">67.5% margin · 99.0% rev costed</small>
+              </div>
+              <div class="mini-kpi">
+                <span>Total OpEx</span>
+                <strong id="kpi-opex">$2,895.00</strong>
+                <small>6 categories · editable below</small>
+              </div>
+              <div class="mini-kpi">
+                <span>Est. net profit</span>
+                <strong id="kpi-net">$2,715.00</strong>
+                <small id="kpi-net-sub">32.7% net margin · pre-tax</small>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="statement-table">
+                <thead>
+                  <tr>
+                    <th>Account</th>
+                    <th>Basis / Source</th>
+                    <th class="amount">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="section"><td colspan="3">INCOME (EXCL. VAT $160.00 &amp; DELIVERY PASS-THROUGH $120.00)</td></tr>
+                  <tr class="line" data-line="subtotal" tabindex="0">
+                    <td class="item-sub">Gross item subtotal</td>
+                    <td class="muted-cell">OrderItems qty × selling price</td>
+                    <td class="amount" id="amount-subtotal">$8,490.00</td>
+                  </tr>
+                  <tr class="line" data-line="discounts" tabindex="0">
+                    <td class="item-sub">Less: Order &amp; item discounts</td>
+                    <td class="muted-cell">Allocated pro-rata to SKUs</td>
+                    <td class="amount" id="amount-discounts">−$180.00</td>
+                  </tr>
+                  <tr class="total" data-line="sales" tabindex="0">
+                    <td>Net sales</td>
+                    <td class="muted-cell"><span id="pnl-unit-count">1,760</span> units sold · excl. tax &amp; pass-through</td>
+                    <td class="amount" id="amount-sales">$8,310.00</td>
+                  </tr>
+
+                  <tr class="section"><td colspan="3">COST OF GOODS SOLD</td></tr>
+                  <tr class="line" data-line="cogs-ing" tabindex="0">
+                    <td class="item">Standard ingredient COGS</td>
+                    <td class="muted-cell">Recipe snapshots × qty sold</td>
+                    <td class="amount" id="amount-cogs-ing">$2,114.60</td>
+                  </tr>
+                  <tr class="line" data-line="cogs-pkg" tabindex="0">
+                    <td class="item">Direct product packaging COGS</td>
+                    <td class="muted-cell">Sleeves, boxes, cups · not in OpEx</td>
+                    <td class="amount" id="amount-cogs-pkg">$486.20</td>
+                  </tr>
+                  <tr class="line" data-line="cogs-uncosted" tabindex="0">
+                    <td class="item">Uncosted / legacy sales <span class="chip warn" id="pnl-uncosted-chip">20 units</span></td>
+                    <td class="muted-cell">Blank cost snapshot · margin incomplete</td>
+                    <td class="amount" id="amount-cogs-uncosted">—</td>
+                  </tr>
+                  <tr class="line" data-line="cogs-waste" tabindex="0">
+                    <td class="item">Waste, shrinkage &amp; stock variance</td>
+                    <td class="muted-cell" id="pnl-waste-basis">$64.20 waste + $35.00 variance</td>
+                    <td class="amount" id="amount-cogs-waste">$99.20</td>
+                  </tr>
+                  <tr class="total" data-line="cogs" tabindex="0">
+                    <td>Total known COGS <button class="link-inline" type="button" data-goto-tab="cogs">Drill down →</button></td>
+                    <td class="muted-cell" id="pnl-cogs-cov">99.0% revenue costed (ex. uncosted)</td>
+                    <td class="amount" id="amount-cogs">$2,700.00</td>
+                  </tr>
+
+                  <tr class="gross" data-line="gross" tabindex="0">
+                    <td>Gross profit <span class="chip info" id="pnl-gross-margin">67.5%</span></td>
+                    <td class="muted-cell" id="pnl-gross-note">Std costed margin: 68.4%</td>
+                    <td class="amount" id="amount-gross">$5,610.00</td>
+                  </tr>
+
+                  <tr class="section"><td colspan="3">OPERATING EXPENSES (EDITABLE)</td></tr>
+                  <tr class="line" data-line="rent" tabindex="0">
+                    <td class="item">Rent</td>
+                    <td class="muted-cell">Monthly occupancy</td>
+                    <td class="amount"><input class="editable expense" data-key="rent" aria-label="Rent amount" type="number" min="0" step="10" value="750"></td>
+                  </tr>
+                  <tr class="line" data-line="payroll" tabindex="0">
+                    <td class="item">Payroll</td>
+                    <td class="muted-cell">Wages + benefits</td>
+                    <td class="amount"><input class="editable expense" data-key="payroll" aria-label="Payroll amount" type="number" min="0" step="10" value="1800"></td>
+                  </tr>
+                  <tr class="line" data-line="utilities" tabindex="0">
+                    <td class="item">Utilities</td>
+                    <td class="muted-cell">Power, water, internet</td>
+                    <td class="amount"><input class="editable expense" data-key="utilities" aria-label="Utilities amount" type="number" min="0" step="10" value="125"></td>
+                  </tr>
+                  <tr class="line" data-line="delivery" tabindex="0">
+                    <td class="item">Delivery subsidy (shop-covered)</td>
+                    <td class="muted-cell">$210 courier less $120 pass-through</td>
+                    <td class="amount"><input class="editable expense" data-key="delivery" aria-label="Shop-covered courier expense amount" type="number" min="0" step="10" value="90"></td>
+                  </tr>
+                  <tr class="line" data-line="marketing" tabindex="0">
+                    <td class="item">Marketing</td>
+                    <td class="muted-cell">Facebook ads + promotion</td>
+                    <td class="amount"><input class="editable expense" data-key="marketing" aria-label="Marketing expense amount" type="number" min="0" step="10" value="80"></td>
+                  </tr>
+                  <tr class="line" data-line="supplies" tabindex="0">
+                    <td class="item">Non-ingredient supplies</td>
+                    <td class="muted-cell">Cleaning, office, generic checkout bags</td>
+                    <td class="amount"><input class="editable expense" data-key="supplies" aria-label="Non-ingredient supplies expense amount" type="number" min="0" step="10" value="50"></td>
+                  </tr>
+                  <tr class="total" data-line="opex" tabindex="0">
+                    <td>Total operating expenses</td>
+                    <td class="muted-cell">Sum of 6 listed categories</td>
+                    <td class="amount" id="amount-opex">$2,895.00</td>
+                  </tr>
+                  <tr class="net" data-line="net" tabindex="0">
+                    <td>Estimated net profit</td>
+                    <td class="muted-cell">Before tax · owner draws separate</td>
+                    <td class="amount" id="amount-net">$2,715.00</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="statement-foot">
+              <strong>Formula:</strong> Net profit = Net sales − Total COGS − Operating expenses. Direct product packaging (sleeves, boxes, cups) is counted strictly in COGS, never repeated in Non-ingredient supplies. Income tax, depreciation, debt interest, and owner draws are excluded from this draft.
+            </div>
+          </div>
+
+          <aside class="detail" id="detail-panel" aria-live="polite">
+            <div class="detail-empty">
+              <b>Select a station or statement line</b>
+              Click any row in the P&amp;L or any voxel kitchen station to inspect its basis, source records, and live unit-cost breakdown. To drill into SKU recipes and sample orders, switch to <b>COGS Breakdown</b>.
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- TAB 2: COGS BREAKDOWN (LEVELS 2 & 3) -->
+      <div class="tabpanel" id="panel-cogs" role="tabpanel" aria-labelledby="tab-cogs" hidden>
+        <div class="cogs-view">
+          <div>
+            <div class="section-head-row" style="margin-bottom:12px">
+              <div>
+                <h2><span class="level-tag">Level 2</span>4-line COGS split</h2>
+                <p>Separates recipe ingredients, direct product packaging, uncosted legacy sales, and actual waste/variance.</p>
+              </div>
+              <button class="btn" type="button" data-goto-tab="variance">Reconcile vs. Receipts (L6) →</button>
+            </div>
+            <div class="split-grid" id="split-grid"></div>
+          </div>
+
+          <div class="mix-bar-card">
+            <div class="mix-bar-head">
+              <strong>Known COGS Composition · <span id="mix-total-label">$2,700.00</span></strong>
+              <span class="muted">Excludes uncosted sales (<span id="mix-uncosted-label">20 units · $84.00 net</span>)</span>
+            </div>
+            <div class="mix-bar-track" id="mix-bar-track" aria-hidden="true"></div>
+            <div class="mix-legend" id="mix-legend"></div>
+          </div>
+
+          <div>
+            <div class="section-head-row" style="margin-bottom:10px">
+              <div>
+                <h2><span class="level-tag">Level 3</span>COGS by Product / SKU</h2>
+                <p>Click any row to open the slide-over drawer with <b>Sample Orders (L4)</b> and <b>Recipe Version &amp; Components (L5)</b>.</p>
+              </div>
+              <div class="sku-toolbar">
+                <div class="filter-group">
+                  <input class="search-input" id="sku-search" type="search" placeholder="Search product or SKU..." aria-label="Filter products by name or SKU">
+                  <div class="seg" role="group" aria-label="Cost coverage filter">
+                    <button type="button" data-sku-filter="all" class="on" id="filter-all">All (7)</button>
+                    <button type="button" data-sku-filter="costed" id="filter-costed">Costed (6)</button>
+                    <button type="button" data-sku-filter="uncosted" id="filter-uncosted">Uncosted (1)</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sku-table-shell">
+              <div class="table-wrap">
+                <table class="sku-table" aria-label="COGS breakdown by product">
+                  <thead>
+                    <tr>
+                      <th>Product / SKU</th>
+                      <th class="num">Qty sold</th>
+                      <th class="num">Net sales</th>
+                      <th class="num">Avg price</th>
+                      <th class="num">Unit cost</th>
+                      <th class="num">Total COGS</th>
+                      <th class="num">Gross profit</th>
+                      <th class="num">Margin</th>
+                      <th>Coverage</th>
+                      <th class="share-cell">Share of std COGS</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sku-tbody"></tbody>
+                  <tfoot id="sku-tfoot"></tfoot>
+                </table>
+              </div>
+              <div id="sku-empty" class="sku-empty" hidden>
+                <strong>No matching products</strong>
+                <span id="sku-empty-msg">Try clearing your search or switching the coverage filter.</span>
+                <div style="margin-top:10px">
+                  <button class="btn" type="button" id="clear-sku-filter">Clear filters</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CASH & VARIANCE (LEVEL 6 + CASH RECON) -->
+      <div class="tabpanel" id="panel-variance" role="tabpanel" aria-labelledby="tab-variance" hidden>
+        <div class="cv-grid">
+          <div class="panel-box">
+            <div class="panel-box-head">
+              <div>
+                <h3><span class="level-tag">Level 6</span>Variance vs. actual receipts</h3>
+                <p>Inventory roll-forward (WAC valuation) reconciled against standard COGS sold.</p>
+              </div>
+              <span class="chip ok" id="l6-status-chip">Reconciled ✓ $0.00 delta</span>
+            </div>
+            <div id="l6-edit-banner" class="callout warn" style="margin:12px 16px 0" hidden></div>
+            <table class="recon-table" aria-label="Inventory roll-forward and usage variance reconciliation">
+              <tbody id="l6-tbody"></tbody>
+            </table>
+            <div class="sub-table-wrap">
+              <h4>Variance drivers ($35.00 unfavorable · illustrative baseline)</h4>
+              <table class="mini-table">
+                <thead>
+                  <tr><th>Driver</th><th>Category</th><th class="num">Impact</th></tr>
+                </thead>
+                <tbody id="var-drivers-tbody"></tbody>
+              </table>
+            </div>
+            <div class="sub-table-wrap">
+              <h4>Valued waste &amp; spoilage log (StockMovements · $64.20)</h4>
+              <table class="mini-table">
+                <thead>
+                  <tr><th>Date</th><th>Item / Reason</th><th class="num">Qty</th><th class="num">Value</th></tr>
+                </thead>
+                <tbody id="waste-log-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <div class="panel-box-head">
+              <div>
+                <h3>Cash flow &amp; pass-through reconciliation</h3>
+                <p>Kept strictly separate from accrual P&amp;L profit.</p>
+              </div>
+              <span class="chip neutral">Payments + Receipts</span>
+            </div>
+            <table class="recon-table" aria-label="Cash movement reconciliation">
+              <tbody id="cash-recon-tbody"></tbody>
+            </table>
+            <div class="sub-table-wrap">
+              <h4>Delivery fee pass-through vs. shop-covered courier</h4>
+              <table class="mini-table">
+                <thead>
+                  <tr><th>Line</th><th>Where it appears</th><th class="num">Amount</th></tr>
+                </thead>
+                <tbody id="delivery-recon-tbody"></tbody>
+              </table>
+            </div>
+            <div class="sub-table-wrap">
+              <h4>Profit-to-cash bridge (sample close)</h4>
+              <div class="callout info" id="cash-bridge-note"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Always-visible Cash Strip (separate from P&L) -->
+    <section class="cash-strip" aria-label="Cash reconciliation summary, separate from profit">
+      <div class="cash-cell">
+        <span>Payments collected</span>
+        <b id="strip-collected">$7,920</b>
+        <div class="cash-note">$7,640 goods · $160 tax · $120 delivery</div>
+      </div>
+      <div class="cash-cell">
+        <span>Inventory bought (paid)</span>
+        <b id="strip-inv-paid">−$2,460</b>
+        <div class="cash-note">$2,810 received · $350 unpaid bills</div>
+      </div>
+      <div class="cash-cell">
+        <span>Operating bills paid</span>
+        <b id="strip-opex-paid">−$2,500</b>
+        <div class="cash-note" id="strip-opex-note">$2,895 OpEx · $395 unpaid · $90 subsidy</div>
+      </div>
+      <div class="cash-cell">
+        <span>Net cash movement</span>
+        <b class="pos" id="strip-net-cash">+$2,840</b>
+        <div class="cash-note">After $120 courier pass-through · sep. from profit</div>
+      </div>
+    </section>
+
+    <p class="source">
+      Proposed workbook model: <code>Orders</code>, <code>OrderItems</code> (<code>unit_cost_minor_snapshot</code>, <code>product_cost_history_id</code>), <code>Payments</code>, <code>PurchaseReceipts</code>, <code>PurchaseLines</code>, <code>StockMovements</code>, <code>InventoryItems</code>, <code>Recipes</code>, <code>RecipeIngredients</code>, <code>InventoryCostHistory</code>, <code>ProductCostHistory</code>, <code>Settings</code>. All figures above are synthetic sample data — not connected to the live POS.
+    </p>
   </main>
+
+  <!-- Accessible Slide-Over Drill-Down Drawer (Levels 4–5) -->
+  <dialog class="drill-drawer" id="drill-drawer" aria-labelledby="drawer-title">
+    <div class="drawer-head">
+      <div class="drawer-head-row">
+        <nav class="drawer-crumbs" id="drawer-crumbs" aria-label="Drill-down breadcrumb"></nav>
+        <button class="drawer-close" id="drawer-close" type="button" aria-label="Close drill-down drawer">×</button>
+      </div>
+      <h2 class="drawer-title" id="drawer-title">Drill-down</h2>
+      <div class="drawer-sub" id="drawer-sub"></div>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+    <div class="drawer-foot" id="drawer-foot"></div>
+  </dialog>
+
   <script>
-    (function(){
-      var state={month:10,year:2026,rent:750,payroll:1800,utilities:125,delivery:90,marketing:80,supplies:50,items:[{name:'Brownies',qty:20,price:3.5,cost:.5025},{name:'Celebration cake',qty:20,price:50,cost:20},{name:'Croissants',qty:500,price:4,cost:.8},{name:'Bread',qty:500,price:6,cost:2},{name:'Coffee',qty:500,price:3,cost:1},{name:'Other pastry',qty:200,price:4.25,cost:1.5}]};
-      var months=['January','February','March','April','May','June','July','August','September','October','November','December'];
-      var copy={sales:{title:'Sales at the front counter',kicker:'INCOME',desc:'Order-item rows show quantity sold multiplied by selling price. Discounts reduce net sales. Payments are separate because sales can be completed before they are fully collected.',rows:[['Source','Orders + OrderItems'],['Discounts','Deducted from item subtotal'],['Tax','Shown separately from sales']]},cogs:{title:'Fixed cost per sold item',kicker:'COST OF GOODS SOLD',desc:'Each product has a provided standard cost per piece. For every order line, quantity sold multiplied by that fixed item cost becomes COGS. No recipe or ingredient item setup is required for this method.',rows:[['Calculation','Quantity sold x fixed cost'],['Cost is set on','Each product / SKU'],['Historical record','Snapshot cost on order line']]},gross:{title:'Gross profit',kicker:'SALES LESS ITEM COSTS',desc:'Shows what remains after fixed item costs for sold units, before rent, payroll, utilities, and other operating costs.',rows:[['Formula','Net sales - COGS'],['Current margin','Calculated from this statement'],['Not included','Operating expenses']]},rent:{title:'Rent',kicker:'OPERATING EXPENSE',desc:'Occupancy cost for the period. Record the period and payment timing separately.',rows:[['Current amount','Editable in statement'],['Recommended fields','Amount, due date, paid date'],['Cash timing','Track separately from P&L']]},payroll:{title:'Payroll',kicker:'OPERATING EXPENSE',desc:'Record the payroll total for the period. If production labor is included in fixed item costs, do not count that same labor again here.',rows:[['Current amount','Editable in statement'],['Recommended fields','Pay period, team, amount'],['Avoid','Counting labor in both COGS and expenses']]},utilities:{title:'Utilities',kicker:'OPERATING EXPENSE',desc:'Power, water, internet, and similar operating bills.',rows:[['Current amount','Editable in statement'],['Recommended fields','Vendor, bill date, paid date'],['Cash timing','Track separately from P&L']]},delivery:{title:'Delivery',kicker:'OPERATING EXPENSE',desc:'Courier and fulfillment costs paid by the bakery. Customer delivery fees, if charged, should be tracked separately as income.',rows:[['Current amount','Editable in statement'],['Examples','Courier, delivery partner'],['Customer fee','Shown separately from courier cost']]},marketing:{title:'Marketing',kicker:'OPERATING EXPENSE',desc:'Paid promotion such as Facebook ads and other marketing costs.',rows:[['Current amount','Editable in statement'],['Examples','Facebook ads, promotions'],['Recommended fields','Platform, dates, amount']]},supplies:{title:'Non-ingredient supplies',kicker:'OPERATING EXPENSE',desc:'Cleaning, office, and other supplies not included in a product fixed cost. Packaging already included in the per-item cost should not be counted again here.',rows:[['Current amount','Editable in statement'],['Examples','Cleaning, office supplies'],['Ingredient purchases','Track as inventory / cash movement']]},opex:{title:'Operating expenses',kicker:'OVERHEAD',desc:'Costs outside the fixed product costs: rent, payroll, utilities, delivery, marketing, and non-ingredient supplies.',rows:[['Included','Six listed expense categories'],['Current total','Calculated from listed rows'],['Ingredient purchases','Not added here as another expense']]},net:{title:'Profit at the pass',kicker:'BOTTOM LINE',desc:'Net profit after fixed item costs and listed operating expenses. It is not cash balance; owner or partner draws are not deducted here.',rows:[['Formula','Sales - COGS - operating costs'],['Tax status','Before tax'],['Partner review','Agree policy after close']]}}};
-      var $=function(id){return document.getElementById(id)};var fmt=function(n){var v=Math.round(Number(n)||0);return (v<0?'−':'')+'$'+Math.abs(v).toLocaleString('en-US')};
-      function values(){document.querySelectorAll('.expense').forEach(function(input){state[input.dataset.key]=Math.max(0,Number(input.value)||0)})}
-      function salesTotal(){return state.items.reduce(function(sum,line){return sum+Math.max(0,Number(line.qty)||0)*Math.max(0,Number(line.price)||0)},0)}
-      function cogsTotal(){return state.items.reduce(function(sum,line){return sum+Math.max(0,Number(line.qty)||0)*Math.max(0,Number(line.cost)||0)},0)}
-      function render(){values();var sales=salesTotal(),cogs=cogsTotal(),gross=sales-cogs,opex=state.rent+state.payroll+state.utilities+state.delivery+state.marketing+state.supplies,net=gross-opex;$('amount-sales').textContent=fmt(sales);$('amount-cogs').textContent=fmt(cogs);$('amount-gross').textContent=fmt(gross);$('amount-opex').textContent=fmt(opex);$('amount-net').textContent=fmt(net);$('amount-net').style.color=net<0?'var(--red)':'#253f78';$('world-sales').textContent=fmt(sales);$('world-cogs').textContent=fmt(cogs);$('world-opex').textContent=fmt(opex);$('world-net').textContent=fmt(net);document.querySelectorAll('.line[data-line]').forEach(function(row){row.classList.remove('selected')});}
-      function money2(n){return '$'+(Number(n)||0).toFixed(2)}
-      function appendSalesBreakdown(body){var wrap=document.createElement('div');wrap.className='ingredient-breakdown';var heading=document.createElement('div');heading.className='ingredient-heading';heading.innerHTML='<b>Sales by item</b><span>Illustrative order lines</span>';wrap.appendChild(heading);var table=document.createElement('table');table.className='ingredient-table';var thead=document.createElement('thead');var head=document.createElement('tr');['Product','Qty','Price','Sales'].forEach(function(label){var th=document.createElement('th');th.textContent=label;head.appendChild(th)});thead.appendChild(head);table.appendChild(thead);var tbody=document.createElement('tbody');state.items.forEach(function(line){var tr=document.createElement('tr');[line.name,String(line.qty),money2(line.price),money2(line.qty*line.price)].forEach(function(value){var td=document.createElement('td');td.textContent=value;tr.appendChild(td)});tbody.appendChild(tr)});table.appendChild(tbody);wrap.appendChild(table);var note=document.createElement('div');note.className='ingredient-unit-note';note.textContent='Illustrative item subtotal $8,420; discounts $0. Tax is excluded from net sales.';wrap.appendChild(note);body.appendChild(wrap)}
-      function appendCogsBreakdown(body){var wrap=document.createElement('div');wrap.className='ingredient-breakdown';var heading=document.createElement('div');heading.className='ingredient-heading';heading.innerHTML='<b>Fixed cost by sold item</b><span>Provided cost ? editable</span>';wrap.appendChild(heading);var table=document.createElement('table');table.className='ingredient-table';var thead=document.createElement('thead');var head=document.createElement('tr');['Product','Qty','Cost / piece','COGS'].forEach(function(label){var th=document.createElement('th');th.textContent=label;head.appendChild(th)});thead.appendChild(head);table.appendChild(thead);var tbody=document.createElement('tbody');state.items.forEach(function(line,index){var tr=document.createElement('tr');var name=document.createElement('td');name.textContent=line.name;tr.appendChild(name);var qty=document.createElement('td');qty.textContent=String(line.qty);tr.appendChild(qty);var costCell=document.createElement('td');var cost=document.createElement('input');cost.type='number';cost.min='0';cost.step='0.0001';cost.value=line.cost;cost.setAttribute('aria-label',line.name+' fixed cost per piece');cost.dataset.itemCost=String(index);costCell.appendChild(cost);tr.appendChild(costCell);var total=document.createElement('td');total.dataset.itemCogs=String(index);total.textContent=money2(line.qty*line.cost);tr.appendChild(total);tbody.appendChild(tr)});table.appendChild(tbody);wrap.appendChild(table);var note=document.createElement('div');note.className='ingredient-unit-note';note.textContent='Example: 20 brownies ? $0.5025 provided cost = $10.05 COGS. Change a fixed item cost to see monthly COGS update.';wrap.appendChild(note);wrap.addEventListener('input',function(event){var input=event.target;if(input.dataset.itemCost===undefined)return;var index=Number(input.dataset.itemCost);if(!state.items[index])return;state.items[index].cost=Math.max(0,Number(input.value)||0);wrap.querySelector('[data-item-cogs="'+index+'"]').textContent=money2(state.items[index].qty*state.items[index].cost);render();var detailAmount=$('detail-amount');if(detailAmount)detailAmount.textContent=money2(cogsTotal())});body.appendChild(wrap)}
-      function details(key){var d=copy[key];if(!d)return;var amount='';if(key==='sales')amount=fmt(salesTotal());else if(key==='cogs')amount=fmt(cogsTotal());else if(key==='gross')amount=fmt(salesTotal()-cogsTotal());else if(key==='opex')amount=fmt(state.rent+state.payroll+state.utilities+state.delivery+state.marketing+state.supplies);else if(key==='net')amount=fmt(salesTotal()-cogsTotal()-state.rent-state.payroll-state.utilities-state.delivery-state.marketing-state.supplies);else amount=fmt(state[key]||0);var panel=$('detail-panel');panel.replaceChildren();var top=document.createElement('div');top.className='detail-top';var close=document.createElement('button');close.className='close-detail';close.type='button';close.setAttribute('aria-label','Close detail');close.textContent='×';close.addEventListener('click',function(){panel.classList.remove('open')});top.appendChild(close);var kicker=document.createElement('div');kicker.className='detail-kicker';kicker.textContent=d.kicker;top.appendChild(kicker);var h=document.createElement('h3');h.textContent=d.title;top.appendChild(h);var p=document.createElement('p');p.textContent=d.desc;top.appendChild(p);var body=document.createElement('div');body.className='detail-body';var value=document.createElement('div');value.className='detail-amount';value.id='detail-amount';value.textContent=amount;body.appendChild(value);var label=document.createElement('div');label.className='detail-label';label.textContent='Statement amount · USD';body.appendChild(label);var list=document.createElement('div');list.className='detail-list';d.rows.forEach(function(x){var r=document.createElement('div');r.className='detail-row';var a=document.createElement('span');a.textContent=x[0];var b=document.createElement('b');b.textContent=x[1];r.append(a,b);list.appendChild(r)});body.appendChild(list);if(key==='sales')appendSalesBreakdown(body);if(key==='cogs')appendCogsBreakdown(body);var note=document.createElement('div');note.className='detail-note';note.textContent='Review this number with the source record before using it in a partner close.';body.appendChild(note);var actions=document.createElement('div');actions.className='detail-actions';var go=document.createElement('button');go.type='button';go.textContent='View statement line';go.addEventListener('click',function(){var row=document.querySelector('[data-line="'+key+'"]');if(row){row.scrollIntoView({behavior:'smooth',block:'center'});row.classList.add('selected');var input=row.querySelector('input');if(input)input.focus()}});actions.appendChild(go);var closeBtn=document.createElement('button');closeBtn.type='button';closeBtn.className='quiet';closeBtn.textContent='Close';closeBtn.addEventListener('click',function(){panel.classList.remove('open')});actions.appendChild(closeBtn);body.appendChild(actions);panel.append(top,body);panel.classList.add('open');}
-      function select(key,node){document.querySelectorAll('.world .hotspot').forEach(function(x){x.classList.toggle('selected',x===node)});document.querySelectorAll('.statement-table tr.line,.statement-table tr.total,.statement-table tr.gross,.statement-table tr.net').forEach(function(x){x.classList.toggle('selected',x.dataset.line===key)});details(key)}
-      document.querySelectorAll('.world .hotspot').forEach(function(node){node.addEventListener('click',function(){select(node.dataset.section,node)});node.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();select(node.dataset.section,node)}})});
-      document.querySelectorAll('.statement-table [data-line]').forEach(function(row){row.addEventListener('click',function(e){if(e.target.tagName==='INPUT')return;select(row.dataset.line,null)});row.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();select(row.dataset.line,null)}})});
-      document.querySelectorAll('input').forEach(function(input){input.addEventListener('input',function(){render();var row=input.closest('[data-line]');if(row)details(row.dataset.line)})});
-      function month(change){state.month+=change;if(state.month<0){state.month=11;state.year--}if(state.month>11){state.month=0;state.year++}$('month-label').textContent=months[state.month]+' '+state.year;$('statement-date').textContent=months[state.month]+' '+new Date(state.year,state.month+1,0).getDate()+', '+state.year}
-      $('month-back').addEventListener('click',function(){month(-1)});$('month-forward').addEventListener('click',function(){month(1)});$('help').addEventListener('click',function(){details('net')});render();
+    (function () {
+      'use strict';
+
+      /* ================= INTEGER-CENT MATH HELPERS =================
+         All monetary storage uses integer cents (1 USD = 100 cents).
+         Unit costs use micro-USD (1 USD = 10,000 units = $0.0001 precision)
+         so fractional costs like $0.5025 never suffer floating-point drift. */
+      var CENTS = 100;
+      var MICRO = 10000;
+      var months = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+
+      function fmtUSD(cents, opts) {
+        opts = opts || {};
+        var v = Math.round(Number(cents) || 0);
+        var sign = v < 0 ? '−' : (opts.plus && v > 0 ? '+' : '');
+        var abs = Math.abs(v);
+        var str = (abs / CENTS).toLocaleString('en-US', {
+          minimumFractionDigits: opts.whole ? 0 : 2,
+          maximumFractionDigits: opts.whole ? 0 : 2
+        });
+        return sign + '$' + str;
+      }
+      function fmtWhole(cents) {
+        var rounded = Math.round((Number(cents) || 0) / CENTS) * CENTS;
+        return fmtUSD(rounded, { whole: true });
+      }
+      function fmtUnitCost(micro) {
+        var val = (Number(micro) || 0) / MICRO;
+        var hasSubCent = (Math.round(Number(micro) || 0) % 100) !== 0;
+        return '$' + val.toFixed(hasSubCent ? 4 : 2);
+      }
+      function fmtPct(num, den) {
+        if (!den || den <= 0) return '—';
+        return ((num / den) * 100).toFixed(1) + '%';
+      }
+      function fmtKHR(khr) {
+        return '៛' + Math.round(Number(khr) || 0).toLocaleString('en-US');
+      }
+      function lineCogsCents(qty, unitMicro) {
+        return Math.round((qty * unitMicro) / 100);
+      }
+      function el(tag, cls, text) {
+        var node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+      }
+
+      /* ================= BASELINE SYNTHETIC SAMPLE DATA ================= */
+      function buildInitialState() {
+        return {
+          month: 11, // December 2026 (matches Chocolate $10.00/kg cost history in README.md)
+          year: 2026,
+          activeTab: 'pnl',
+          skuFilter: 'all',
+          skuSearch: '',
+          selectedPnlLine: null,
+          drawerOpen: false,
+          drawerContext: null, // { type: 'sku' | 'uncosted' | 'waste', skuId, tab: 'recipe'|'orders', orderId }
+          edited: false,
+          // OpEx (integer cents) — fixes initial $2,875 vs $2,895 mismatch
+          opex: {
+            rent: 75000,
+            payroll: 180000,
+            utilities: 12500,
+            delivery: 9000,   // $210.00 total courier less $120.00 customer pass-through
+            marketing: 8000,
+            supplies: 5000    // cleaning, office, generic checkout bags (NOT product sleeves/boxes)
+          },
+          // Baseline inventory & cash figures (integer cents)
+          inventory: {
+            openingWacCents: 142000,    // $1,420.00
+            purchasesCents: 281000,     // $2,810.00 received ($2,460 paid + $350 AP)
+            purchasesPaidCents: 246000, // $2,460.00
+            purchasesApCents: 35000,    // $350.00
+            closingWacCents: 153000,    // $1,530.00
+            wasteCents: 6420,           // $64.20
+            baselineVarianceCents: 3500 // $35.00 unfavorable
+          },
+          cash: {
+            goodsCollectedCents: 764000,     // $7,640.00 (vs $8,310.00 net sales → $670 AR)
+            taxCollectedCents: 16000,        // $160.00 VAT pass-through (excl. from Net sales)
+            deliveryPassCents: 12000,        // $120.00 customer delivery fee (excl. from Net sales)
+            courierTotalBilledCents: 21000,  // $210.00 courier cost ($120 pass + $90 shop subsidy)
+            opexPaidCents: 250000            // $2,500.00 paid
+          },
+          wasteLog: [
+            { date: '2026-12-06', item: 'Lamination butter (temp drop spoilage)', qty: '2.50 kg', cents: 2000 },
+            { date: '2026-12-11', item: 'Butter croissants (over-baked batch)', qty: '18 pcs', cents: 1440 },
+            { date: '2026-12-19', item: 'Sourdough loaves (day-end stale)', qty: '8 loaves', cents: 1600 },
+            { date: '2026-12-27', item: '70% dark chocolate (expired lot)', qty: '1.38 kg', cents: 1380 }
+          ],
+          varianceDrivers: [
+            { driver: 'Spot butter purchase premium vs. standard $8.00/kg', category: 'Price variance', cents: 1800 },
+            { driver: 'Unlogged bench dusting flour & trim loss', category: 'Usage variance', cents: 950 },
+            { driver: 'Morning espresso dial-in shots', category: 'Usage variance', cents: 750 }
+          ],
+          // Products (derived from recipes so README.md Brownies match identically)
+          skus: [
+            {
+              id: 'SKU-BRW-01',
+              name: 'Brownies',
+              category: 'Traybake',
+              qty: 40,
+              priceCents: 350,
+              discountCents: 400,
+              uncosted: false,
+              recipeVersion: 'RCP-BRW-02',
+              effectiveDate: '2026-12-01',
+              yieldQty: 20,
+              costHistoryId: 'PCH-BRW-2026-12',
+              ingUnitMicro: 5900, // $0.5900
+              pkgUnitMicro: 1800, // $0.1800
+              priorVersion: {
+                id: 'RCP-BRW-01',
+                effectiveDate: '2026-11-01',
+                note: 'Chocolate was $9.50/kg (COST-CHC-2026-11) → batch $15.10 / 20 pcs = $0.7550 each. Dec 2026 snapshot ($10.00/kg) created RCP-BRW-02 without rewriting Nov orders.'
+              },
+              components: [
+                { name: 'Flour (All-purpose)', category: 'ingredient', qty: 1, unit: 'kg', unitCostCents: 120, costRef: 'COST-FLR-2026-11', costDate: '2026-11-02' },
+                { name: 'Butter (Unsalted)', category: 'ingredient', qty: 0.5, unit: 'kg', unitCostCents: 800, costRef: 'COST-BTR-2026-11', costDate: '2026-11-14' },
+                { name: 'Sugar (Granulated)', category: 'ingredient', qty: 0.4, unit: 'kg', unitCostCents: 150, costRef: 'COST-SGR-2026-11', costDate: '2026-11-02' },
+                { name: 'Chocolate (70% dark)', category: 'ingredient', qty: 0.6, unit: 'kg', unitCostCents: 1000, costRef: 'COST-CHC-2026-12', costDate: '2026-12-01' },
+                { name: 'Brownie sleeves', category: 'packaging', qty: 20, unit: 'pcs', unitCostCents: 18, costRef: 'COST-SLV-2026-11', costDate: '2026-11-10' }
+              ],
+              orders: [
+                { id: 'ORD-2612-012', date: '2026-12-03 09:15', channel: 'Walk-in', currency: 'USD', fx: 4080, qty: 6, discCents: 0 },
+                { id: 'ORD-2612-041', date: '2026-12-09 14:40', channel: 'Telegram', currency: 'KHR', fx: 4100, qty: 4, discCents: 30 },
+                { id: 'ORD-2612-087', date: '2026-12-18 11:05', channel: 'Pre-order', currency: 'USD', fx: 4090, qty: 12, discCents: 200 },
+                { id: 'ORD-2612-AGG', date: '2026-12-19–30', channel: 'Mixed (9 orders)', currency: 'USD / KHR', fx: 4100, qty: 18, discCents: 170 }
+              ]
+            },
+            {
+              id: 'SKU-CAK-01',
+              name: 'Celebration Cake',
+              category: 'Whole Cake',
+              qty: 20,
+              priceCents: 5000,
+              discountCents: 2000,
+              uncosted: false,
+              recipeVersion: 'RCP-CAK-03',
+              effectiveDate: '2026-11-15',
+              yieldQty: 2,
+              costHistoryId: 'PCH-CAK-2026-11',
+              ingUnitMicro: 180000, // $18.00
+              pkgUnitMicro: 20000,  // $2.00
+              components: [
+                { name: 'Cake flour & sugar mix', category: 'ingredient', qty: 1.2, unit: 'kg', unitCostCents: 200, costRef: 'COST-CFL-2026-11', costDate: '2026-11-02' },
+                { name: 'Butter & whipping cream', category: 'ingredient', qty: 2.0, unit: 'kg', unitCostCents: 800, costRef: 'COST-BTR-2026-11', costDate: '2026-11-14' },
+                { name: 'Chocolate ganache', category: 'ingredient', qty: 1.4, unit: 'kg', unitCostCents: 1000, costRef: 'COST-CHC-2026-12', costDate: '2026-12-01' },
+                { name: 'Eggs & fresh berries', category: 'ingredient', qty: 2, unit: 'lots', unitCostCents: 180, costRef: 'COST-FRT-2026-11', costDate: '2026-11-15' },
+                { name: 'Cake box, board & ribbon', category: 'packaging', qty: 2, unit: 'sets', unitCostCents: 200, costRef: 'COST-CBX-2026-10', costDate: '2026-10-20' }
+              ],
+              orders: [
+                { id: 'ORD-2612-008', date: '2026-12-02 10:00', channel: 'Pre-order', currency: 'USD', fx: 4080, qty: 4, discCents: 500 },
+                { id: 'ORD-2612-054', date: '2026-12-12 16:20', channel: 'Telegram', currency: 'KHR', fx: 4100, qty: 3, discCents: 0 },
+                { id: 'ORD-2612-099', date: '2026-12-22 13:10', channel: 'Delivery', currency: 'USD', fx: 4095, qty: 5, discCents: 750 },
+                { id: 'ORD-2612-AGG', date: '2026-12-23–31', channel: 'Mixed (8 orders)', currency: 'USD / KHR', fx: 4100, qty: 8, discCents: 750 }
+              ]
+            },
+            {
+              id: 'SKU-CRS-01',
+              name: 'Butter Croissants',
+              category: 'Viennoiserie',
+              qty: 500,
+              priceCents: 400,
+              discountCents: 5000,
+              uncosted: false,
+              recipeVersion: 'RCP-CRS-02',
+              effectiveDate: '2026-10-01',
+              yieldQty: 50,
+              costHistoryId: 'PCH-CRS-2026-10',
+              ingUnitMicro: 6500, // $0.65
+              pkgUnitMicro: 1500, // $0.15
+              components: [
+                { name: 'Pastry flour', category: 'ingredient', qty: 3.5, unit: 'kg', unitCostCents: 120, costRef: 'COST-FLR-2026-11', costDate: '2026-11-02' },
+                { name: 'Lamination butter', category: 'ingredient', qty: 3.0, unit: 'kg', unitCostCents: 800, costRef: 'COST-BTR-2026-11', costDate: '2026-11-14' },
+                { name: 'Sugar, yeast & egg wash', category: 'ingredient', qty: 1, unit: 'batch', unitCostCents: 430, costRef: 'COST-YMW-2026-10', costDate: '2026-10-01' },
+                { name: 'Parchment sleeve', category: 'packaging', qty: 50, unit: 'pcs', unitCostCents: 15, costRef: 'COST-PSV-2026-10', costDate: '2026-10-12' }
+              ],
+              orders: [
+                { id: 'ORD-2612-015', date: '2026-12-04 08:05', channel: 'Walk-in', currency: 'KHR', fx: 4080, qty: 24, discCents: 0 },
+                { id: 'ORD-2612-061', date: '2026-12-14 07:45', channel: 'Delivery', currency: 'USD', fx: 4100, qty: 60, discCents: 1200 },
+                { id: 'ORD-2612-104', date: '2026-12-23 09:30', channel: 'Pre-order', currency: 'USD', fx: 4095, qty: 80, discCents: 1600 },
+                { id: 'ORD-2612-AGG', date: '2026-12-01–31', channel: 'Counter & apps (112 orders)', currency: 'USD / KHR', fx: 4100, qty: 336, discCents: 2200 }
+              ]
+            },
+            {
+              id: 'SKU-BRD-01',
+              name: 'Sourdough Bread',
+              category: 'Bread',
+              qty: 500,
+              priceCents: 600,
+              discountCents: 6000,
+              uncosted: false,
+              recipeVersion: 'RCP-BRD-01',
+              effectiveDate: '2026-09-01',
+              yieldQty: 20,
+              costHistoryId: 'PCH-BRD-2026-09',
+              ingUnitMicro: 16000, // $1.60
+              pkgUnitMicro: 4000,  // $0.40
+              components: [
+                { name: 'Stone-milled bread flour', category: 'ingredient', qty: 15, unit: 'kg', unitCostCents: 180, costRef: 'COST-SMF-2026-09', costDate: '2026-09-01' },
+                { name: 'Starter, sea salt & water', category: 'ingredient', qty: 2, unit: 'lots', unitCostCents: 250, costRef: 'COST-STR-2026-09', costDate: '2026-09-01' },
+                { name: 'Kraft window bag & tie', category: 'packaging', qty: 20, unit: 'pcs', unitCostCents: 40, costRef: 'COST-KBG-2026-10', costDate: '2026-10-08' }
+              ],
+              orders: [
+                { id: 'ORD-2612-022', date: '2026-12-05 10:20', channel: 'Walk-in', currency: 'USD', fx: 4080, qty: 15, discCents: 0 },
+                { id: 'ORD-2612-070', date: '2026-12-16 09:00', channel: 'Pre-order', currency: 'USD', fx: 4100, qty: 40, discCents: 1200 },
+                { id: 'ORD-2612-111', date: '2026-12-26 11:15', channel: 'Delivery', currency: 'KHR', fx: 4100, qty: 25, discCents: 500 },
+                { id: 'ORD-2612-AGG', date: '2026-12-01–31', channel: 'Daily loaves (148 orders)', currency: 'USD / KHR', fx: 4100, qty: 420, discCents: 4300 }
+              ]
+            },
+            {
+              id: 'SKU-COF-01',
+              name: 'Specialty Coffee',
+              category: 'Beverage',
+              qty: 500,
+              priceCents: 300,
+              discountCents: 3000,
+              uncosted: false,
+              recipeVersion: 'RCP-COF-02',
+              effectiveDate: '2026-11-01',
+              yieldQty: 25,
+              costHistoryId: 'PCH-COF-2026-11',
+              ingUnitMicro: 7800, // $0.78
+              pkgUnitMicro: 2200, // $0.22
+              components: [
+                { name: 'Roasted espresso beans', category: 'ingredient', qty: 0.5, unit: 'kg', unitCostCents: 1800, costRef: 'COST-ESP-2026-11', costDate: '2026-11-05' },
+                { name: 'Whole milk', category: 'ingredient', qty: 5, unit: 'L', unitCostCents: 160, costRef: 'COST-MLK-2026-11', costDate: '2026-11-28' },
+                { name: 'Sugar / syrup sachet', category: 'ingredient', qty: 25, unit: 'pcs', unitCostCents: 10, costRef: 'COST-SYR-2026-10', costDate: '2026-10-18' },
+                { name: '12oz cup, lid & sleeve', category: 'packaging', qty: 25, unit: 'sets', unitCostCents: 22, costRef: 'COST-CUP-2026-11', costDate: '2026-11-10' }
+              ],
+              orders: [
+                { id: 'ORD-2612-004', date: '2026-12-01 07:35', channel: 'Walk-in', currency: 'KHR', fx: 4080, qty: 20, discCents: 0 },
+                { id: 'ORD-2612-049', date: '2026-12-10 15:10', channel: 'Delivery', currency: 'USD', fx: 4100, qty: 30, discCents: 450 },
+                { id: 'ORD-2612-095', date: '2026-12-21 08:25', channel: 'Walk-in', currency: 'KHR', fx: 4095, qty: 50, discCents: 550 },
+                { id: 'ORD-2612-AGG', date: '2026-12-01–31', channel: 'Morning bar (204 orders)', currency: 'USD / KHR', fx: 4100, qty: 400, discCents: 2000 }
+              ]
+            },
+            {
+              id: 'SKU-PST-01',
+              name: 'Other Pastry',
+              category: 'Pastry',
+              qty: 180,
+              priceCents: 425,
+              discountCents: 1500,
+              uncosted: false,
+              recipeVersion: 'RCP-PST-01',
+              effectiveDate: '2026-10-10',
+              yieldQty: 20,
+              costHistoryId: 'PCH-PST-2026-10',
+              ingUnitMicro: 12000, // $1.20
+              pkgUnitMicro: 3000,  // $0.30
+              components: [
+                { name: 'Pastry flour & sugar', category: 'ingredient', qty: 1.5, unit: 'kg', unitCostCents: 160, costRef: 'COST-FLR-2026-11', costDate: '2026-11-02' },
+                { name: 'Butter (Unsalted)', category: 'ingredient', qty: 1.2, unit: 'kg', unitCostCents: 800, costRef: 'COST-BTR-2026-11', costDate: '2026-11-14' },
+                { name: 'Seasonal fruit / custard', category: 'ingredient', qty: 2, unit: 'kg', unitCostCents: 600, costRef: 'COST-CST-2026-10', costDate: '2026-10-10' },
+                { name: 'Pastry clamshell box', category: 'packaging', qty: 20, unit: 'pcs', unitCostCents: 30, costRef: 'COST-CLM-2026-10', costDate: '2026-10-15' }
+              ],
+              orders: [
+                { id: 'ORD-2612-033', date: '2026-12-07 13:20', channel: 'Walk-in', currency: 'USD', fx: 4090, qty: 12, discCents: 0 },
+                { id: 'ORD-2612-078', date: '2026-12-17 16:00', channel: 'Telegram', currency: 'KHR', fx: 4100, qty: 18, discCents: 300 },
+                { id: 'ORD-2612-AGG', date: '2026-12-01–31', channel: 'Assorted (62 orders)', currency: 'USD / KHR', fx: 4100, qty: 150, discCents: 1200 }
+              ]
+            },
+            {
+              id: 'SKU-LEG-09',
+              name: 'Seasonal Tart (Legacy)',
+              category: 'Uncosted / Legacy',
+              qty: 20,
+              priceCents: 425,
+              discountCents: 100,
+              uncosted: true,
+              recipeVersion: null,
+              effectiveDate: null,
+              yieldQty: 0,
+              costHistoryId: null,
+              ingUnitMicro: 0,
+              pkgUnitMicro: 0,
+              components: [],
+              orders: [
+                { id: 'ORD-2612-019', date: '2026-12-04 15:40', channel: 'Walk-in', currency: 'USD', fx: 4080, qty: 5, discCents: 0 },
+                { id: 'ORD-2612-064', date: '2026-12-15 12:15', channel: 'Telegram', currency: 'KHR', fx: 4100, qty: 7, discCents: 100 },
+                { id: 'ORD-2612-102', date: '2026-12-23 17:05', channel: 'Walk-in', currency: 'USD', fx: 4095, qty: 8, discCents: 0 }
+              ]
+            }
+          ]
+        };
+      }
+
+      var state = buildInitialState();
+      var BASELINE = computeMetrics(buildInitialState());
+      var lastDrawerTrigger = null;
+
+      /* ================= CORE DERIVATION (SINGLE SOURCE OF TRUTH) ================= */
+      function computeMetrics(s) {
+        var totalUnits = 0, costedUnits = 0, uncostedUnits = 0;
+        var grossSalesCents = 0, discountsCents = 0, netSalesCents = 0;
+        var costedNetCents = 0, uncostedNetCents = 0;
+        var ingCogsCents = 0, pkgCogsCents = 0;
+
+        var skuRows = s.skus.map(function (sku) {
+          var qty = Math.max(0, Math.round(Number(sku.qty) || 0));
+          var gross = qty * sku.priceCents;
+          var disc = Math.min(gross, Math.max(0, Math.round(sku.discountCents || 0)));
+          var net = gross - disc;
+          var avgPriceCents = qty > 0 ? Math.round(net / qty) : 0;
+
+          totalUnits += qty;
+          grossSalesCents += gross;
+          discountsCents += disc;
+          netSalesCents += net;
+
+          if (sku.uncosted) {
+            uncostedUnits += qty;
+            uncostedNetCents += net;
+            return {
+              sku: sku, qty: qty, grossCents: gross, discCents: disc, netCents: net,
+              avgPriceCents: avgPriceCents, unitMicro: null, ingMicro: null, pkgMicro: null,
+              ingCogsCents: null, pkgCogsCents: null, totalCogsCents: null,
+              gpCents: null, marginPct: null, coveragePct: 0
+            };
+          }
+
+          var ingCogs = lineCogsCents(qty, sku.ingUnitMicro);
+          var pkgCogs = lineCogsCents(qty, sku.pkgUnitMicro);
+          var totalCogs = ingCogs + pkgCogs;
+          var gp = net - totalCogs;
+
+          costedUnits += qty;
+          costedNetCents += net;
+          ingCogsCents += ingCogs;
+          pkgCogsCents += pkgCogs;
+
+          return {
+            sku: sku, qty: qty, grossCents: gross, discCents: disc, netCents: net,
+            avgPriceCents: avgPriceCents,
+            unitMicro: sku.ingUnitMicro + sku.pkgUnitMicro,
+            ingMicro: sku.ingUnitMicro,
+            pkgMicro: sku.pkgUnitMicro,
+            ingCogsCents: ingCogs,
+            pkgCogsCents: pkgCogs,
+            totalCogsCents: totalCogs,
+            gpCents: gp,
+            marginPct: net > 0 ? (gp / net) * 100 : null,
+            coveragePct: 100
+          };
+        });
+
+        var stdCogsCents = ingCogsCents + pkgCogsCents;
+        var wasteCents = s.inventory.wasteCents;
+        var varianceCents = s.inventory.baselineVarianceCents;
+        var totalWasteVarCents = wasteCents + varianceCents;
+        var totalKnownCogsCents = stdCogsCents + totalWasteVarCents;
+
+        var costedGpCents = costedNetCents - stdCogsCents;
+        var grossProfitCents = netSalesCents - totalKnownCogsCents;
+
+        var opexTotalCents = s.opex.rent + s.opex.payroll + s.opex.utilities +
+          s.opex.delivery + s.opex.marketing + s.opex.supplies;
+        var netProfitCents = grossProfitCents - opexTotalCents;
+
+        // Level 6 roll-forward
+        var availableCents = s.inventory.openingWacCents + s.inventory.purchasesCents;
+        var actualConsumedCents = availableCents - s.inventory.closingWacCents;
+        var impliedVarianceCents = actualConsumedCents - wasteCents - stdCogsCents;
+        var reconDeltaCents = (s.inventory.openingWacCents + s.inventory.purchasesCents -
+          s.inventory.closingWacCents - wasteCents - stdCogsCents) - impliedVarianceCents;
+
+        // Cash calculations
+        var totalCollectedCents = s.cash.goodsCollectedCents + s.cash.taxCollectedCents + s.cash.deliveryPassCents;
+        var unpaidOpexCents = opexTotalCents - s.cash.opexPaidCents;
+        var netCashMovementCents = totalCollectedCents - s.cash.deliveryPassCents -
+          s.inventory.purchasesPaidCents - s.cash.opexPaidCents;
+
+        return {
+          skuRows: skuRows,
+          totalUnits: totalUnits,
+          costedUnits: costedUnits,
+          uncostedUnits: uncostedUnits,
+          grossSalesCents: grossSalesCents,
+          discountsCents: discountsCents,
+          netSalesCents: netSalesCents,
+          costedNetCents: costedNetCents,
+          uncostedNetCents: uncostedNetCents,
+          ingCogsCents: ingCogsCents,
+          pkgCogsCents: pkgCogsCents,
+          stdCogsCents: stdCogsCents,
+          wasteCents: wasteCents,
+          varianceCents: varianceCents,
+          totalWasteVarCents: totalWasteVarCents,
+          totalKnownCogsCents: totalKnownCogsCents,
+          costedGpCents: costedGpCents,
+          grossProfitCents: grossProfitCents,
+          opexTotalCents: opexTotalCents,
+          netProfitCents: netProfitCents,
+          revCoveragePct: netSalesCents > 0 ? (costedNetCents / netSalesCents) * 100 : 0,
+          unitCoveragePct: totalUnits > 0 ? (costedUnits / totalUnits) * 100 : 0,
+          availableCents: availableCents,
+          actualConsumedCents: actualConsumedCents,
+          impliedVarianceCents: impliedVarianceCents,
+          reconDeltaCents: reconDeltaCents,
+          totalCollectedCents: totalCollectedCents,
+          unpaidOpexCents: unpaidOpexCents,
+          netCashMovementCents: netCashMovementCents
+        };
+      }
+
+      /* ================= P&L COPY ================= */
+      var copy = {
+        subtotal: {
+          kicker: 'INCOME', title: 'Gross item subtotal',
+          desc: 'Sum of OrderItems selling price × quantity sold before discounts. Excludes sales tax and customer delivery pass-through fees.',
+          rows: [['Source', 'Orders + OrderItems'], ['Tax (VAT)', 'Excluded ($160.00)'], ['Delivery pass-through', 'Excluded ($120.00)']]
+        },
+        discounts: {
+          kicker: 'INCOME CONTRA', title: 'Discounts',
+          desc: 'Promo codes and manual discounts deducted directly from item subtotal, allocated pro-rata across order lines so SKU net sales tie back to the cent.',
+          rows: [['Treatment', 'Reduces Net sales'], ['Pro-rata rule', 'Allocated per order line']]
+        },
+        sales: {
+          kicker: 'INCOME', title: 'Net sales at the front counter',
+          desc: 'Item subtotal less discounts. Separate from Payments collected because completed orders can have pending or partial payments.',
+          rows: [['Formula', 'Subtotal − Discounts'], ['Collections', 'Tracked in Cash strip'], ['Uncosted portion', '20 units · $84.00']]
+        },
+        'cogs-ing': {
+          kicker: 'COGS · (a)', title: 'Standard ingredient COGS',
+          desc: 'Recipe ingredient snapshot cost (flour, butter, sugar, chocolate, milk, beans) multiplied by sold quantity.',
+          rows: [['Snapshot rule', 'Locked on OrderItems'], ['Method', 'Standard recipe version'], ['Excludes', 'Direct packaging & waste']]
+        },
+        'cogs-pkg': {
+          kicker: 'COGS · (b)', title: 'Direct product packaging COGS',
+          desc: 'Item-specific sleeves, cake boxes, kraft bread bags, and coffee cups. Included in COGS and deliberately excluded from Operating Expenses to avoid double counting.',
+          rows: [['Included', 'Sleeves, boxes, cups, bags'], ['Excluded', 'Generic checkout bags (OpEx)'], ['Double-count check', 'Clear ✓']]
+        },
+        'cogs-uncosted': {
+          kicker: 'COGS · (c)', title: 'Uncosted / legacy sales',
+          desc: 'Order lines with blank unit_cost_minor_snapshot. Never reported as $0.00 cost or 100% gross margin; flagged separately as Incomplete.',
+          rows: [['Status', 'Incomplete'], ['Affected SKU', 'Seasonal Tart (Legacy)'], ['Action', 'Open drawer to inspect']]
+        },
+        'cogs-waste': {
+          kicker: 'COGS · (d)', title: 'Waste, shrinkage & stock variance',
+          desc: 'Combines valued spoilage logged in StockMovements ($64.20) and usage/price variance reconciled against actual purchases and closing stock ($35.00).',
+          rows: [['Valued waste', 'Logged spoilage / stale'], ['Variance', 'Reconciled in Level 6'], ['Audit trail', 'Cash & Variance tab']]
+        },
+        cogs: {
+          kicker: 'COST OF GOODS SOLD', title: 'Total known COGS',
+          desc: 'Sum of standard ingredient COGS, direct packaging COGS, valued waste, and variance. Edit unit costs below or click COGS Breakdown to inspect recipes and sample orders.',
+          rows: [['Formula', '(a) + (b) + (d)'], ['Uncosted (c)', 'Shown separately'], ['Precision', 'Integer cents / $0.0001 unit']]
+        },
+        gross: {
+          kicker: 'GROSS PROFIT', title: 'Gross profit',
+          desc: 'Net sales minus total known COGS. Always read alongside the cost coverage % so uncosted legacy sales never masquerade as 100% margin.',
+          rows: [['Formula', 'Net sales − Known COGS'], ['Before', 'Operating expenses'], ['Coverage check', '99.0% rev costed (baseline)']]
+        },
+        rent: { kicker: 'OPERATING EXPENSE', title: 'Rent', desc: 'Monthly occupancy cost. Record payment timing separately in Cash flow.', rows: [['Editable', 'Yes (in statement)'], ['Timing', 'Accrual basis']] },
+        payroll: { kicker: 'OPERATING EXPENSE', title: 'Payroll', desc: 'Wages and benefits for the period. Avoid double-counting labor already embedded in fixed item costs.', rows: [['Editable', 'Yes (in statement)'], ['Double-count check', 'No labor in COGS']] },
+        utilities: { kicker: 'OPERATING EXPENSE', title: 'Utilities', desc: 'Power, water, internet, and related monthly bills.', rows: [['Editable', 'Yes (in statement)'], ['Timing', 'Accrual basis']] },
+        delivery: { kicker: 'OPERATING EXPENSE', title: 'Delivery subsidy (shop-covered)', desc: 'Total courier cost ($210.00) less customer pass-through delivery fees ($120.00). Only the $90.00 net shop subsidy hits OpEx.', rows: [['Courier billed', '$210.00'], ['Customer fee', '$120.00 (pass-through)'], ['Net OpEx', 'Editable in statement']] },
+        marketing: { kicker: 'OPERATING EXPENSE', title: 'Marketing', desc: 'Paid promotions such as Facebook ads and campaign spend.', rows: [['Editable', 'Yes (in statement)'], ['Source', 'Expense ledger']] },
+        supplies: { kicker: 'OPERATING EXPENSE', title: 'Non-ingredient supplies', desc: 'Cleaning, office, and generic checkout bags. Direct product sleeves/boxes/cups are already in COGS (b).', rows: [['Editable', 'Yes (in statement)'], ['No double-count', 'Product pkg in COGS']] },
+        opex: { kicker: 'OVERHEAD', title: 'Total operating expenses', desc: 'Sum of the six listed overhead categories. Ingredient and packaging inventory purchases are tracked separately as stock & cash movements.', rows: [['Categories', '6 editable lines'], ['Excluded', 'Inventory purchases']] },
+        net: { kicker: 'BOTTOM LINE', title: 'Estimated net profit', desc: 'Before income tax, depreciation, debt interest, and owner/partner draws. Not equal to bank cash balance.', rows: [['Formula', 'Gross profit − OpEx'], ['Tax status', 'Before tax'], ['Cash movement', 'See strip below']] }
+      };
+
+      function $(id) { return document.getElementById(id); }
+
+      /* ================= RENDER ALL VIEWS ================= */
+      function renderAll() {
+        var m = computeMetrics(state);
+        $('reset-edits').hidden = !state.edited;
+
+        // Voxel kitchen station readouts (whole dollars for visual punch)
+        $('world-sales').textContent = fmtWhole(m.netSalesCents);
+        $('world-cogs').textContent = fmtWhole(m.totalKnownCogsCents);
+        $('world-opex').textContent = fmtWhole(m.opexTotalCents);
+        $('world-net').textContent = fmtWhole(m.netProfitCents);
+
+        // Tab badges
+        var uncChip = m.uncostedUnits > 0 ? (m.uncostedUnits + ' uncosted') : '100% costed';
+        $('tab-cogs-pill').textContent = uncChip;
+        $('tab-cogs-pill').className = 'tab-pill' + (m.uncostedUnits > 0 ? ' warn' : '');
+        $('tab-var-pill').textContent = fmtUSD(m.varianceCents) + ' var';
+
+        // Tab 1: P&L KPI strip
+        $('kpi-sales').textContent = fmtUSD(m.netSalesCents);
+        $('kpi-sales-sub').textContent = fmtUSD(m.grossSalesCents) + ' − ' + fmtUSD(m.discountsCents) + ' disc.';
+        $('kpi-gross').textContent = fmtUSD(m.grossProfitCents);
+        $('kpi-gross-sub').textContent = fmtPct(m.grossProfitCents, m.netSalesCents) + ' margin · ' + m.revCoveragePct.toFixed(1) + '% rev costed';
+        $('kpi-opex').textContent = fmtUSD(m.opexTotalCents);
+        $('kpi-net').textContent = fmtUSD(m.netProfitCents);
+        $('kpi-net').style.color = m.netProfitCents < 0 ? 'var(--danger)' : 'var(--navy)';
+        $('kpi-net-sub').textContent = fmtPct(m.netProfitCents, m.netSalesCents) + ' net margin · pre-tax';
+
+        // Tab 1: P&L table
+        $('amount-subtotal').textContent = fmtUSD(m.grossSalesCents);
+        $('amount-discounts').textContent = '−' + fmtUSD(m.discountsCents);
+        $('pnl-unit-count').textContent = m.totalUnits.toLocaleString('en-US');
+        $('amount-sales').textContent = fmtUSD(m.netSalesCents);
+        $('amount-cogs-ing').textContent = fmtUSD(m.ingCogsCents);
+        $('amount-cogs-pkg').textContent = fmtUSD(m.pkgCogsCents);
+        $('pnl-uncosted-chip').textContent = m.uncostedUnits + ' units';
+        $('amount-cogs-uncosted').textContent = m.uncostedUnits > 0 ? ('— (' + fmtUSD(m.uncostedNetCents) + ' sales)') : '$0.00';
+        $('pnl-waste-basis').textContent = fmtUSD(m.wasteCents) + ' waste + ' + fmtUSD(m.varianceCents) + ' variance';
+        $('amount-cogs-waste').textContent = fmtUSD(m.totalWasteVarCents);
+        $('pnl-cogs-cov').textContent = m.revCoveragePct.toFixed(1) + '% revenue costed (ex. uncosted)';
+        $('amount-cogs').textContent = fmtUSD(m.totalKnownCogsCents);
+        $('pnl-gross-margin').textContent = fmtPct(m.grossProfitCents, m.netSalesCents);
+        $('pnl-gross-note').textContent = 'Std costed SKU margin: ' + fmtPct(m.costedGpCents, m.costedNetCents);
+        $('amount-gross').textContent = fmtUSD(m.grossProfitCents);
+        $('amount-opex').textContent = fmtUSD(m.opexTotalCents);
+        $('amount-net').textContent = fmtUSD(m.netProfitCents);
+        $('amount-net').style.color = m.netProfitCents < 0 ? 'var(--danger)' : 'var(--navy)';
+
+        // Persistent cash strip
+        $('strip-collected').textContent = fmtWhole(m.totalCollectedCents);
+        $('strip-inv-paid').textContent = '−' + fmtWhole(state.inventory.purchasesPaidCents);
+        $('strip-opex-paid').textContent = '−' + fmtWhole(state.cash.opexPaidCents);
+        $('strip-opex-note').textContent = fmtWhole(m.opexTotalCents) + ' OpEx · ' +
+          fmtWhole(Math.max(0, m.unpaidOpexCents)) + ' unpaid · ' + fmtWhole(state.opex.delivery) + ' subsidy';
+        var netCashEl = $('strip-net-cash');
+        netCashEl.textContent = fmtUSD(m.netCashMovementCents, { whole: true, plus: true });
+        netCashEl.className = m.netCashMovementCents >= 0 ? 'pos' : '';
+        if (m.netCashMovementCents < 0) netCashEl.style.color = 'var(--danger)';
+        else netCashEl.style.color = '';
+
+        renderCogsBreakdown(m);
+        renderCashAndVariance(m);
+
+        // Refresh open P&L detail panel without clobbering active input focus
+        if (state.selectedPnlLine && !(document.activeElement && document.activeElement.closest('#detail-panel input'))) {
+          renderPnlDetail(state.selectedPnlLine, m, false);
+        }
+      }
+
+      /* ================= RENDER TAB 2: COGS BREAKDOWN ================= */
+      function renderCogsBreakdown(m) {
+        // Level 2: 4-line split cards
+        var splitGrid = $('split-grid');
+        splitGrid.replaceChildren();
+        var cards = [
+          {
+            cls: '', letterCls: 'ing', letter: 'a',
+            title: 'Standard Ingredient COGS',
+            badge: fmtPct(m.ingCogsCents, m.totalKnownCogsCents) + ' of COGS',
+            badgeCls: 'info',
+            value: fmtUSD(m.ingCogsCents),
+            sub: 'Recipe ingredients (flour, butter, sugar, chocolate, coffee, milk) × qty sold.',
+            cta: 'Filter costed SKUs',
+            onClick: function () { setSkuFilter('costed'); }
+          },
+          {
+            cls: '', letterCls: 'pkg', letter: 'b',
+            title: 'Direct Product Packaging',
+            badge: 'Not in OpEx',
+            badgeCls: 'brand',
+            value: fmtUSD(m.pkgCogsCents),
+            sub: fmtPct(m.pkgCogsCents, m.totalKnownCogsCents) + ' of COGS · sleeves, boxes, kraft bags & cups tied to sold SKUs.',
+            cta: 'Inspect Brownie sleeves →',
+            onClick: function (ev) { openSkuDrawer('SKU-BRW-01', 'recipe', ev.currentTarget); }
+          },
+          {
+            cls: 'is-uncosted', letterCls: 'unc', letter: 'c',
+            title: 'Uncosted / Legacy Sales',
+            badge: 'Incomplete',
+            badgeCls: 'warn',
+            value: '— / Incomplete',
+            sub: m.uncostedUnits + ' units · ' + fmtUSD(m.uncostedNetCents) + ' net sales. Never shown as $0 cost or 100% margin.',
+            cta: 'Inspect blank snapshots →',
+            onClick: function (ev) { openUncostedDrawer(ev.currentTarget); }
+          },
+          {
+            cls: 'is-waste', letterCls: 'wst', letter: 'd',
+            title: 'Waste, Shrinkage & Variance',
+            badge: fmtPct(m.totalWasteVarCents, m.totalKnownCogsCents) + ' of COGS',
+            badgeCls: 'danger',
+            value: fmtUSD(m.totalWasteVarCents),
+            sub: fmtUSD(m.wasteCents) + ' valued waste + ' + fmtUSD(m.varianceCents) + ' usage/price variance.',
+            cta: 'View spoilage & variance →',
+            onClick: function (ev) { openWasteDrawer(ev.currentTarget); }
+          }
+        ];
+
+        cards.forEach(function (c) {
+          var btn = el('button', 'split-card ' + c.cls);
+          btn.type = 'button';
+          var top = el('div', 'split-card-top');
+          var left = el('div');
+          left.style.cssText = 'display:flex;align-items:center;gap:7px;';
+          left.appendChild(el('span', 'split-letter ' + c.letterCls, c.letter));
+          left.appendChild(el('span', 'split-label', c.title));
+          top.appendChild(left);
+          top.appendChild(el('span', 'chip ' + c.badgeCls, c.badge));
+          btn.appendChild(top);
+          btn.appendChild(el('div', 'split-value', c.value));
+          btn.appendChild(el('div', 'split-sub', c.sub));
+          btn.appendChild(el('div', 'split-cta', c.cta));
+          btn.addEventListener('click', c.onClick);
+          splitGrid.appendChild(btn);
+        });
+
+        // Mix bar
+        $('mix-total-label').textContent = fmtUSD(m.totalKnownCogsCents);
+        $('mix-uncosted-label').textContent = m.uncostedUnits + ' units · ' + fmtUSD(m.uncostedNetCents) + ' net';
+        var track = $('mix-bar-track');
+        track.replaceChildren();
+        var segs = [
+          { cls: 'ing', label: 'Ingredients', cents: m.ingCogsCents },
+          { cls: 'pkg', label: 'Direct Packaging', cents: m.pkgCogsCents },
+          { cls: 'wst', label: 'Valued Waste', cents: m.wasteCents },
+          { cls: 'var', label: 'Usage/Price Variance', cents: m.varianceCents }
+        ];
+        var legend = $('mix-legend');
+        legend.replaceChildren();
+        segs.forEach(function (seg) {
+          var bar = el('div', 'mix-seg ' + seg.cls);
+          bar.style.flexGrow = String(Math.max(0, seg.cents));
+          bar.title = seg.label + ': ' + fmtUSD(seg.cents) + ' (' + fmtPct(seg.cents, m.totalKnownCogsCents) + ')';
+          track.appendChild(bar);
+
+          var item = el('span', 'mix-legend-item');
+          item.appendChild(el('i', 'dot ' + seg.cls));
+          item.appendChild(document.createTextNode(seg.label + ' ' + fmtUSD(seg.cents) + ' (' + fmtPct(seg.cents, m.totalKnownCogsCents) + ')'));
+          legend.appendChild(item);
+        });
+
+        // Filter counts
+        var costedCount = state.skus.filter(function (x) { return !x.uncosted; }).length;
+        var uncostedCount = state.skus.filter(function (x) { return x.uncosted; }).length;
+        $('filter-all').textContent = 'All (' + state.skus.length + ')';
+        $('filter-costed').textContent = 'Costed (' + costedCount + ')';
+        $('filter-uncosted').textContent = 'Uncosted (' + uncostedCount + ')';
+        document.querySelectorAll('[data-sku-filter]').forEach(function (b) {
+          b.classList.toggle('on', b.dataset.skuFilter === state.skuFilter);
+        });
+
+        // Level 3 SKU table
+        var q = state.skuSearch.trim().toLowerCase();
+        var filtered = m.skuRows.filter(function (row) {
+          if (state.skuFilter === 'costed' && row.sku.uncosted) return false;
+          if (state.skuFilter === 'uncosted' && !row.sku.uncosted) return false;
+          if (q && row.sku.name.toLowerCase().indexOf(q) === -1 &&
+              row.sku.id.toLowerCase().indexOf(q) === -1 &&
+              row.sku.category.toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+
+        var tbody = $('sku-tbody');
+        var tfoot = $('sku-tfoot');
+        tbody.replaceChildren();
+        tfoot.replaceChildren();
+
+        var emptyBox = $('sku-empty');
+        if (filtered.length === 0) {
+          emptyBox.hidden = false;
+          $('sku-empty-msg').textContent = q
+            ? ('No products match "' + state.skuSearch + '".')
+            : 'No products in this coverage filter.';
+          return;
+        }
+        emptyBox.hidden = true;
+
+        var fQty = 0, fNet = 0, fStdCogs = 0, fCostedNet = 0, fIng = 0, fPkg = 0, fUncQty = 0;
+
+        filtered.forEach(function (r) {
+          fQty += r.qty;
+          fNet += r.netCents;
+          if (r.sku.uncosted) {
+            fUncQty += r.qty;
+          } else {
+            fStdCogs += r.totalCogsCents;
+            fCostedNet += r.netCents;
+            fIng += r.ingCogsCents;
+            fPkg += r.pkgCogsCents;
+          }
+
+          var tr = el('tr', r.sku.uncosted ? 'is-uncosted' : '');
+          if (state.drawerOpen && state.drawerContext && state.drawerContext.skuId === r.sku.id) {
+            tr.classList.add('is-selected');
+          }
+          tr.tabIndex = 0;
+          tr.setAttribute('role', 'button');
+          tr.setAttribute('aria-label', 'Drill into ' + r.sku.name + ' orders and recipe');
+
+          // Product cell
+          var tdProd = el('td');
+          var nameRow = el('div', 'sku-name', r.sku.name);
+          if (r.sku.uncosted) {
+            nameRow.appendChild(el('span', 'chip warn', 'No cost snapshot'));
+          } else {
+            nameRow.appendChild(el('span', 'chip neutral mono', r.sku.recipeVersion));
+          }
+          tdProd.appendChild(nameRow);
+          var meta = el('div', 'sku-meta', r.sku.id + ' · ' + r.sku.category + ' · ');
+          meta.appendChild(el('span', 'sku-open-hint', 'Inspect L4–L5 ›'));
+          tdProd.appendChild(meta);
+          tr.appendChild(tdProd);
+
+          // Qty
+          tr.appendChild(el('td', 'num', r.qty.toLocaleString('en-US')));
+
+          // Net sales (with discount hint)
+          var tdNet = el('td', 'num');
+          tdNet.appendChild(document.createTextNode(fmtUSD(r.netCents)));
+          if (r.discCents > 0) {
+            tdNet.appendChild(el('span', 'unit-sub', '−' + fmtUSD(r.discCents) + ' disc.'));
+          }
+          tr.appendChild(tdNet);
+
+          // Avg price
+          tr.appendChild(el('td', 'num', fmtUSD(r.avgPriceCents)));
+
+          // Unit cost
+          var tdUnit = el('td', 'num');
+          if (r.sku.uncosted) {
+            tdUnit.appendChild(el('span', 'chip warn', '—'));
+          } else {
+            tdUnit.appendChild(document.createTextNode(fmtUnitCost(r.unitMicro)));
+            tdUnit.appendChild(el('span', 'unit-sub', fmtUnitCost(r.ingMicro) + ' + ' + fmtUnitCost(r.pkgMicro)));
+          }
+          tr.appendChild(tdUnit);
+
+          // Total COGS
+          var tdCogs = el('td', 'num');
+          if (r.sku.uncosted) {
+            tdCogs.appendChild(el('span', 'muted', '—'));
+          } else {
+            tdCogs.style.fontWeight = '700';
+            tdCogs.style.color = 'var(--navy)';
+            tdCogs.textContent = fmtUSD(r.totalCogsCents);
+          }
+          tr.appendChild(tdCogs);
+
+          // Gross profit
+          var tdGp = el('td', 'num');
+          tdGp.textContent = r.sku.uncosted ? '—' : fmtUSD(r.gpCents);
+          if (r.sku.uncosted) tdGp.style.color = 'var(--muted)';
+          tr.appendChild(tdGp);
+
+          // Margin %
+          var tdMg = el('td', 'num');
+          if (r.sku.uncosted) {
+            tdMg.appendChild(el('span', 'chip warn', '— / Incomplete'));
+          } else {
+            var mgChip = el('span', 'chip ' + (r.marginPct >= 60 ? 'ok' : r.marginPct >= 35 ? 'info' : 'danger'),
+              r.marginPct.toFixed(1) + '%');
+            tdMg.appendChild(mgChip);
+          }
+          tr.appendChild(tdMg);
+
+          // Coverage
+          var tdCov = el('td');
+          tdCov.appendChild(el('span', 'chip ' + (r.sku.uncosted ? 'warn' : 'ok'), r.sku.uncosted ? '0%' : '100%'));
+          tr.appendChild(tdCov);
+
+          // Inline share bar
+          var tdShare = el('td', 'share-cell');
+          if (r.sku.uncosted) {
+            tdShare.appendChild(el('span', 'unit-sub', 'Excluded from share'));
+          } else {
+            var ingW = m.stdCogsCents > 0 ? (r.ingCogsCents / m.stdCogsCents) * 100 : 0;
+            var pkgW = m.stdCogsCents > 0 ? (r.pkgCogsCents / m.stdCogsCents) * 100 : 0;
+            var topS = el('div', 'share-top');
+            topS.appendChild(el('span', '', fmtPct(r.totalCogsCents, m.stdCogsCents)));
+            topS.appendChild(el('span', 'muted', fmtUSD(r.totalCogsCents)));
+            tdShare.appendChild(topS);
+            var bar = el('div', 'share-bar');
+            var bIng = el('div', 'share-bar-ing');
+            bIng.style.width = ingW.toFixed(2) + '%';
+            var bPkg = el('div', 'share-bar-pkg');
+            bPkg.style.width = pkgW.toFixed(2) + '%';
+            bar.append(bIng, bPkg);
+            tdShare.appendChild(bar);
+          }
+          tr.appendChild(tdShare);
+
+          function openRow() {
+            if (r.sku.uncosted) openUncostedDrawer(tr);
+            else openSkuDrawer(r.sku.id, 'recipe', tr);
+          }
+          tr.addEventListener('click', openRow);
+          tr.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRow(); }
+          });
+
+          tbody.appendChild(tr);
+        });
+
+        // Footer totals row (reconciles back to Level 2 & P&L!)
+        var ftr = el('tr');
+        ftr.appendChild(el('td', '', filtered.length === state.skus.length
+          ? 'Total standard SKUs (excl. waste/var ' + fmtUSD(m.totalWasteVarCents) + ')'
+          : 'Filtered subtotal (' + filtered.length + ' products)'));
+        ftr.appendChild(el('td', 'num', fQty.toLocaleString('en-US')));
+        ftr.appendChild(el('td', 'num', fmtUSD(fNet)));
+        ftr.appendChild(el('td', 'num', fQty > 0 ? fmtUSD(Math.round(fNet / fQty)) : '—'));
+        ftr.appendChild(el('td', 'num', '—'));
+        ftr.appendChild(el('td', 'num', fmtUSD(fStdCogs)));
+        ftr.appendChild(el('td', 'num', fmtUSD(fCostedNet - fStdCogs)));
+        ftr.appendChild(el('td', 'num', fCostedNet > 0 ? fmtPct(fCostedNet - fStdCogs, fCostedNet) + ' std' : '—'));
+        ftr.appendChild(el('td', '', fUncQty > 0 ? (fUncQty + ' uncosted') : '100%'));
+        var fShare = el('td', 'num', fmtUSD(fIng) + ' ing · ' + fmtUSD(fPkg) + ' pkg');
+        fShare.style.fontSize = '11px';
+        ftr.appendChild(fShare);
+        tfoot.appendChild(ftr);
+      }
+
+      /* ================= RENDER TAB 3: CASH & LEVEL 6 VARIANCE ================= */
+      function renderCashAndVariance(m) {
+        var chip = $('l6-status-chip');
+        var banner = $('l6-edit-banner');
+        var stdDiff = m.stdCogsCents - BASELINE.stdCogsCents;
+        if (stdDiff === 0) {
+          chip.className = 'chip ok';
+          chip.textContent = 'Reconciled ✓ ' + fmtUSD(m.reconDeltaCents) + ' delta';
+          banner.hidden = true;
+        } else {
+          chip.className = 'chip warn';
+          chip.textContent = 'Edits active · baseline count';
+          banner.hidden = false;
+          banner.textContent = 'You edited product cost/qty assumptions (Standard COGS changed by ' +
+            fmtUSD(stdDiff, { plus: true }) + '). Against the fixed baseline physical stock count ($1,530.00), implied Usage/Price Variance shifts from ' +
+            fmtUSD(BASELINE.varianceCents) + ' to ' + fmtUSD(m.impliedVarianceCents) + '. Click "Reset edits" to restore the baseline close.';
+        }
+
+        var l6Body = $('l6-tbody');
+        l6Body.replaceChildren();
+        var l6Rows = [
+          { label: 'Opening stock (WAC)', sub: '2026-12-01 InventoryItems valuation', val: fmtUSD(state.inventory.openingWacCents) },
+          { label: '+ Purchases (PurchaseLines)', sub: fmtUSD(state.inventory.purchasesPaidCents) + ' cash paid + ' + fmtUSD(state.inventory.purchasesApCents) + ' unpaid supplier bills', val: '+' + fmtUSD(state.inventory.purchasesCents) },
+          { label: '= Stock available for use', sub: 'Opening + received purchases', val: fmtUSD(m.availableCents), cls: 'sub' },
+          { label: '− Closing stock (WAC)', sub: '2026-12-31 physical count valuation', val: '−' + fmtUSD(state.inventory.closingWacCents) },
+          { label: '= Actual stock consumed', sub: 'Physical usage derived from receipts & count', val: fmtUSD(m.actualConsumedCents), cls: 'sub' },
+          { label: '− Valued waste (StockMovements)', sub: 'Logged spoilage, over-bakes & stale items', val: '−' + fmtUSD(m.wasteCents) },
+          { label: '− Standard COGS sold', sub: 'Ingredients ' + fmtUSD(m.ingCogsCents) + ' + Direct pkg ' + fmtUSD(m.pkgCogsCents), val: '−' + fmtUSD(m.stdCogsCents) },
+          { label: '= Usage / price variance', sub: m.impliedVarianceCents >= 0 ? 'Unfavorable (actual consumed > standard + waste)' : 'Favorable (actual consumed < standard + waste)', val: fmtUSD(m.impliedVarianceCents, { plus: true }), cls: 'final' + (m.impliedVarianceCents > 0 ? ' unfav' : '') }
+        ];
+        l6Rows.forEach(function (row) {
+          var tr = el('tr', row.cls || '');
+          var tdL = el('td');
+          tdL.appendChild(document.createTextNode(row.label));
+          if (row.sub) tdL.appendChild(el('small', '', row.sub));
+          tr.appendChild(tdL);
+          tr.appendChild(el('td', 'num', row.val));
+          l6Body.appendChild(tr);
+        });
+
+        var drvBody = $('var-drivers-tbody');
+        drvBody.replaceChildren();
+        var drvTotal = 0;
+        state.varianceDrivers.forEach(function (d) {
+          drvTotal += d.cents;
+          var tr = el('tr');
+          tr.appendChild(el('td', '', d.driver));
+          tr.appendChild(el('td', '', d.category));
+          tr.appendChild(el('td', 'num', fmtUSD(d.cents, { plus: true })));
+          drvBody.appendChild(tr);
+        });
+        var dTot = el('tr');
+        dTot.style.fontWeight = '700';
+        dTot.appendChild(el('td', '', 'Total baseline variance'));
+        dTot.appendChild(el('td', '', 'Ties to L6 ✓'));
+        dTot.appendChild(el('td', 'num', fmtUSD(drvTotal, { plus: true })));
+        drvBody.appendChild(dTot);
+
+        var wBody = $('waste-log-tbody');
+        wBody.replaceChildren();
+        var wTotal = 0;
+        state.wasteLog.forEach(function (w) {
+          wTotal += w.cents;
+          var tr = el('tr');
+          tr.appendChild(el('td', 'mono', w.date));
+          tr.appendChild(el('td', '', w.item));
+          tr.appendChild(el('td', 'num', w.qty));
+          tr.appendChild(el('td', 'num', fmtUSD(w.cents)));
+          wBody.appendChild(tr);
+        });
+        var wTot = el('tr');
+        wTot.style.fontWeight = '700';
+        wTot.appendChild(el('td', '', 'Total valued waste'));
+        wTot.appendChild(el('td', '', 'StockMovements'));
+        wTot.appendChild(el('td', '', ''));
+        wTot.appendChild(el('td', 'num', fmtUSD(wTotal)));
+        wBody.appendChild(wTot);
+
+        // Cash reconciliation table
+        var cBody = $('cash-recon-tbody');
+        cBody.replaceChildren();
+        var cashRows = [
+          { label: 'Customer payments collected (goods)', sub: fmtUSD(m.netSalesCents) + ' net sales − ' + fmtUSD(m.netSalesCents - state.cash.goodsCollectedCents) + ' pending AR', val: fmtUSD(state.cash.goodsCollectedCents) },
+          { label: '+ VAT / sales tax collected', sub: 'Pass-through liability (excluded from Net sales)', val: '+' + fmtUSD(state.cash.taxCollectedCents) },
+          { label: '+ Customer delivery fee collected', sub: 'Pass-through offset against courier bill', val: '+' + fmtUSD(state.cash.deliveryPassCents) },
+          { label: '= Total gross cash received', sub: 'Recorded in Payments tab', val: fmtUSD(m.totalCollectedCents), cls: 'sub' },
+          { label: '− Pass-through courier paid', sub: 'Matches customer delivery fee collected', val: '−' + fmtUSD(state.cash.deliveryPassCents) },
+          { label: '− Inventory bought (cash paid)', sub: fmtUSD(state.inventory.purchasesCents) + ' received − ' + fmtUSD(state.inventory.purchasesApCents) + ' unpaid supplier bills', val: '−' + fmtUSD(state.inventory.purchasesPaidCents) },
+          { label: '− Operating bills paid', sub: fmtUSD(m.opexTotalCents) + ' incurred OpEx − ' + fmtUSD(m.unpaidOpexCents) + ' unpaid bills', val: '−' + fmtUSD(state.cash.opexPaidCents) },
+          { label: '= Net cash movement', sub: 'Before opening cash balance & tax remittance', val: fmtUSD(m.netCashMovementCents, { plus: true }), cls: 'final' }
+        ];
+        cashRows.forEach(function (row) {
+          var tr = el('tr', row.cls || '');
+          var tdL = el('td');
+          tdL.appendChild(document.createTextNode(row.label));
+          if (row.sub) tdL.appendChild(el('small', '', row.sub));
+          tr.appendChild(tdL);
+          tr.appendChild(el('td', 'num', row.val));
+          cBody.appendChild(tr);
+        });
+
+        var delBody = $('delivery-recon-tbody');
+        delBody.replaceChildren();
+        [
+          ['Total courier bills', 'Delivery partner invoice', fmtUSD(state.cash.courierTotalBilledCents)],
+          ['Less: Customer fee collected', 'Pass-through (NOT in Net sales)', '−' + fmtUSD(state.cash.deliveryPassCents)],
+          ['Shop-covered delivery subsidy', 'OpEx · Delivery line', fmtUSD(state.opex.delivery)]
+        ].forEach(function (d, idx) {
+          var tr = el('tr');
+          if (idx === 2) tr.style.fontWeight = '700';
+          tr.appendChild(el('td', '', d[0]));
+          tr.appendChild(el('td', '', d[1]));
+          tr.appendChild(el('td', 'num', d[2]));
+          delBody.appendChild(tr);
+        });
+
+        $('cash-bridge-note').textContent =
+          'Est. Net profit (' + fmtUSD(m.netProfitCents) + ') vs. Net cash movement (' + fmtUSD(m.netCashMovementCents, { plus: true }) + '): ' +
+          'Cash includes +' + fmtUSD(state.cash.taxCollectedCents) + ' VAT not yet remitted, +' + fmtUSD(state.inventory.purchasesApCents) +
+          ' unpaid supplier bills, +' + fmtUSD(m.unpaidOpexCents) + ' unpaid OpEx bills, and +' +
+          fmtUSD(m.actualConsumedCents - state.inventory.purchasesCents) + ' net stock drawdown, less ' +
+          fmtUSD(m.netSalesCents - state.cash.goodsCollectedCents) + ' uncollected customer receivables.';
+      }
+
+      /* ================= P&L STICKY DETAIL PANEL ================= */
+      function renderPnlDetail(key, m, openMobile) {
+        var d = copy[key];
+        if (!d) return;
+        state.selectedPnlLine = key;
+        var amountText = '—';
+        if (key === 'subtotal') amountText = fmtUSD(m.grossSalesCents);
+        else if (key === 'discounts') amountText = '−' + fmtUSD(m.discountsCents);
+        else if (key === 'sales') amountText = fmtUSD(m.netSalesCents);
+        else if (key === 'cogs-ing') amountText = fmtUSD(m.ingCogsCents);
+        else if (key === 'cogs-pkg') amountText = fmtUSD(m.pkgCogsCents);
+        else if (key === 'cogs-uncosted') amountText = '— / Incomplete';
+        else if (key === 'cogs-waste') amountText = fmtUSD(m.totalWasteVarCents);
+        else if (key === 'cogs') amountText = fmtUSD(m.totalKnownCogsCents);
+        else if (key === 'gross') amountText = fmtUSD(m.grossProfitCents);
+        else if (key === 'opex') amountText = fmtUSD(m.opexTotalCents);
+        else if (key === 'net') amountText = fmtUSD(m.netProfitCents);
+        else if (state.opex[key] !== undefined) amountText = fmtUSD(state.opex[key]);
+
+        var panel = $('detail-panel');
+        panel.replaceChildren();
+
+        var top = el('div', 'detail-top');
+        var closeBtn = el('button', 'close-detail', '×');
+        closeBtn.type = 'button';
+        closeBtn.setAttribute('aria-label', 'Close detail');
+        closeBtn.addEventListener('click', function () { panel.classList.remove('open'); });
+        top.appendChild(closeBtn);
+        top.appendChild(el('div', 'detail-kicker', d.kicker));
+        top.appendChild(el('h3', '', d.title));
+        top.appendChild(el('p', '', d.desc));
+
+        var body = el('div', 'detail-body');
+        var amtEl = el('div', 'detail-amount', amountText);
+        amtEl.id = 'detail-amount';
+        if (key === 'cogs-uncosted') amtEl.style.color = 'var(--warning)';
+        body.appendChild(amtEl);
+        body.appendChild(el('div', 'detail-label', key === 'cogs-uncosted' ? (m.uncostedUnits + ' units · ' + fmtUSD(m.uncostedNetCents) + ' sales') : 'Statement amount · USD'));
+
+        var list = el('div', 'detail-list');
+        d.rows.forEach(function (pair) {
+          var r = el('div', 'detail-row');
+          r.appendChild(el('span', '', pair[0]));
+          r.appendChild(el('b', '', pair[1]));
+          list.appendChild(r);
+        });
+        body.appendChild(list);
+
+        if (key === 'sales' || key === 'subtotal') {
+          appendQuickSalesTable(body, m);
+        }
+        if (key === 'cogs' || key === 'cogs-ing' || key === 'cogs-pkg') {
+          appendQuickCostEditor(body, m);
+        }
+
+        var note = el('div', key === 'cogs-uncosted' ? 'detail-note warn' : 'detail-note',
+          key === 'cogs-uncosted'
+            ? 'Treating missing cost as $0.00 falsely reports 100% margin. Keep uncosted rows separate until a cost snapshot is supplied.'
+            : 'Sample planning view — verify against source Orders, PurchaseReceipts, and Expense logs before a real close.');
+        body.appendChild(note);
+
+        var actions = el('div', 'detail-actions');
+        if (key.indexOf('cogs') === 0) {
+          var goCogs = el('button', 'btn btn-primary', 'Open COGS Breakdown →');
+          goCogs.type = 'button';
+          goCogs.addEventListener('click', function () {
+            panel.classList.remove('open');
+            switchTab('cogs');
+          });
+          actions.appendChild(goCogs);
+        }
+        if (key === 'cogs-waste') {
+          var goVar = el('button', 'btn', 'Level 6 Variance →');
+          goVar.type = 'button';
+          goVar.addEventListener('click', function () {
+            panel.classList.remove('open');
+            switchTab('variance');
+          });
+          actions.appendChild(goVar);
+        }
+        var quietClose = el('button', 'btn btn-quiet', 'Close');
+        quietClose.type = 'button';
+        quietClose.addEventListener('click', function () { panel.classList.remove('open'); });
+        actions.appendChild(quietClose);
+
+        body.appendChild(actions);
+        panel.append(top, body);
+        if (openMobile !== false) panel.classList.add('open');
+      }
+
+      function appendQuickSalesTable(body, m) {
+        var wrap = el('div', 'ingredient-breakdown');
+        var head = el('div', 'ingredient-heading');
+        head.appendChild(el('b', '', 'Net sales by item'));
+        head.appendChild(el('span', '', 'After discounts'));
+        wrap.appendChild(head);
+        var tbl = el('table', 'ingredient-table');
+        tbl.innerHTML = '<thead><tr><th>Product</th><th>Qty</th><th>Net</th></tr></thead>';
+        var tb = el('tbody');
+        m.skuRows.forEach(function (r) {
+          var tr = el('tr');
+          tr.appendChild(el('td', '', r.sku.name));
+          tr.appendChild(el('td', '', String(r.qty)));
+          tr.appendChild(el('td', '', fmtUSD(r.netCents)));
+          tb.appendChild(tr);
+        });
+        tbl.appendChild(tb);
+        wrap.appendChild(tbl);
+        body.appendChild(wrap);
+      }
+
+      function appendQuickCostEditor(body, m) {
+        var wrap = el('div', 'ingredient-breakdown');
+        var head = el('div', 'ingredient-heading');
+        head.appendChild(el('b', '', 'Fixed cost per piece (editable)'));
+        head.appendChild(el('span', '', 'Syncs to COGS tab'));
+        wrap.appendChild(head);
+        var tbl = el('table', 'ingredient-table');
+        tbl.innerHTML = '<thead><tr><th>Product</th><th>Qty</th><th>Cost/pc</th><th>COGS</th></tr></thead>';
+        var tb = el('tbody');
+        state.skus.forEach(function (sku, idx) {
+          if (sku.uncosted) return;
+          var tr = el('tr');
+          tr.appendChild(el('td', '', sku.name));
+          tr.appendChild(el('td', '', String(sku.qty)));
+          var tdIn = el('td');
+          var inp = el('input');
+          inp.type = 'number';
+          inp.min = '0';
+          inp.step = '0.0001';
+          inp.value = ((sku.ingUnitMicro + sku.pkgUnitMicro) / MICRO).toFixed(
+            ((sku.ingUnitMicro + sku.pkgUnitMicro) % 100 === 0) ? 2 : 4
+          );
+          inp.setAttribute('aria-label', sku.name + ' unit cost in USD');
+          inp.addEventListener('input', function () {
+            var newTotalMicro = Math.max(0, Math.round((Number(inp.value) || 0) * MICRO));
+            updateSkuUnitCost(sku, newTotalMicro);
+            var cell = wrap.querySelector('[data-quick-cogs="' + idx + '"]');
+            if (cell) cell.textContent = fmtUSD(lineCogsCents(sku.qty, sku.ingUnitMicro) + lineCogsCents(sku.qty, sku.pkgUnitMicro));
+            var fresh = computeMetrics(state);
+            var da = $('detail-amount');
+            if (da) {
+              da.textContent = state.selectedPnlLine === 'cogs-ing' ? fmtUSD(fresh.ingCogsCents)
+                : state.selectedPnlLine === 'cogs-pkg' ? fmtUSD(fresh.pkgCogsCents)
+                : fmtUSD(fresh.totalKnownCogsCents);
+            }
+          });
+          tdIn.appendChild(inp);
+          tr.appendChild(tdIn);
+          var tdTot = el('td', '', fmtUSD(lineCogsCents(sku.qty, sku.ingUnitMicro) + lineCogsCents(sku.qty, sku.pkgUnitMicro)));
+          tdTot.dataset.quickCogs = String(idx);
+          tr.appendChild(tdTot);
+          tb.appendChild(tr);
+        });
+        tbl.appendChild(tb);
+        wrap.appendChild(tbl);
+        wrap.appendChild(el('div', 'ingredient-unit-note',
+          'Supports $0.0001 precision (e.g. Brownies $0.7700 = $0.59 ing + $0.18 sleeve). Editing a unit cost splits proportionally between ingredient and packaging.'));
+        body.appendChild(wrap);
+      }
+
+      function updateSkuUnitCost(sku, newTotalMicro) {
+        var oldTotal = sku.ingUnitMicro + sku.pkgUnitMicro;
+        if (oldTotal > 0) {
+          var ingRatio = sku.ingUnitMicro / oldTotal;
+          sku.ingUnitMicro = Math.round(newTotalMicro * ingRatio);
+          sku.pkgUnitMicro = newTotalMicro - sku.ingUnitMicro;
+        } else {
+          sku.ingUnitMicro = newTotalMicro;
+          sku.pkgUnitMicro = 0;
+        }
+        state.edited = true;
+        renderAll();
+      }
+
+      /* ================= TAB SWITCHING ================= */
+      function switchTab(tabId) {
+        if (state.activeTab === tabId) return;
+        state.activeTab = tabId;
+        ['pnl', 'cogs', 'variance'].forEach(function (id) {
+          var btn = $('tab-' + id);
+          var panel = $('panel-' + id);
+          var active = (id === tabId);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.tabIndex = active ? 0 : -1;
+          panel.hidden = !active;
+          panel.classList.remove('panel-enter');
+          if (active) {
+            void panel.offsetWidth;
+            panel.classList.add('panel-enter');
+          }
+        });
+        renderAll();
+      }
+
+      function setSkuFilter(filter) {
+        state.skuFilter = filter;
+        renderCogsBreakdown(computeMetrics(state));
+      }
+
+      /* ================= SLIDE-OVER DRILL-DOWN DRAWER (LEVELS 4–5) ================= */
+      var drawer = $('drill-drawer');
+      var drawerClosingTimer = null;
+
+      function openDrawer(context, triggerEl) {
+        if (triggerEl) lastDrawerTrigger = triggerEl;
+        state.drawerContext = context;
+        state.drawerOpen = true;
+        clearTimeout(drawerClosingTimer);
+        renderDrawer();
+        if (!drawer.open) {
+          if (typeof drawer.showModal === 'function') drawer.showModal();
+          else drawer.setAttribute('open', '');
+        }
+        requestAnimationFrame(function () {
+          drawer.classList.add('is-open');
+        });
+        renderCogsBreakdown(computeMetrics(state));
+      }
+
+      function closeDrawer() {
+        if (!state.drawerOpen) return;
+        state.drawerOpen = false;
+        drawer.classList.remove('is-open');
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        drawerClosingTimer = setTimeout(function () {
+          if (!state.drawerOpen) {
+            if (typeof drawer.close === 'function' && drawer.open) drawer.close();
+            else drawer.removeAttribute('open');
+            renderCogsBreakdown(computeMetrics(state));
+            if (lastDrawerTrigger && typeof lastDrawerTrigger.focus === 'function') {
+              lastDrawerTrigger.focus();
+            }
+          }
+        }, reduced ? 160 : 310);
+      }
+
+      function openSkuDrawer(skuId, tab, triggerEl) {
+        openDrawer({ type: 'sku', skuId: skuId, tab: tab || 'recipe', orderId: null }, triggerEl);
+      }
+      function openUncostedDrawer(triggerEl) {
+        openDrawer({ type: 'uncosted', skuId: 'SKU-LEG-09', tab: 'orders', orderId: null }, triggerEl);
+      }
+      function openWasteDrawer(triggerEl) {
+        openDrawer({ type: 'waste', skuId: null, tab: null, orderId: null }, triggerEl);
+      }
+
+      function buildOrderRowsForSku(sku, row) {
+        // Compute order rows summing EXACTLY to row.qty, row.netCents, row.totalCogsCents
+        var totalOrderQty = sku.orders.reduce(function (sum, o) { return sum + o.qty; }, 0);
+        var remQty = row.qty;
+        var remCogs = sku.uncosted ? 0 : row.totalCogsCents;
+        var remDisc = row.discCents;
+        return sku.orders.map(function (o, idx) {
+          var isLast = idx === sku.orders.length - 1;
+          var q = isLast ? remQty : Math.max(0, Math.round((o.qty / (totalOrderQty || 1)) * row.qty));
+          if (q > remQty) q = remQty;
+          remQty -= q;
+
+          var gross = q * sku.priceCents;
+          var disc = isLast ? Math.min(gross, remDisc) : Math.min(gross, o.discCents);
+          remDisc -= disc;
+          var net = gross - disc;
+
+          var cogs = null;
+          if (!sku.uncosted) {
+            cogs = isLast ? remCogs : (lineCogsCents(q, sku.ingUnitMicro) + lineCogsCents(q, sku.pkgUnitMicro));
+            remCogs -= cogs;
+          }
+          var khrNet = o.currency.indexOf('KHR') !== -1 ? Math.round((net / CENTS) * o.fx) : null;
+          return {
+            id: o.id, date: o.date, channel: o.channel, currency: o.currency, fx: o.fx,
+            qty: q, grossCents: gross, discCents: disc, netCents: net, cogsCents: cogs,
+            gpCents: sku.uncosted ? null : (net - cogs),
+            khrNet: khrNet
+          };
+        });
+      }
+
+      function renderDrawer() {
+        var ctx = state.drawerContext;
+        if (!ctx) return;
+        var m = computeMetrics(state);
+        var crumbs = $('drawer-crumbs');
+        var title = $('drawer-title');
+        var sub = $('drawer-sub');
+        var body = $('drawer-body');
+        var foot = $('drawer-foot');
+
+        crumbs.replaceChildren();
+        sub.replaceChildren();
+        body.replaceChildren();
+        foot.replaceChildren();
+
+        // Root crumb
+        var rootCrumb = el('button', '', 'All COGS');
+        rootCrumb.type = 'button';
+        rootCrumb.addEventListener('click', function () {
+          closeDrawer();
+          switchTab('cogs');
+        });
+        crumbs.appendChild(rootCrumb);
+        crumbs.appendChild(el('span', '', '›'));
+
+        if (ctx.type === 'waste') {
+          crumbs.appendChild(el('span', 'crumb-cur', 'Waste & Variance'));
+          title.textContent = 'Waste, shrinkage & stock variance';
+          sub.appendChild(el('span', 'chip danger', 'Total ' + fmtUSD(m.totalWasteVarCents)));
+          sub.appendChild(el('span', '', 'Valued waste + Level 6 usage/price variance'));
+
+          var stats = el('div', 'drawer-stats');
+          [
+            ['Valued waste', fmtUSD(m.wasteCents), 'StockMovements'],
+            ['Variance (L6)', fmtUSD(m.varianceCents), 'Unfavorable'],
+            ['Combined total', fmtUSD(m.totalWasteVarCents), fmtPct(m.totalWasteVarCents, m.totalKnownCogsCents) + ' of COGS'],
+            ['Actual consumed', fmtUSD(m.actualConsumedCents), 'Receipts − closing']
+          ].forEach(function (s) {
+            var box = el('div', 'drawer-stat');
+            box.appendChild(el('span', '', s[0]));
+            box.appendChild(el('strong', '', s[1]));
+            box.appendChild(el('small', '', s[2]));
+            stats.appendChild(box);
+          });
+          body.appendChild(stats);
+
+          var wWrap = el('div', 'drawer-table-box');
+          var wTbl = el('table', 'drawer-table');
+          wTbl.innerHTML = '<thead><tr><th>Date</th><th>Item / Reason</th><th class="num">Qty</th><th class="num">Cost value</th></tr></thead>';
+          var wTb = el('tbody');
+          state.wasteLog.forEach(function (w) {
+            var tr = el('tr');
+            tr.appendChild(el('td', 'mono', w.date));
+            tr.appendChild(el('td', '', w.item));
+            tr.appendChild(el('td', 'num', w.qty));
+            tr.appendChild(el('td', 'num', fmtUSD(w.cents)));
+            wTb.appendChild(tr);
+          });
+          wTbl.appendChild(wTb);
+          var wTf = el('tfoot');
+          var wfTr = el('tr');
+          wfTr.appendChild(el('td', '', 'Total valued waste'));
+          wfTr.appendChild(el('td', '', '4 logged movements'));
+          wfTr.appendChild(el('td', 'num', '—'));
+          wfTr.appendChild(el('td', 'num', fmtUSD(m.wasteCents)));
+          wTf.appendChild(wfTr);
+          wTbl.appendChild(wTf);
+          wWrap.appendChild(wTbl);
+          body.appendChild(wWrap);
+
+          var vWrap = el('div', 'drawer-table-box');
+          var vTbl = el('table', 'drawer-table');
+          vTbl.innerHTML = '<thead><tr><th>Variance driver</th><th>Type</th><th class="num">Impact</th></tr></thead>';
+          var vTb = el('tbody');
+          state.varianceDrivers.forEach(function (d) {
+            var tr = el('tr');
+            tr.appendChild(el('td', '', d.driver));
+            tr.appendChild(el('td', '', d.category));
+            tr.appendChild(el('td', 'num', fmtUSD(d.cents, { plus: true })));
+            vTb.appendChild(tr);
+          });
+          vTbl.appendChild(vTb);
+          vWrap.appendChild(vTbl);
+          body.appendChild(vWrap);
+
+          var goL6 = el('button', 'btn btn-primary', 'Open Level 6 Reconciliation →');
+          goL6.type = 'button';
+          goL6.addEventListener('click', function () {
+            closeDrawer();
+            switchTab('variance');
+          });
+          foot.appendChild(goL6);
+          var clsW = el('button', 'btn btn-quiet', 'Close');
+          clsW.type = 'button';
+          clsW.addEventListener('click', closeDrawer);
+          foot.appendChild(clsW);
+          return;
+        }
+
+        // SKU or Uncosted SKU
+        var row = m.skuRows.filter(function (r) { return r.sku.id === ctx.skuId; })[0];
+        if (!row) return;
+        var sku = row.sku;
+        var orderRows = buildOrderRowsForSku(sku, row);
+
+        if (ctx.orderId) {
+          var ord = orderRows.filter(function (o) { return o.id === ctx.orderId; })[0];
+          var skuCrumb = el('button', '', sku.name);
+          skuCrumb.type = 'button';
+          skuCrumb.addEventListener('click', function () {
+            ctx.orderId = null;
+            renderDrawer();
+          });
+          crumbs.appendChild(skuCrumb);
+          crumbs.appendChild(el('span', '', '›'));
+          crumbs.appendChild(el('span', 'crumb-cur', ctx.orderId));
+
+          if (ord) {
+            renderOrderSnapshotView(sku, row, ord, title, sub, body, foot, ctx);
+            return;
+          }
+        }
+
+        crumbs.appendChild(el('span', 'crumb-cur', sku.name));
+        title.textContent = sku.name;
+        sub.appendChild(el('span', 'mono', sku.id));
+        if (sku.uncosted) {
+          sub.appendChild(el('span', 'chip warn', 'Uncosted · blank snapshot'));
+          sub.appendChild(el('span', '', 'Margin incomplete — excluded from costed ratio'));
+        } else {
+          sub.appendChild(el('span', 'chip info mono', sku.recipeVersion));
+          sub.appendChild(el('span', '', 'Effective ' + sku.effectiveDate));
+          sub.appendChild(el('span', 'chip ok', '100% costed'));
+        }
+
+        // Top stats strip
+        var dStats = el('div', 'drawer-stats');
+        [
+          ['Net sales', fmtUSD(row.netCents), row.qty + ' units · −' + fmtUSD(row.discCents) + ' disc.'],
+          ['Unit cost', sku.uncosted ? '—' : fmtUnitCost(row.unitMicro), sku.uncosted ? 'Missing snapshot' : (fmtUnitCost(row.ingMicro) + ' ing + ' + fmtUnitCost(row.pkgMicro) + ' pkg')],
+          ['Total COGS', sku.uncosted ? '—' : fmtUSD(row.totalCogsCents), sku.uncosted ? 'Not $0.00' : ('Std cost · ' + sku.costHistoryId)],
+          ['Margin', sku.uncosted ? '— / Inc.' : (row.marginPct.toFixed(1) + '%'), sku.uncosted ? 'Incomplete' : ('GP ' + fmtUSD(row.gpCents))]
+        ].forEach(function (s) {
+          var box = el('div', 'drawer-stat');
+          box.appendChild(el('span', '', s[0]));
+          box.appendChild(el('strong', '', s[1]));
+          box.appendChild(el('small', '', s[2]));
+          dStats.appendChild(box);
+        });
+        body.appendChild(dStats);
+
+        if (sku.uncosted) {
+          body.appendChild(el('div', 'callout warn',
+            'Why this shows "— / Incomplete": These legacy order lines have a blank unit_cost_minor_snapshot. Showing $0.00 cost would falsely report 100% gross margin and distort profit decisions. Keep them isolated until a dated cost snapshot is recorded.'));
+          body.appendChild(renderOrdersTable(sku, row, orderRows, ctx));
+        } else {
+          // Live inline editor synced to P&L & COGS Breakdown
+          var ed = el('div', 'drawer-editor');
+          var lblQ = el('label', '', 'Qty sold ');
+          var inQ = el('input');
+          inQ.type = 'number'; inQ.min = '0'; inQ.step = '1'; inQ.value = String(sku.qty);
+          inQ.setAttribute('aria-label', sku.name + ' quantity sold');
+          inQ.addEventListener('change', function () {
+            sku.qty = Math.max(0, Math.round(Number(inQ.value) || 0));
+            state.edited = true;
+            renderAll();
+            renderDrawer();
+          });
+          lblQ.appendChild(inQ);
+
+          var lblC = el('label', '', 'Unit cost ($) ');
+          var inC = el('input');
+          inC.type = 'number'; inC.min = '0'; inC.step = '0.0001';
+          inC.value = ((sku.ingUnitMicro + sku.pkgUnitMicro) / MICRO).toFixed(
+            ((sku.ingUnitMicro + sku.pkgUnitMicro) % 100 === 0) ? 2 : 4
+          );
+          inC.setAttribute('aria-label', sku.name + ' unit cost USD');
+          inC.addEventListener('change', function () {
+            updateSkuUnitCost(sku, Math.max(0, Math.round((Number(inC.value) || 0) * MICRO)));
+            renderDrawer();
+          });
+          lblC.appendChild(inC);
+
+          ed.append(lblQ, lblC, el('span', '', 'Changes sync live to P&L & COGS tabs.'));
+          body.appendChild(ed);
+
+          // Sub-tabs inside drawer
+          var dtabs = el('div', 'drawer-tabs');
+          dtabs.setAttribute('role', 'tablist');
+          var bRec = el('button', '', 'Recipe & Components (L5)');
+          bRec.type = 'button';
+          bRec.setAttribute('aria-selected', ctx.tab === 'recipe' ? 'true' : 'false');
+          bRec.addEventListener('click', function () { ctx.tab = 'recipe'; renderDrawer(); });
+          var bOrd = el('button', '', 'Sample Orders (L4) · ' + orderRows.length);
+          bOrd.type = 'button';
+          bOrd.setAttribute('aria-selected', ctx.tab === 'orders' ? 'true' : 'false');
+          bOrd.addEventListener('click', function () { ctx.tab = 'orders'; renderDrawer(); });
+          dtabs.append(bRec, bOrd);
+          body.appendChild(dtabs);
+
+          if (ctx.tab === 'recipe') {
+            body.appendChild(renderRecipePanel(sku, row));
+          } else {
+            body.appendChild(renderOrdersTable(sku, row, orderRows, ctx));
+          }
+        }
+
+        var footHint = el('span', 'muted', sku.uncosted ? 'Historical lines stay blank (read-only)' : 'Click an order row in Sample Orders (L4) to inspect order-time snapshot');
+        footHint.style.fontSize = '11.5px';
+        foot.appendChild(footHint);
+        var clsBtn = el('button', 'btn btn-primary', 'Done');
+        clsBtn.type = 'button';
+        clsBtn.addEventListener('click', closeDrawer);
+        foot.appendChild(clsBtn);
+      }
+
+      function renderRecipePanel(sku, row) {
+        var frag = document.createDocumentFragment();
+        var batchIng = 0, batchPkg = 0;
+        sku.components.forEach(function (c) {
+          var line = Math.round(c.qty * c.unitCostCents);
+          if (c.category === 'ingredient') batchIng += line;
+          else batchPkg += line;
+        });
+        var batchTotal = batchIng + batchPkg;
+        var baseUnitMicro = Math.round((batchTotal / sku.yieldQty) * 100);
+        var isOverridden = (row.unitMicro !== baseUnitMicro);
+
+        var metaCallout = el('div', 'callout info');
+        metaCallout.innerHTML = '<strong>Version ' + sku.recipeVersion + '</strong> · Effective <b>' + sku.effectiveDate +
+          '</b> · Yield <b>' + sku.yieldQty + ' units</b> · Batch cost <b>' + fmtUSD(batchTotal) +
+          '</b> (' + fmtUSD(batchIng) + ' ing + ' + fmtUSD(batchPkg) + ' pkg) ÷ ' + sku.yieldQty + ' = <b>' +
+          fmtUnitCost(baseUnitMicro) + ' / unit</b>' +
+          (isOverridden ? ' <br><span style="color:#8a4f24;font-weight:700">Note: Live unit-cost override active (' + fmtUnitCost(row.unitMicro) + '/unit). Recipe table shows baseline version snapshot.</span>' : '');
+        frag.appendChild(metaCallout);
+
+        var wrap = el('div', 'drawer-table-box');
+        var tbl = el('table', 'drawer-table');
+        tbl.innerHTML = '<thead><tr><th>Component</th><th>Type</th><th class="num">Qty</th><th class="num">Cost snapshot</th><th class="num">Line cost</th><th class="num">% of unit</th></tr></thead>';
+        var tb = el('tbody');
+        sku.components.forEach(function (c) {
+          var line = Math.round(c.qty * c.unitCostCents);
+          var pct = batchTotal > 0 ? (line / batchTotal) * 100 : 0;
+          var tr = el('tr');
+          var tdN = el('td');
+          tdN.appendChild(el('strong', '', c.name));
+          tdN.appendChild(el('div', 'sku-meta mono', c.costRef + ' · ' + c.costDate));
+          tr.appendChild(tdN);
+
+          var tdType = el('td');
+          tdType.appendChild(el('span', 'chip ' + (c.category === 'ingredient' ? 'info' : 'brand'),
+            c.category === 'ingredient' ? 'Ingredient' : 'Direct pkg'));
+          tr.appendChild(tdType);
+
+          tr.appendChild(el('td', 'num', c.qty + ' ' + c.unit));
+          tr.appendChild(el('td', 'num', fmtUSD(c.unitCostCents) + '/' + c.unit));
+          tr.appendChild(el('td', 'num', fmtUSD(line)));
+
+          var tdPct = el('td', 'num');
+          var pw = el('div', 'pct-bar-wrap');
+          var pb = el('span', 'pct-bar');
+          var pi = el('i', c.category === 'packaging' ? 'pkg' : '');
+          pi.style.width = pct.toFixed(1) + '%';
+          pb.appendChild(pi);
+          pw.append(pb, document.createTextNode(pct.toFixed(1) + '%'));
+          tdPct.appendChild(pw);
+          tr.appendChild(tdPct);
+          tb.appendChild(tr);
+        });
+        tbl.appendChild(tb);
+
+        var tf = el('tfoot');
+        var ftr = el('tr');
+        ftr.appendChild(el('td', '', 'Batch total (' + sku.yieldQty + ' yield)'));
+        ftr.appendChild(el('td', '', fmtUSD(batchIng) + ' ing · ' + fmtUSD(batchPkg) + ' pkg'));
+        ftr.appendChild(el('td', 'num', '÷ ' + sku.yieldQty));
+        ftr.appendChild(el('td', 'num', 'Per piece: ' + fmtUnitCost(baseUnitMicro)));
+        ftr.appendChild(el('td', 'num', fmtUSD(batchTotal)));
+        ftr.appendChild(el('td', 'num', '100.0%'));
+        tf.appendChild(ftr);
+        tbl.appendChild(tf);
+        wrap.appendChild(tbl);
+        frag.appendChild(wrap);
+
+        if (sku.priorVersion) {
+          var hist = el('div', 'callout');
+          hist.innerHTML = '<strong>Cost history · Prior version ' + sku.priorVersion.id + ' (' + sku.priorVersion.effectiveDate + '):</strong> ' + sku.priorVersion.note;
+          frag.appendChild(hist);
+        }
+        return frag;
+      }
+
+      function renderOrdersTable(sku, row, orderRows, ctx) {
+        var wrap = el('div', 'drawer-table-box');
+        var tbl = el('table', 'drawer-table');
+        tbl.innerHTML = '<thead><tr><th>Order # · ICT Date</th><th>Channel / FX</th><th class="num">Qty</th><th class="num">Net sales</th><th class="num">COGS</th><th class="num">Margin</th></tr></thead>';
+        var tb = el('tbody');
+        var sumQty = 0, sumNet = 0, sumCogs = 0;
+
+        orderRows.forEach(function (o) {
+          sumQty += o.qty;
+          sumNet += o.netCents;
+          if (!sku.uncosted) sumCogs += o.cogsCents;
+
+          var tr = el('tr', 'order-row');
+          tr.tabIndex = 0;
+          var tdId = el('td');
+          tdId.appendChild(el('strong', 'mono', o.id));
+          tdId.appendChild(el('div', 'sku-meta', o.date + ' ICT'));
+          tr.appendChild(tdId);
+
+          var tdCh = el('td');
+          tdCh.appendChild(document.createTextNode(o.channel));
+          var fxText = o.currency + ' · ' + o.fx.toLocaleString('en-US') + ' ៛/$' + (o.khrNet ? (' (' + fmtKHR(o.khrNet) + ')') : '');
+          tdCh.appendChild(el('div', 'sku-meta', fxText));
+          tr.appendChild(tdCh);
+
+          tr.appendChild(el('td', 'num', String(o.qty)));
+          var tdN = el('td', 'num');
+          tdN.appendChild(document.createTextNode(fmtUSD(o.netCents)));
+          if (o.discCents > 0) tdN.appendChild(el('span', 'unit-sub', '−' + fmtUSD(o.discCents) + ' disc.'));
+          tr.appendChild(tdN);
+
+          tr.appendChild(el('td', 'num', sku.uncosted ? '—' : fmtUSD(o.cogsCents)));
+          var tdM = el('td', 'num');
+          if (sku.uncosted) tdM.appendChild(el('span', 'chip warn', '— / Inc.'));
+          else tdM.textContent = fmtPct(o.gpCents, o.netCents);
+          tr.appendChild(tdM);
+
+          function pick() { ctx.orderId = o.id; renderDrawer(); }
+          tr.addEventListener('click', pick);
+          tr.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+          });
+          tb.appendChild(tr);
+        });
+        tbl.appendChild(tb);
+
+        var tf = el('tfoot');
+        var ftr = el('tr');
+        ftr.appendChild(el('td', '', 'Total (reconciles to SKU row ✓)'));
+        ftr.appendChild(el('td', '', 'Asia/Phnom_Penh'));
+        ftr.appendChild(el('td', 'num', String(sumQty)));
+        ftr.appendChild(el('td', 'num', fmtUSD(sumNet)));
+        ftr.appendChild(el('td', 'num', sku.uncosted ? '—' : fmtUSD(sumCogs)));
+        ftr.appendChild(el('td', 'num', sku.uncosted ? 'Incomplete' : fmtPct(sumNet - sumCogs, sumNet)));
+        tf.appendChild(ftr);
+        tbl.appendChild(tf);
+        wrap.appendChild(tbl);
+        return wrap;
+      }
+
+      function renderOrderSnapshotView(sku, row, ord, title, sub, body, foot, ctx) {
+        title.textContent = ord.id + ' · ' + sku.name;
+        sub.appendChild(el('span', '', ord.date + ' ICT (Asia/Phnom_Penh)'));
+        sub.appendChild(el('span', 'chip neutral', ord.channel));
+        sub.appendChild(el('span', 'chip ' + (sku.uncosted ? 'warn' : 'ok'), sku.uncosted ? 'Blank cost snapshot' : 'Snapshot locked'));
+
+        var dStats = el('div', 'drawer-stats');
+        [
+          ['Gross line', fmtUSD(ord.grossCents), ord.qty + ' × ' + fmtUSD(sku.priceCents)],
+          ['Discount', '−' + fmtUSD(ord.discCents), 'Pro-rata share'],
+          ['Net sales', fmtUSD(ord.netCents), ord.khrNet ? (fmtKHR(ord.khrNet) + ' @ ' + ord.fx) : 'USD base'],
+          ['Order COGS', sku.uncosted ? '—' : fmtUSD(ord.cogsCents), sku.uncosted ? 'Incomplete' : ('GP ' + fmtUSD(ord.gpCents))]
+        ].forEach(function (s) {
+          var box = el('div', 'drawer-stat');
+          box.appendChild(el('span', '', s[0]));
+          box.appendChild(el('strong', '', s[1]));
+          box.appendChild(el('small', '', s[2]));
+          dStats.appendChild(box);
+        });
+        body.appendChild(dStats);
+
+        var recBox = el('div', 'callout ' + (sku.uncosted ? 'warn' : 'info'));
+        if (sku.uncosted) {
+          recBox.innerHTML = '<strong>Missing OrderItems snapshot:</strong> <code>unit_cost_minor_snapshot</code> = <em>blank</em>, <code>product_cost_history_id</code> = <em>blank</em>. Margin is marked Incomplete rather than 100%.';
+        } else {
+          recBox.innerHTML = '<strong>Immutable order-time snapshot:</strong><br>' +
+            '<code>unit_cost_minor_snapshot</code> = <b>' + fmtUnitCost(row.unitMicro) + '</b> (' +
+            fmtUnitCost(row.ingMicro) + ' ingredient + ' + fmtUnitCost(row.pkgMicro) + ' direct pkg)<br>' +
+            '<code>product_cost_history_id</code> = <b>' + sku.costHistoryId + '</b> · Recipe <b>' + sku.recipeVersion + '</b><br>' +
+            'Order-time FX rate = <b>' + ord.fx.toLocaleString('en-US') + ' ៛/$</b> · Tax &amp; delivery pass-through excluded from Net sales.';
+        }
+        body.appendChild(recBox);
+
+        var backBtn = el('button', 'btn', '← Back to ' + sku.name);
+        backBtn.type = 'button';
+        backBtn.addEventListener('click', function () {
+          ctx.orderId = null;
+          renderDrawer();
+        });
+        foot.appendChild(backBtn);
+        var clsBtn = el('button', 'btn btn-primary', 'Done');
+        clsBtn.type = 'button';
+        clsBtn.addEventListener('click', closeDrawer);
+        foot.appendChild(clsBtn);
+      }
+
+      /* ================= EVENT WIRING ================= */
+      // Tabs (mouse + keyboard arrows)
+      var tabOrder = ['pnl', 'cogs', 'variance'];
+      document.querySelectorAll('[data-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () { switchTab(btn.dataset.tab); });
+        btn.addEventListener('keydown', function (e) {
+          var idx = tabOrder.indexOf(btn.dataset.tab);
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            var next = tabOrder[(idx + 1) % tabOrder.length];
+            switchTab(next); $('tab-' + next).focus();
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            var prev = tabOrder[(idx - 1 + tabOrder.length) % tabOrder.length];
+            switchTab(prev); $('tab-' + prev).focus();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-goto-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          switchTab(btn.dataset.gotoTab);
+        });
+      });
+      $('jump-cogs-btn').addEventListener('click', function () { switchTab('cogs'); });
+
+      // Voxel kitchen stations
+      document.querySelectorAll('.world .hotspot').forEach(function (node) {
+        function activate() {
+          document.querySelectorAll('.world .hotspot').forEach(function (x) {
+            x.classList.toggle('selected', x === node);
+          });
+          var sec = node.dataset.section;
+          if (sec === 'cogs') {
+            switchTab('cogs');
+            return;
+          }
+          switchTab('pnl');
+          selectPnlRow(sec);
+        }
+        node.addEventListener('click', activate);
+        node.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
+        });
+      });
+
+      function selectPnlRow(key) {
+        document.querySelectorAll('.statement-table [data-line]').forEach(function (r) {
+          r.classList.toggle('selected', r.dataset.line === key);
+        });
+        renderPnlDetail(key, computeMetrics(state), true);
+      }
+
+      document.querySelectorAll('.statement-table [data-line]').forEach(function (row) {
+        row.addEventListener('click', function (e) {
+          if (e.target.tagName === 'INPUT' || e.target.closest('button')) return;
+          selectPnlRow(row.dataset.line);
+        });
+        row.addEventListener('keydown', function (e) {
+          if (e.target.tagName === 'INPUT' || e.target.closest('button')) return;
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectPnlRow(row.dataset.line); }
+        });
+      });
+
+      // Editable OpEx inputs
+      document.querySelectorAll('.expense').forEach(function (input) {
+        input.addEventListener('input', function () {
+          var key = input.dataset.key;
+          state.opex[key] = Math.max(0, Math.round((Number(input.value) || 0) * CENTS));
+          state.edited = true;
+          renderAll();
+          var row = input.closest('[data-line]');
+          if (row) renderPnlDetail(row.dataset.line, computeMetrics(state), false);
+        });
+      });
+
+      // SKU search & coverage filter
+      $('sku-search').addEventListener('input', function (e) {
+        state.skuSearch = e.target.value;
+        renderCogsBreakdown(computeMetrics(state));
+      });
+      document.querySelectorAll('[data-sku-filter]').forEach(function (btn) {
+        btn.addEventListener('click', function () { setSkuFilter(btn.dataset.skuFilter); });
+      });
+      $('clear-sku-filter').addEventListener('click', function () {
+        state.skuSearch = '';
+        state.skuFilter = 'all';
+        $('sku-search').value = '';
+        renderCogsBreakdown(computeMetrics(state));
+      });
+
+      // Drawer backdrop click & Esc close
+      $('drawer-close').addEventListener('click', closeDrawer);
+      drawer.addEventListener('cancel', function (e) {
+        e.preventDefault();
+        closeDrawer();
+      });
+      drawer.addEventListener('click', function (e) {
+        if (e.target === drawer) closeDrawer();
+      });
+
+      // Month switcher
+      function shiftMonth(delta) {
+        state.month += delta;
+        if (state.month < 0) { state.month = 11; state.year--; }
+        if (state.month > 11) { state.month = 0; state.year++; }
+        var lastDay = new Date(state.year, state.month + 1, 0).getDate();
+        $('month-label').textContent = months[state.month] + ' ' + state.year;
+        $('statement-date').textContent = months[state.month] + ' ' + lastDay + ', ' + state.year;
+      }
+      $('month-back').addEventListener('click', function () { shiftMonth(-1); });
+      $('month-forward').addEventListener('click', function () { shiftMonth(1); });
+
+      // Help button
+      $('help').addEventListener('click', function () {
+        switchTab('pnl');
+        selectPnlRow('net');
+      });
+
+      // Reset edits
+      $('reset-edits').addEventListener('click', function () {
+        var keepTab = state.activeTab;
+        var keepMonth = state.month;
+        var keepYear = state.year;
+        state = buildInitialState();
+        state.activeTab = keepTab;
+        state.month = keepMonth;
+        state.year = keepYear;
+        document.querySelectorAll('.expense').forEach(function (input) {
+          input.value = String(state.opex[input.dataset.key] / CENTS);
+        });
+        $('sku-search').value = '';
+        renderAll();
+      });
+
+      // Initial render
+      renderAll();
     })();
   </script>
 </body>

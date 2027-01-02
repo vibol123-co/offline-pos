@@ -778,7 +778,7 @@ function prepareOrderItem_(item, index, currency, products, addOns, orderId, set
   let name = "";
   let skuSnapshot = "";
   let costHistoryId = "";
-  let unitCostUsdMinor = 0;
+  let unitCostUsdMinor = "";
   let unitPrice = 0;
   let variant = optionalText_(item.variant, "variant", 80);
   if (itemType === "product" || itemType === "add_on") {
@@ -807,12 +807,19 @@ function prepareOrderItem_(item, index, currency, products, addOns, orderId, set
       variant = optionalText_(catalogItem.size, "size", 80);
     }
     inventoryItemId = catalogItem.inventory_item_id || "";
-    const costSnapshot = latestProductCostSnapshot_(catalogId);
-    if (costSnapshot) {
-      costHistoryId = String(costSnapshot.id || "");
-      unitCostUsdMinor = Number(costSnapshot.total_unit_cost_usd_minor || 0);
-      if (!Number.isSafeInteger(unitCostUsdMinor) || unitCostUsdMinor < 0) {
-        throw new Error("The saved unit cost for " + name + " is invalid.");
+    if (itemType === "product") {
+      const costSnapshot = latestProductCostSnapshot_(catalogId);
+      if (costSnapshot) {
+        const rawUnitCost = costSnapshot.total_unit_cost_usd_minor;
+        if (rawUnitCost === "" || rawUnitCost === null || rawUnitCost === undefined) {
+          throw new Error("The saved unit cost for " + name + " is invalid.");
+        }
+        const parsedUnitCost = Number(rawUnitCost);
+        if (!Number.isSafeInteger(parsedUnitCost) || parsedUnitCost < 0) {
+          throw new Error("The saved unit cost for " + name + " is invalid.");
+        }
+        costHistoryId = String(costSnapshot.id || "");
+        unitCostUsdMinor = parsedUnitCost;
       }
     }
   } else {
@@ -821,6 +828,11 @@ function prepareOrderItem_(item, index, currency, products, addOns, orderId, set
   }
   if (!Number.isSafeInteger(unitPrice * quantity)) {
     throw new Error("Order line total is out of range.");
+  }
+  const hasUnitCost = unitCostUsdMinor !== "";
+  const lineCostUsdMinor = hasUnitCost ? unitCostUsdMinor * quantity : "";
+  if (hasUnitCost && !Number.isSafeInteger(lineCostUsdMinor)) {
+    throw new Error("Order line cost total is out of range.");
   }
   return {
     id: orderId + "_item_" + (index + 1),
@@ -836,12 +848,12 @@ function prepareOrderItem_(item, index, currency, products, addOns, orderId, set
     line_total_minor: unitPrice * quantity,
     cost_history_id: costHistoryId,
     unit_cost_usd_minor: unitCostUsdMinor,
-    line_cost_usd_minor: unitCostUsdMinor * quantity
+    line_cost_usd_minor: lineCostUsdMinor
   };
 }
 
 function latestProductCostSnapshot_(productId) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = shopDateString_(new Date());
   return readTable_("ProductCostHistory").filter(function(row) {
     return String(row.product_id || "") === String(productId) &&
       String(row.effective_from || "") <= today;
